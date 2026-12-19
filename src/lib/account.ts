@@ -26,6 +26,7 @@ export interface Account {
 
 let account: Account = { email: null, sync: "saved" };
 let userId: string | null = null;
+let firstName = "";
 const listeners = new Set<() => void>();
 
 const update = (change: Partial<Account>) => {
@@ -60,7 +61,16 @@ const loadCloud = () =>
 interface User {
   id: string;
   email?: string;
+  user_metadata?: Record<string, unknown>;
 }
+
+/** What to call someone, going by their Google account. "" if it doesn't say. */
+export const firstNameOf = ({ user_metadata: about }: User) => {
+  const given = about?.given_name;
+  if (typeof given === "string" && given.trim()) return given.trim();
+  const full = about?.full_name ?? about?.name;
+  return typeof full === "string" ? full.trim().split(/\s+/)[0] : "";
+};
 
 const nameOf = (user: User) => user.email || "your account";
 
@@ -91,6 +101,7 @@ const follow = (user: User | null) => {
     return;
   }
   userId = user.id;
+  firstName = firstNameOf(user);
   update({ email: nameOf(user) });
   void sync();
 };
@@ -142,7 +153,10 @@ const syncOnce = async () => {
       const local = readSaved();
       const synced = readSynced();
       const last = synced?.userId === id && isSavedIntact() ? synced.saved : null;
-      const { result, changes } = merge(local, last, remote);
+      // Signing in here for the first time: no need to ask for a name Google gave us.
+      const isNew = synced?.userId !== id;
+      const mine = isNew ? { ...local, name: local.name || firstName } : local;
+      const { result, changes } = merge(mine, last, remote);
       if (JSON.stringify(result) !== JSON.stringify(local)) {
         applying = true;
         try {
