@@ -7,6 +7,7 @@ import type {
   MoodOption,
   UserConfession,
 } from "./types";
+import { plain } from "./rich-text";
 import { isBuiltIn } from "./types";
 
 export const confessions: BuiltInConfession[] = [
@@ -293,7 +294,7 @@ export const searchConfessions = (
     const details = isBuiltIn(confession)
       ? [confession.scripture, confession.category, ...confession.moods]
       : confession.categories;
-    const haystack = normalise([confession.text, ...details].join(" "));
+    const haystack = normalise([plain(confession.text), ...details].join(" "));
     return words.every((word) => haystack.includes(word));
   });
 };

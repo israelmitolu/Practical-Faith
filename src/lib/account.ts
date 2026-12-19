@@ -122,6 +122,16 @@ const moveIn = (id: string) => {
   }
 };
 
+/** The signed-in person's connection. Null when nobody is signed in. */
+export const getClient = async () => (userId ? (await loadCloud()).client : null);
+
+const syncedListeners = new Set<() => void>();
+/** Calls back each time the account has everything that's on the device. */
+export const subscribeToSynced = (listener: () => void) => {
+  syncedListeners.add(listener);
+  return () => void syncedListeners.delete(listener);
+};
+
 let running: Promise<boolean> | null = null;
 let applying = false;
 
@@ -152,7 +162,7 @@ const syncOnce = async () => {
       // can slip in between.
       const local = readSaved();
       const synced = readSynced();
-      const last = synced?.userId === id && isSavedIntact() ? synced.saved : null;
+      const last = synced?.userId === id && isSavedIntact(synced.saved) ? synced.saved : null;
       // Signing in here for the first time: no need to ask for a name Google gave us.
       const isNew = synced?.userId !== id;
       const mine = isNew ? { ...local, name: local.name || firstName } : local;
@@ -170,6 +180,7 @@ const syncOnce = async () => {
     };
     await (navigator.locks ? navigator.locks.request("sync", work) : work());
     update({ sync: "saved" });
+    syncedListeners.forEach((listener) => listener());
     return true;
   } catch {
     update({ sync: "waiting" });
@@ -178,7 +189,7 @@ const syncOnce = async () => {
 };
 
 let timer: ReturnType<typeof setTimeout> | undefined;
-const syncSoon = (delay = 1200) => {
+export const syncSoon = (delay = 1200) => {
   if (!userId) return;
   clearTimeout(timer);
   timer = setTimeout(async () => {

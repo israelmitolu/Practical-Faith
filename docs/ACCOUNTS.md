@@ -9,6 +9,18 @@ In the Supabase dashboard, open **SQL Editor**, paste the whole of
 [`supabase/migrations/20261219120000_accounts.sql`](../supabase/migrations/20261219120000_accounts.sql)
 and run it once.
 
+For public posts, do the same with
+[`supabase/migrations/20261219200000_posts.sql`](../supabase/migrations/20261219200000_posts.sql).
+Then sign in to the app once, and make yourself a moderator with your own email in place of
+the example:
+
+```sql
+insert into public.moderators
+select id from auth.users where email = 'you@example.com';
+```
+
+Your profile then has a **Review posts** link.
+
 ## 2. Say where the app lives
 
 **Authentication > URL Configuration**

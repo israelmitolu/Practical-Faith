@@ -68,7 +68,21 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,woff2}"],
         // The browser fetches these alphabets only if someone writes in them.
-        globIgnores: ["**/*{cyrillic,greek}*"],
+        globIgnores: [
+          "**/*{cyrillic,greek}*",
+          "**/{anton,cormorant-garamond,dancing-script,josefin-sans,playfair-display}-*.woff2",
+        ],
+        // Pictures and the fonts on them are kept once they've been seen.
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.+\.(webp|woff2)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "pictures",
+              expiration: { maxEntries: 80, purgeOnQuotaError: true },
+            },
+          },
+        ],
         navigateFallbackDenylist: [/^\/_vercel/, /^\/api\//],
         cleanupOutdatedCaches: true,
       },

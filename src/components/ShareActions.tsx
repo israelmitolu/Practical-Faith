@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
-import { ShareImageDialog } from "@/components/ShareImageDialog";
+import { PictureDialog } from "@/components/PictureDialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -57,7 +57,7 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setImageOpen(true)}>Image</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setImageOpen(true)}>Picture</DropdownMenuItem>
           <DropdownMenuItem onClick={shareToWhatsApp}>WhatsApp</DropdownMenuItem>
           {"share" in navigator && (
             <DropdownMenuItem onClick={shareWithDevice}>
@@ -66,7 +66,7 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <ShareImageDialog
+      <PictureDialog
         open={imageOpen}
         onOpenChange={setImageOpen}
         confession={confession}

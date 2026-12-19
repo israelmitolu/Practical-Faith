@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { useTitle } from "@/hooks/use-title";
 
@@ -33,11 +34,31 @@ const Privacy = () => {
             password.
           </p>
           <p>
-            Other people using the app can't see any of it. The person who runs Practical
-            Faith can technically open the database, as with most apps, and only does so
-            to fix a problem or answer your request.
+            Other people using the app can't see any of it, except what you post publicly. The
+            person who runs Practical Faith can technically open the database, as with most
+            apps, and only does so to fix a problem or answer your request.
           </p>
           <p>We don't sell your data, show ads, or use what you write for anything else.</p>
+        </Section>
+
+        <Section title="Public posts">
+          <p>
+            Anyone can read what you post as Public, with your name, avatar and when you
+            posted it. Your email address is never shown. Make a post private or delete it,
+            and it's taken down straight away, though someone may already have copied it.
+          </p>
+          <p>
+            If you report a post or block someone, they aren't told. We read posts that are
+            reported, and people's first ones. The{" "}
+            <Link to="/guidelines" className={linkClass}>
+              guidelines
+            </Link>{" "}
+            say what can be posted.
+          </p>
+        </Section>
+
+        <Section title="Pictures">
+          <p>A photo you use as a background stays on your device.</p>
         </Section>
 
         <Section title="Who helps us run it">

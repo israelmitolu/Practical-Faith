@@ -11,7 +11,8 @@ Supabase. The app never needs an account or a connection to work.
 - Tailwind CSS, with a few shadcn/ui components
 - next-themes for light and dark mode
 - React Router
-- Supabase, for optional accounts
+- Supabase, for optional accounts and public posts
+- Tiptap, for the editor
 - Vitest
 
 ## Structure
@@ -27,7 +28,10 @@ src/
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── share.ts     # Text used when copying or sharing
-│   ├── share-image.ts # Draws a confession as a picture; fit-text.ts sets its size
+│   ├── picture/     # A confession on a picture: pictures.ts lists them, design.ts picks
+│   │                #   each day's, draw.ts draws it. fit-text.ts sets the size of the words
+│   ├── rich-text.ts # Headings, bold, italics and highlighting, kept as plain text
+│   ├── posts.ts     # Public posts: the feed, posting, reporting and reviewing
 │   ├── glass.ts     # The lens that bends the page at the edges of a glass bar
 │   ├── reminder.ts  # Links that add the daily reminder to a calendar
 │   ├── storage.ts   # Reading and writing localStorage safely
@@ -45,11 +49,13 @@ src/
 | Path                     | Page                                   |
 | ------------------------ | -------------------------------------- |
 | `/`                      | Today's confession, moods, your latest |
-| `/explore`               | Search (`?q=`), moods and categories   |
+| `/explore`               | Search (`?q=`), moods, categories and the latest public posts |
 | `/explore/:category`     | One category                           |
 | `/explore/feeling/:mood` | One mood                               |
 | `/mine`                  | Your own confessions                   |
 | `/privacy`               | What is kept, and who can see it       |
+| `/guidelines`            | What can be posted publicly            |
+| `/review`                | First and reported posts, for moderators |
 
 `Layout` wraps every route. It loads the person's confessions and profile once and
 hands them to pages through `useApp`.
@@ -71,6 +77,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `garden`           | How far each flower has grown, from 0 to 1, by day. Not synced |
 | `install_dismissed`| Set once the install offer is refused |
 | `reminder`         | The time last chosen for the daily reminder |
+| `posting`          | Confessions to make public or private once the account can be reached |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
 | `synced`           | What device and account last agreed on |
@@ -99,6 +106,32 @@ Supabase code is a separate file that loads only for people who sign in.
 Signing out removes a person's things from the device, unless their latest changes
 couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
 
+## Public posts
+
+A post is one of someone's confessions, made public. The words stay in `confessions`, so
+an edit shows straight away and deleting them takes the post down. Nobody can reach the
+other tables: everything goes through the functions in the posts migration, which is where
+the rules are, and `supabase/posts.test.ts` tries them out.
+
+- Someone's first post waits for a moderator. After that theirs go straight up. Moderators
+  can switch this off on `/review`.
+- A post that three people report is hidden until a moderator has looked at it.
+- Five new posts a day for each person. Reporting and blocking need an account, reading
+  doesn't.
+
+Posting works offline and before signing in. What's asked for is kept in `posting` and done
+after the next sync. If the migration hasn't been run, the app hides everything about posts.
+
+Words are saved with a few marks in them, such as `**bold**`, and turned into React
+elements by `RichText`. Nothing anyone writes is ever used as HTML.
+
+## Pictures
+
+Home shows today's words on a picture, and each day has another picture and font. `draw.ts`
+draws the small ones, the preview and the shared file on a canvas. It measures what's behind
+the words and shades it just enough to read them on any picture, including someone's own
+photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.
+
 ## Changing address
 
 The app lives at `faith.mitolu.dev`. Browsers keep saved data per address, so a redirect
@@ -111,9 +144,10 @@ previous address to the list, and update `index.html` and the Supabase and Googl
 
 A marked-up Bible: quiet paper, one highlighter colour per category, and notes in
 the margin. Three typefaces, each with one job: Gentium for confessions and headings,
-Mynerve for what is handwritten, Figtree for everything pressed or read.
+Mynerve for what is handwritten, Figtree for everything pressed or read. The other fonts are
+only for pictures.
 
-Nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a word
+Apart from the pictures, nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a word
 always gets the same one. `MarkedPassage` lets someone mark today's words with a finger
 or mouse; the button beside it does the same, and is the way in for keyboards and
 screen readers. All motion stops when the device asks for reduced motion.
@@ -132,7 +166,8 @@ uses the full ink colour, so that it stays readable over anything.
 
 `vite-plugin-pwa` builds the manifest and a service worker that keeps the whole app on
 the device, so it opens without internet. It is off in `pnpm dev`; use `pnpm build` and
-`pnpm preview` to try it. A new version waits until the person taps Update.
+`pnpm preview` to try it. A new version waits until the person taps Update. Pictures and
+their fonts are kept once they have been seen.
 
 ## Daily reminder
 

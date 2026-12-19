@@ -17,6 +17,8 @@ const SETTINGS = {
   installDismissed: "install_dismissed",
   /** The time last chosen for the daily reminder, such as "07:00". */
   reminder: "reminder",
+  /** Confessions to make public or private as soon as the account can be reached. */
+  posting: "posting",
 };
 
 type Setting = keyof typeof SETTINGS;
@@ -156,7 +158,9 @@ export const writeSaved = ({ confessions, days, name, avatar }: Saved) => {
 /** Takes someone's things off this device. The avatar is replaced when next read. */
 export const clearSaved = () => {
   try {
-    [...PERSONAL, SETTINGS.confessedOn, SETTINGS.garden].forEach((key) => localStorage.removeItem(key));
+    [...PERSONAL, SETTINGS.confessedOn, SETTINGS.garden, SETTINGS.posting].forEach((key) =>
+      localStorage.removeItem(key)
+    );
   } catch {
     return;
   }
@@ -188,14 +192,18 @@ export const writeSynced = (synced: Synced | null) => {
 
 /**
  * Whether the saved lists are there and readable. If not, what is missing was lost,
- * not deleted, and the account's copy has to survive.
+ * not deleted, and the account's copy has to survive. A list that was empty at the last
+ * sync may never have been written.
  */
-export const isSavedIntact = () => {
-  const confessions = parse<unknown>(localStorage.getItem(CONFESSIONS_KEY));
+export const isSavedIntact = (last: Saved) => {
+  const read = (key: string, wasEmpty: boolean) => {
+    const raw = localStorage.getItem(key);
+    return raw === null && wasEmpty ? [] : parse<unknown>(raw);
+  };
+  const confessions = read(CONFESSIONS_KEY, last.confessions.length === 0);
+  const days = read(SETTINGS.confessedDays, last.days.length === 0);
   return (
-    Array.isArray(confessions) &&
-    confessions.every(isUserConfession) &&
-    Array.isArray(parse<unknown>(localStorage.getItem(SETTINGS.confessedDays)))
+    Array.isArray(confessions) && confessions.every(isUserConfession) && Array.isArray(days)
   );
 };
 

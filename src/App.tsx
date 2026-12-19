@@ -6,13 +6,16 @@ import { Layout } from "@/components/Layout";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { toast, Toaster } from "@/components/ui/sonner";
 import { startAccount } from "@/lib/account";
+import { startPosts } from "@/lib/posts";
 import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
+import Guidelines from "./pages/Guidelines";
 import Home from "./pages/Home";
 import Mine from "./pages/Mine";
 import MoodPage from "./pages/MoodPage";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
+import Review from "./pages/Review";
 
 const router = createBrowserRouter([
   {
@@ -24,6 +27,8 @@ const router = createBrowserRouter([
       { path: "/explore/feeling/:mood", element: <MoodPage /> },
       { path: "/mine", element: <Mine /> },
       { path: "/privacy", element: <Privacy /> },
+      { path: "/guidelines", element: <Guidelines /> },
+      { path: "/review", element: <Review /> },
       { path: "*", element: <NotFound /> },
     ],
   },
@@ -41,6 +46,7 @@ const App = ({ moved }: { moved: boolean }) => {
   }, [moved]);
 
   useEffect(() => {
+    startPosts();
     startAccount((signedIn) => {
       if (!signedIn) toast.error("Couldn't sign you in. Please try again.");
     });
