@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { AccountSection } from "@/components/AccountSection";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +18,7 @@ interface ProfileDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profile: Profile;
+  onSignIn: () => void;
 }
 
 const CHOICES = 9;
@@ -56,6 +58,7 @@ const ProfileForm = ({
         <Input
           id="name"
           autoComplete="given-name"
+          maxLength={60}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -90,16 +93,18 @@ export const ProfileDialog = ({
   open,
   onOpenChange,
   profile,
+  onSignIn,
 }: ProfileDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Your profile</DialogTitle>
         <DialogDescription>
-          Used to greet you. It stays on this device.
+          This is how the app greets you. Other people can't see it.
         </DialogDescription>
       </DialogHeader>
       <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
+      <AccountSection onSignIn={onSignIn} onDone={() => onOpenChange(false)} />
     </DialogContent>
   </Dialog>
 );

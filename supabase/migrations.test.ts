@@ -1,0 +1,97 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, describe, expect, it } from "vitest";
+
+/*
+ * Runs the real migrations in a Postgres inside the test, with the few pieces of
+ * Supabase they lean on, and tries to reach other people's rows.
+ */
+
+const ADA = "00000000-0000-0000-0000-00000000000a";
+const TOBI = "00000000-0000-0000-0000-00000000000b";
+const folder = path.join(import.meta.dirname, "migrations");
+let db: PGlite;
+
+/** Runs a query the way the API would for this person, or for nobody. */
+const as = (user: string | null, sql: string) =>
+  db.transaction(async (tx) => {
+    await tx.query("select set_config('test.user', $1, true)", [user ?? ""]);
+    await tx.exec(`set local role ${user ? "authenticated" : "anon"}`);
+    return (await tx.query(sql)).rows;
+  });
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth; grant usage on schema auth, public to anon, authenticated;
+    create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable
+      as $$ select nullif(current_setting('test.user', true), '')::uuid $$;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    insert into auth.users values ('${ADA}'), ('${TOBI}');
+  `);
+  for (const file of readdirSync(folder).sort()) {
+    await db.exec(readFileSync(path.join(folder, file), "utf8"));
+  }
+  await as(ADA, "insert into confessions (id, text) values ('1', 'I am loved')");
+  await as(ADA, "insert into confessed_days (day) values ('2026-12-19')");
+  await as(ADA, "insert into profiles (name) values ('Ada')");
+}, 30_000);
+
+describe.each(["confessions", "confessed_days", "profiles"])("%s", (table) => {
+  it("shows people only their own rows", async () => {
+    expect(await as(ADA, `select * from ${table}`)).toHaveLength(1);
+    expect(await as(TOBI, `select * from ${table}`)).toHaveLength(0);
+  });
+
+  it("is closed to people who haven't signed in", async () => {
+    await expect(as(null, `select * from ${table}`)).rejects.toThrow(/permission/);
+  });
+
+  it("can't be deleted from by someone else", async () => {
+    await as(TOBI, `delete from ${table}`);
+    expect(await as(ADA, `select * from ${table}`)).toHaveLength(1);
+  });
+
+});
+
+it("protects every table in the schema", async () => {
+  const open = await db.query(
+    "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"
+  );
+  expect(open.rows).toEqual([]);
+});
+
+describe("writing", () => {
+  it("can't put a row in someone else's name, or hand one over", async () => {
+    await expect(
+      as(TOBI, `insert into confessions (user_id, id, text) values ('${ADA}', '9', 'x')`)
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      as(ADA, `update confessions set user_id = '${TOBI}'`)
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("lets two people use the same id", async () => {
+    await as(TOBI, "insert into confessions (id, text) values ('1', 'Mine')");
+    expect(await as(ADA, "select text from confessions")).toEqual([
+      { text: "I am loved" },
+    ]);
+  });
+});
+
+describe("deleting an account", () => {
+  it("is refused when signed out", async () => {
+    await expect(as(null, "select delete_account()")).rejects.toThrow(/permission/);
+  });
+
+  it("removes that person and everything they saved, and nobody else", async () => {
+    await as(TOBI, "select delete_account()");
+    expect((await db.query("select id from auth.users")).rows).toEqual([{ id: ADA }]);
+    expect((await db.query("select user_id from confessions")).rows).toEqual([
+      { user_id: ADA },
+    ]);
+  });
+});

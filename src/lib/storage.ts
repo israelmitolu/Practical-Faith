@@ -1,3 +1,4 @@
+import type { Saved } from "./sync/merge";
 import type { UserConfession } from "./types";
 
 const CONFESSIONS_KEY = "confessions";
@@ -16,6 +17,30 @@ const SETTINGS = {
 
 type Setting = keyof typeof SETTINGS;
 
+/** The keys that hold what someone saved, and so follow them to their account. */
+const PERSONAL: string[] = [
+  CONFESSIONS_KEY,
+  SETTINGS.confessedDays,
+  SETTINGS.name,
+  SETTINGS.avatar,
+];
+
+const listeners = new Set<() => void>();
+
+/** Calls back whenever saved data changes, here, in another tab or through sync. */
+export const subscribeToSaved = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+const saved = (key: string | null) => {
+  if (key === null || PERSONAL.includes(key)) listeners.forEach((l) => l());
+};
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => saved(e.key));
+}
+
 /** A saved value, or "" when there is none or storage is blocked. */
 export const readSetting = (setting: Setting): string => {
   try {
@@ -30,7 +55,9 @@ export const writeSetting = (setting: Setting, value: string) => {
     localStorage.setItem(SETTINGS[setting], value);
   } catch {
     // Storage blocked: the choice lasts until the page is closed.
+    return;
   }
+  saved(SETTINGS[setting]);
 };
 
 const isDay = (value: unknown): value is string =>
@@ -88,10 +115,11 @@ export const readConfessions = (): UserConfession[] => {
 export const writeConfessions = (confessions: UserConfession[]): boolean => {
   try {
     localStorage.setItem(CONFESSIONS_KEY, JSON.stringify(confessions));
-    return true;
   } catch {
     return false;
   }
+  saved(CONFESSIONS_KEY);
+  return true;
 };
 
 const setAside = (raw: string) => {
@@ -100,4 +128,86 @@ const setAside = (raw: string) => {
   } catch {
     // Nothing more we can do if storage is blocked.
   }
+};
+
+/** Everything on this device that belongs in someone's account. */
+export const readSaved = (): Saved => ({
+  confessions: readConfessions(),
+  days: readConfessedDays(),
+  name: readSetting("name"),
+  avatar: readSetting("avatar"),
+});
+
+/** Throws if the browser refuses, so that sync never mistakes it for a deletion. */
+export const writeSaved = ({ confessions, days, name, avatar }: Saved) => {
+  if (!writeConfessions(confessions)) throw new Error("Storage is full or blocked");
+  writeConfessedDays(days);
+  writeSetting("name", name);
+  writeSetting("avatar", avatar);
+  if (readConfessedDays().length !== days.length) {
+    throw new Error("Storage is full or blocked");
+  }
+};
+
+/** Takes someone's things off this device. The avatar is replaced when next read. */
+export const clearSaved = () => {
+  try {
+    [...PERSONAL, SETTINGS.confessedOn].forEach((key) => localStorage.removeItem(key));
+  } catch {
+    return;
+  }
+  saved(null);
+};
+
+const SYNCED_KEY = "synced";
+
+/** What this device and an account both held after the last sync, and whose it was. */
+export interface Synced {
+  userId: string;
+  saved: Saved;
+}
+
+const parse = <T>(raw: string | null): T | null => {
+  try {
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const readSynced = () => parse<Synced>(localStorage.getItem(SYNCED_KEY));
+
+export const writeSynced = (synced: Synced | null) => {
+  if (synced) localStorage.setItem(SYNCED_KEY, JSON.stringify(synced));
+  else localStorage.removeItem(SYNCED_KEY);
+};
+
+/**
+ * Whether the saved lists are there and readable. If not, what is missing was lost,
+ * not deleted, and the account's copy has to survive.
+ */
+export const isSavedIntact = () => {
+  const confessions = parse<unknown>(localStorage.getItem(CONFESSIONS_KEY));
+  return (
+    Array.isArray(confessions) &&
+    confessions.every(isUserConfession) &&
+    Array.isArray(parse<unknown>(localStorage.getItem(SETTINGS.confessedDays)))
+  );
+};
+
+/**
+ * Someone else signed in on this device before the last person's things were saved
+ * to their account. They are put away here until that person signs in again.
+ */
+export const putAway = ({ userId }: Synced) => {
+  localStorage.setItem(
+    `put_away:${userId}`,
+    JSON.stringify({ saved: readSaved(), synced: readSynced() })
+  );
+};
+
+export const takeOut = (userId: string) => {
+  const key = `put_away:${userId}`;
+  const found = parse<{ saved: Saved; synced: Synced }>(localStorage.getItem(key));
+  return found && { ...found, forget: () => localStorage.removeItem(key) };
 };

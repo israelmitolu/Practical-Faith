@@ -1,13 +1,19 @@
-import { useCallback, useMemo, useState } from "react";
-import { readConfessions, writeConfessions } from "@/lib/storage";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  readConfessions,
+  subscribeToSaved,
+  writeConfessions,
+} from "@/lib/storage";
 import type { UserConfession } from "@/lib/types";
 
 /**
  * The confessions someone has written. Components go through this hook and never
- * touch storage themselves. Each action returns false if it could not be saved.
+ * touch storage themselves. Sync with an account happens behind it. Each action returns false if it could not be saved.
  */
 export const useUserConfessions = () => {
   const [confessions, setConfessions] = useState(readConfessions);
+
+  useEffect(() => subscribeToSaved(() => setConfessions(readConfessions())), []);
 
   // Read before every write, so another open tab's changes are not overwritten.
   const change = useCallback(

@@ -12,6 +12,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
+import { useAccount } from "@/hooks/use-account";
 import { userCategories } from "@/lib/data";
 import type { Category } from "@/lib/types";
 
@@ -26,6 +27,7 @@ export const AddConfessionDialog = ({
   onOpenChange,
   onAdd,
 }: AddConfessionDialogProps) => {
+  const { email } = useAccount();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [text, setText] = useState("");
@@ -62,7 +64,9 @@ export const AddConfessionDialog = ({
         <DialogHeader>
           <DialogTitle>Write a confession</DialogTitle>
           <DialogDescription>
-            It stays on this device. Only you can see it.
+            {email
+              ? "It's saved to your account. Other people can't see it."
+              : "It stays on this device. Only you can see it."}
           </DialogDescription>
         </DialogHeader>
 
@@ -74,6 +78,7 @@ export const AddConfessionDialog = ({
             <Textarea
               id="confession"
               rows={5}
+              maxLength={5000}
               placeholder="I am…"
               value={text}
               onChange={(e) => setText(e.target.value)}

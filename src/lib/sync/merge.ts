@@ -1,0 +1,115 @@
+import type { UserConfession } from "@/lib/types";
+
+/** Everything that follows someone from device to device. */
+export interface Saved {
+  confessions: UserConfession[];
+  days: string[];
+  name: string;
+  avatar: string;
+}
+
+/** What has to change in the account to match the result. */
+export interface Changes {
+  saveConfessions: UserConfession[];
+  removeConfessions: string[];
+  addDays: string[];
+  removeDays: string[];
+  profile: { name: string; avatar: string } | null;
+}
+
+const same = (a?: UserConfession, b?: UserConfession) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.text === b.text &&
+    a.categories.join("\n") === b.categories.join("\n"));
+
+/** By id. Should two ever share one, the second gets a new id, not the bin. */
+const byId = (confessions: UserConfession[]) => {
+  const map = new Map<string, UserConfession>();
+  for (const confession of confessions) {
+    const id = map.has(confession.id) ? crypto.randomUUID() : confession.id;
+    // The first version of the app didn't always save a date.
+    map.set(id, { ...confession, id, createdAt: confession.createdAt ?? "" });
+  }
+  return map;
+};
+
+/** Whichever side changed since the last sync. This device wins if both did. */
+const pick = (local: string, last: string | undefined, remote: string) => {
+  if (last === undefined) return remote || local;
+  return local === last ? remote : local;
+};
+
+/**
+ * Combines what is on this device with what is in the account. `last` is what both
+ * held after the previous sync, which tells "deleted here" from "added there". It is
+ * null the first time, when nothing may be treated as deleted.
+ *
+ * Words someone wrote are never dropped: a confession changed in two places is kept
+ * twice, and an edit beats a deletion.
+ */
+export const merge = (local: Saved, last: Saved | null, remote: Saved) => {
+  const here = byId(local.confessions);
+  const before = byId(last?.confessions ?? []);
+  const there = byId(remote.confessions);
+  const confessions: UserConfession[] = [];
+  const saveConfessions: UserConfession[] = [];
+  const removeConfessions: string[] = [];
+
+  const keep = (confession: UserConfession, save = false) => {
+    confessions.push(confession);
+    if (save) saveConfessions.push(confession);
+  };
+
+  for (const id of new Set([...here.keys(), ...there.keys()])) {
+    const [l, b, r] = [here.get(id), before.get(id), there.get(id)];
+    if (same(l, r)) keep(l!);
+    else if (same(l, b)) {
+      if (r) keep(r);
+    } else if (same(r, b)) {
+      if (l) keep(l, true);
+      else removeConfessions.push(id);
+    } else if (!l) keep(r!);
+    else if (!r) keep(l, true);
+    else {
+      keep(r);
+      keep({ ...l, id: crypto.randomUUID() }, true);
+    }
+  }
+  confessions.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+  const [daysHere, daysBefore, daysThere] = [
+    new Set(local.days),
+    new Set(last?.days),
+    new Set(remote.days),
+  ];
+  const days: string[] = [];
+  const addDays: string[] = [];
+  const removeDays: string[] = [];
+  for (const day of new Set([...daysHere, ...daysThere])) {
+    if (daysHere.has(day)) {
+      if (daysThere.has(day)) days.push(day);
+      else if (!daysBefore.has(day)) {
+        days.push(day);
+        addDays.push(day);
+      }
+    } else if (daysBefore.has(day)) removeDays.push(day);
+    else days.push(day);
+  }
+  days.sort();
+
+  const name = pick(local.name, last?.name, remote.name);
+  const avatar = pick(local.avatar, last?.avatar, remote.avatar) || local.avatar;
+
+  const result: Saved = { confessions, days, name, avatar };
+  const changes: Changes = {
+    saveConfessions,
+    removeConfessions,
+    addDays,
+    removeDays,
+    profile:
+      name === remote.name && avatar === remote.avatar ? null : { name, avatar },
+  };
+  return { result, changes };
+};
