@@ -47,12 +47,18 @@ export const pictures: Picture[] = [
 const files = import.meta.glob<string>("@/assets/pictures/*.webp", {
   eager: true,
   import: "default",
-  query: "?url",
+  // Otherwise the smallest thumbnails end up inside the code, which everyone downloads.
+  query: "?url&no-inline",
 });
 
-/** How wide the small version of each picture is. */
-const SMALL = 450;
+/** The smaller copies of each picture and how wide they are, narrowest first. */
+const COPIES = [
+  { suffix: ".thumb", width: 216 },
+  { suffix: ".small", width: 450 },
+];
 
 /** The address of a picture at least this wide. Undefined if it isn't one of ours. */
 export const pictureUrl = (id: string, width: number): string | undefined =>
-  files[`/src/assets/pictures/${id}${width <= SMALL ? ".small" : ""}.webp`];
+  files[
+    `/src/assets/pictures/${id}${COPIES.find((copy) => width <= copy.width)?.suffix ?? ""}.webp`
+  ];
