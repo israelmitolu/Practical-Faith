@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Confession } from "@/lib/types";
+import { isBuiltIn, type Confession } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
@@ -37,8 +37,11 @@ export const ConfessionCard = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(confession.text);
 
+  const scripture = isBuiltIn(confession) ? confession.scripture : null;
+  const isToday = isBuiltIn(confession) && confession.isToday;
+
   const getShareText = () => {
-    return `"${confession.text}" - ${confession.scripture}`;
+    return `"${confession.text}" - ${scripture}`;
   };
 
   const shareToWhatsApp = () => {
@@ -120,7 +123,7 @@ export const ConfessionCard = ({
         <div className="absolute bottom-0 left-0 w-16 h-16 bg-divine-accent/5 rounded-tr-full z-0" />
 
         {/* Delete and Edit buttons */}
-        {showDelete && !confession.scripture && (
+        {showDelete && !scripture && (
           <div className="absolute top-2 right-2 z-20 flex space-x-2">
             <Button
               variant="ghost"
@@ -177,9 +180,9 @@ export const ConfessionCard = ({
               <p className="font-elegant text-xl text-divine-blue leading-relaxed mb-3">
                 "{confession.text}"
               </p>
-              {confession.scripture && (
+              {scripture && (
                 <p className="text-divine-blue/70 text-sm font-display text-base">
-                  {confession.scripture}
+                  {scripture}
                 </p>
               )}
             </>
@@ -187,7 +190,7 @@ export const ConfessionCard = ({
         </CardContent>
 
         <CardFooter className="px-6 py-4 bg-divine-blue/10 backdrop-blur-sm flex justify-between items-center border-t border-divine-light/50">
-          {confession.isToday && (
+          {isToday && (
             <Button
               variant="outline"
               size="sm"
@@ -237,7 +240,7 @@ export const ConfessionCard = ({
         </CardFooter>
       </Card>
 
-      {confession.isToday && (
+      {isToday && (
         <CelebrationModal
           isOpen={showCelebration}
           onClose={() => setShowCelebration(false)}

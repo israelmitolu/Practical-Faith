@@ -1,19 +1,18 @@
-import { useState } from "react";
-import { Category } from "@/lib/types";
+import type { CategoryFilter } from "@/lib/types";
 import { categoryLabels } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 interface CategorySelectorProps {
-  onSelectCategory: (category: Category) => void;
-  selectedCategory: Category | null;
+  onSelectCategory: (category: CategoryFilter) => void;
+  selectedCategory: CategoryFilter | null;
 }
 
 export const CategorySelector = ({
   onSelectCategory,
   selectedCategory,
 }: CategorySelectorProps) => {
-  const categories = Object.keys(categoryLabels) as Category[];
+  const categories = Object.keys(categoryLabels) as CategoryFilter[];
 
   return (
     <div className="mb-8 animate-fade-in">

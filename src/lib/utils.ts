@@ -1,17 +1,18 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { UserConfession } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const getStoredConfessions = (): Confession[] => {
+export const getStoredConfessions = (): UserConfession[] => {
   if (typeof window === "undefined") return [];
   const stored = localStorage.getItem("confessions");
   return stored ? JSON.parse(stored) : [];
 };
 
-export const saveConfession = (confession: Confession) => {
+export const saveConfession = (confession: UserConfession) => {
   const confessions = getStoredConfessions();
   confessions.push(confession);
   localStorage.setItem("confessions", JSON.stringify(confessions));

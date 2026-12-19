@@ -1,6 +1,12 @@
-import { Confession, MoodOption } from "./types";
+import type {
+  BuiltInConfession,
+  Category,
+  CategoryFilter,
+  Mood,
+  MoodOption,
+} from "./types";
 
-export const confessions: Confession[] = [
+export const confessions: BuiltInConfession[] = [
   // Faith Confessions
   {
     id: "faith-1",
@@ -221,7 +227,7 @@ export const moodOptions: MoodOption[] = [
   { value: "overwhelmed", label: "Overwhelmed", emoji: "😩" },
 ];
 
-export const categoryLabels: Record<string, string> = {
+export const categoryLabels: Record<CategoryFilter, string> = {
   faith: "Faith",
   peace: "Peace",
   healing: "Healing",
@@ -234,7 +240,7 @@ export const categoryLabels: Record<string, string> = {
   "my-confessions": "My Confessions",
 };
 
-export const getDailyConfession = (): Confession => {
+export const getDailyConfession = (): BuiltInConfession => {
   const dailyConfessions = confessions.filter((c) => c.category === "daily");
   const date = new Date();
   const startOfYear = new Date(date.getFullYear(), 0, 0);
@@ -244,10 +250,10 @@ export const getDailyConfession = (): Confession => {
   return { ...confession, isToday: true };
 };
 
-export const getConfessionsByMood = (mood: string): Confession[] => {
-  return confessions.filter((c) => c.moods?.includes(mood as any));
+export const getConfessionsByMood = (mood: Mood): BuiltInConfession[] => {
+  return confessions.filter((c) => c.moods.includes(mood));
 };
 
-export const getConfessionsByCategory = (category: string): Confession[] => {
+export const getConfessionsByCategory = (category: Category): BuiltInConfession[] => {
   return confessions.filter((c) => c.category === category);
 };

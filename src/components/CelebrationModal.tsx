@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import ConfettiExplosion from "react-confetti-explosion";
 
