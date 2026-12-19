@@ -34,8 +34,8 @@ The app is designed like a marked-up Bible: quiet paper and ink, with a highligh
 
 ### Prerequisites
 
-- Node.js 22.12 or higher
-- npm
+- Node.js 22.13 or higher
+- pnpm (`corepack enable` sets it up)
 
 ### Installation
 
@@ -49,13 +49,13 @@ git clone https://github.com/israelmitolu/Practical-Faith.git
 
 ```bash
 cd Practical-Faith
-npm install
+pnpm install
 ```
 
 3. Start the development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 4. Open your browser and visit `http://localhost:8080`
