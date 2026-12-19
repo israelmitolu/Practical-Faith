@@ -109,3 +109,32 @@
     }
   }
 }
+
+/* Toasts. These selectors are longer than Sonner's own so that they win. */
+html [data-sonner-toaster] {
+  font-family: inherit;
+}
+
+html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  font-size: 1rem;
+}
+
+html [data-sonner-toaster] [data-sonner-toast] [data-button] {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  background: rgb(var(--primary));
+  color: rgb(var(--primary-foreground));
+  font-size: 1rem;
+}
+
+/* Above the bottom navigation on phones. */
+html [data-sonner-toaster][data-y-position="bottom"] {
+  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  html [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: 1.5rem;
+  }
+}

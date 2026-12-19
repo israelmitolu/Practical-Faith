@@ -21,8 +21,10 @@ export const useUserConfessions = () => {
   );
 
   const add = useCallback(
-    (text: string, categories: string[]) =>
-      change((current) => [
+    (text: string, categories: string[]) => {
+      // Asks the browser not to clear this data when the device runs low on space.
+      void navigator.storage?.persist?.();
+      return change((current) => [
         ...current,
         {
           id: crypto.randomUUID(),
@@ -30,7 +32,8 @@ export const useUserConfessions = () => {
           categories,
           createdAt: new Date().toISOString(),
         },
-      ]),
+      ]);
+    },
     [change]
   );
 

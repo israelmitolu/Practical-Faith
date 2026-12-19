@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfessionList } from "@/components/ConfessionList";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
 import { TodaysConfession } from "@/components/TodaysConfession";
 import { useApp } from "@/hooks/use-app";
+import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { getDailyConfession } from "@/lib/data";
 
@@ -21,7 +22,7 @@ const linkClass =
 
 const Home = () => {
   useTitle();
-  const [daily] = useState(() => getDailyConfession());
+  const today = useToday();
   const { own, profile, openProfile } = useApp();
 
   return (
@@ -31,7 +32,11 @@ const Home = () => {
           {greeting()}
           {profile.name && `, ${profile.name}`}. Say this out loud today.
         </h1>
-        <TodaysConfession confession={daily} />
+        <TodaysConfession
+          key={today}
+          today={today}
+          confession={getDailyConfession()}
+        />
         {!profile.name && (
           <button type="button" onClick={openProfile} className={linkClass}>
             Add your name
@@ -64,6 +69,8 @@ const Home = () => {
           <ConfessionList confessions={own.confessions.slice(0, RECENT)} />
         </section>
       )}
+
+      <InstallPrompt />
     </div>
   );
 };

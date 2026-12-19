@@ -9,6 +9,7 @@ const SETTINGS = {
   name: "userName",
   avatar: "user_avatar_seed",
   confessedOn: "confessed_on",
+  installDismissed: "install_dismissed",
 };
 
 type Setting = keyof typeof SETTINGS;

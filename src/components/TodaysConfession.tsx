@@ -14,11 +14,13 @@ const CONFETTI = ["#ffdd57", "#a9dbf7", "#a8e3a1", "#ffafa0", "#ddbdf5"];
  * is marked the way a Bible is: the highlighter runs across the lines.
  */
 export const TodaysConfession = ({
+  today,
   confession,
 }: {
+  today: string;
   confession: BuiltInConfession;
 }) => {
-  const [confessed, setConfessed] = useConfessedToday();
+  const [confessed, setConfessed] = useConfessedToday(today);
   const [celebrating, setCelebrating] = useState(false);
 
   const handleClick = () => {
