@@ -285,7 +285,8 @@ create function public.set_check_first_posts(checked boolean) returns void
   as $$
     begin
       if not public.is_moderator() then raise exception 'not_allowed'; end if;
-      update public.community set check_first_posts = checked;
+      -- Supabase refuses an update without a where when it comes from the app.
+      update public.community set check_first_posts = checked where only_row;
     end
   $$;
 
