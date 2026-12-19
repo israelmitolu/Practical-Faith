@@ -13,6 +13,8 @@ const SETTINGS = {
   /** Only the latest day. Replaced by confessedDays, and still read once. */
   confessedOn: "confessed_on",
   installDismissed: "install_dismissed",
+  /** The time last chosen for the daily reminder, such as "07:00". */
+  reminder: "reminder",
 };
 
 type Setting = keyof typeof SETTINGS;

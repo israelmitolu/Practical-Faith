@@ -8,6 +8,9 @@ export interface AppContext {
   openProfile: () => void;
   openAdd: () => void;
   openSignIn: () => void;
+  /** Whether a daily reminder was added from this device. */
+  hasReminder: boolean;
+  openReminder: () => void;
 }
 
 /** What the layout shares with every page. */

@@ -3,12 +3,14 @@ import { Outlet, ScrollRestoration } from "react-router-dom";
 import { AddConfessionDialog } from "@/components/AddConfessionDialog";
 import { Header } from "@/components/Header";
 import { ProfileDialog } from "@/components/ProfileDialog";
+import { ReminderDialog } from "@/components/ReminderDialog";
 import { SignInDialog } from "@/components/SignInDialog";
 import type { AppContext } from "@/hooks/use-app";
 import { useProfile } from "@/hooks/use-profile";
 import { useToday } from "@/hooks/use-today";
 import { useUserConfessions } from "@/hooks/use-user-confessions";
 import { getDailyConfession } from "@/lib/data";
+import { readSetting, writeSetting } from "@/lib/storage";
 
 export const Layout = () => {
   const own = useUserConfessions();
@@ -16,12 +18,16 @@ export const Layout = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [reminderOpen, setReminderOpen] = useState(false);
+  const [reminder, setReminder] = useState(() => readSetting("reminder"));
   const context: AppContext = {
     own,
     profile,
     openProfile: () => setProfileOpen(true),
     openAdd: () => setAddOpen(true),
     openSignIn: () => setSignInOpen(true),
+    hasReminder: reminder !== "",
+    openReminder: () => setReminderOpen(true),
   };
 
   // Each day has its own ink: the colour of that day's confession.
@@ -48,6 +54,20 @@ export const Layout = () => {
         onSignIn={() => {
           setProfileOpen(false);
           setSignInOpen(true);
+        }}
+        onReminder={() => {
+          setProfileOpen(false);
+          setReminderOpen(true);
+        }}
+      />
+      <ReminderDialog
+        open={reminderOpen}
+        onOpenChange={setReminderOpen}
+        time={reminder}
+        onAdd={(time) => {
+          setReminder(time);
+          writeSetting("reminder", time);
+          setReminderOpen(false);
         }}
       />
       <SignInDialog open={signInOpen} onOpenChange={setSignInOpen} />

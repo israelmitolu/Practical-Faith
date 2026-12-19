@@ -26,6 +26,7 @@ src/
 │   ├── celebrate.ts # The drawings thrown up after confessing
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── share.ts     # Text used when copying or sharing
+│   ├── reminder.ts  # Links that add the daily reminder to a calendar
 │   ├── storage.ts   # Reading and writing localStorage safely
 │   ├── account.ts   # Signing in and out, and when to sync
 │   ├── sync/        # merge.ts decides, cloud.ts talks to Supabase
@@ -65,6 +66,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `confessed_days`   | JSON array of days the daily confession was said |
 | `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
 | `install_dismissed`| Set once the install offer is refused |
+| `reminder`         | The time last chosen for the daily reminder |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
 | `synced`           | What device and account last agreed on |
@@ -117,6 +119,13 @@ screen readers. All motion stops when the device asks for reduced motion.
 `vite-plugin-pwa` builds the manifest and a service worker that keeps the whole app on
 the device, so it opens without internet. It is off in `pnpm dev`; use `pnpm build` and
 `pnpm preview` to try it. A new version waits until the person taps Update.
+
+## Daily reminder
+
+The reminder is an event in the person's own calendar, so it works with the app closed,
+without an account, and on iPhones. Google Calendar takes a link. Every other calendar
+opens a file from `api/reminder.ts`, the one thing here that runs on a server. Vercel
+treats every file in `api/` as a function, so its test is in `src/lib/reminder.test.ts`.
 
 ## Checks
 

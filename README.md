@@ -23,6 +23,7 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
   - Protection & Safety
 - **Explore and Search**: Browse by mood or category, or search by word or scripture
 - **Your Own Confessions**: Write, edit and keep your own
+- **Daily Reminder**: Pick a time and add it to your calendar
 - **Optional Account**: Sign in to keep your confessions on every device
 - **Installable**: Add it to your home screen and use it without internet
 - **Share the Word**: Easily share confessions via WhatsApp or copy to clipboard
