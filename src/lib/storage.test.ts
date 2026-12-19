@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readConfessions, writeConfessions } from "./storage";
+import {
+  readConfessedDays,
+  readConfessions,
+  writeConfessedDays,
+  writeConfessions,
+} from "./storage";
 
 const saved = {
   id: "1",
@@ -49,5 +54,21 @@ describe("saved confessions", () => {
       },
     });
     expect(writeConfessions([saved])).toBe(false);
+  });
+});
+
+describe("confessed days", () => {
+  it("brings over the single day older versions saved", () => {
+    store.set("confessed_on", "2026-12-19");
+    expect(readConfessedDays()).toEqual(["2026-12-19"]);
+    writeConfessedDays([]);
+    expect(readConfessedDays()).toEqual([]);
+  });
+
+  it("ignores anything that isn't a day", () => {
+    store.set("confessed_days", '["2026-12-18", 4, "soon", "2026-12-18"]');
+    expect(readConfessedDays()).toEqual(["2026-12-18"]);
+    store.set("confessed_days", "{oops");
+    expect(readConfessedDays()).toEqual([]);
   });
 });

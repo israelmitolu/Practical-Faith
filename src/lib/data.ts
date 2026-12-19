@@ -219,15 +219,15 @@ export const confessions: BuiltInConfession[] = [
 ];
 
 export const moodOptions: MoodOption[] = [
-  { value: "joyful", label: "Joyful", emoji: "😊" },
-  { value: "peaceful", label: "Peaceful", emoji: "😌" },
-  { value: "anxious", label: "Anxious", emoji: "😰" },
-  { value: "fearful", label: "Fearful", emoji: "😨" },
-  { value: "sad", label: "Sad", emoji: "😔" },
-  { value: "hopeful", label: "Hopeful", emoji: "🙏" },
-  { value: "grateful", label: "Grateful", emoji: "🥰" },
-  { value: "discouraged", label: "Discouraged", emoji: "😞" },
-  { value: "overwhelmed", label: "Overwhelmed", emoji: "😩" },
+  { value: "joyful", label: "Joyful" },
+  { value: "peaceful", label: "Peaceful" },
+  { value: "anxious", label: "Anxious" },
+  { value: "fearful", label: "Fearful" },
+  { value: "sad", label: "Sad" },
+  { value: "hopeful", label: "Hopeful" },
+  { value: "grateful", label: "Grateful" },
+  { value: "discouraged", label: "Discouraged" },
+  { value: "overwhelmed", label: "Overwhelmed" },
 ];
 
 export const categories: CategoryOption[] = [

@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import { AddConfessionDialog } from "@/components/AddConfessionDialog";
 import { Header } from "@/components/Header";
 import { ProfileDialog } from "@/components/ProfileDialog";
 import type { AppContext } from "@/hooks/use-app";
 import { useProfile } from "@/hooks/use-profile";
+import { useToday } from "@/hooks/use-today";
 import { useUserConfessions } from "@/hooks/use-user-confessions";
+import { getDailyConfession } from "@/lib/data";
 
 export const Layout = () => {
   const own = useUserConfessions();
@@ -16,16 +18,24 @@ export const Layout = () => {
     own,
     profile,
     openProfile: () => setProfileOpen(true),
+    openAdd: () => setAddOpen(true),
   };
 
+  // Each day has its own ink: the colour of that day's confession.
+  useToday();
+  const ink = `var(--mark-${getDailyConfession().category})`;
+
   return (
-    <div className="min-h-dvh pb-32 md:pb-24">
+    <div
+      className="min-h-dvh pb-32 md:pb-24"
+      style={{ "--mark": ink } as CSSProperties}
+    >
       <Header
         avatar={profile.avatar}
         onOpenProfile={() => setProfileOpen(true)}
         onAdd={() => setAddOpen(true)}
       />
-      <main className="mx-auto max-w-5xl px-5 pt-6 md:pt-12">
+      <main className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12">
         <Outlet context={context} />
       </main>
       <ProfileDialog

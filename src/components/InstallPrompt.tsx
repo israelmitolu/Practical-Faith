@@ -25,7 +25,7 @@ export const InstallPrompt = () => {
 
   return (
     <section className="rounded-2xl bg-accent p-6 md:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight">
+      <h2 className="heading">
         Put it on your home screen
       </h2>
       <p className="mt-2 max-w-prose text-lg text-muted-foreground">

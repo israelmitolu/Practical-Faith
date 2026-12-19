@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { CategoryLinks } from "@/components/CategoryLinks";
 import { ConfessionList } from "@/components/ConfessionList";
-import { Mark } from "@/components/Mark";
 import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
 import { useApp } from "@/hooks/use-app";
 import { useTitle } from "@/hooks/use-title";
-import { categories, getByCategory, searchConfessions } from "@/lib/data";
+import { searchConfessions } from "@/lib/data";
 
 const Explore = () => {
   useTitle("Explore");
@@ -71,41 +71,15 @@ const Explore = () => {
           emptyMessage="Nothing matches that. Try a shorter word, or a book of the Bible."
         />
       ) : (
-        <div className="space-y-16">
+        <div className="space-y-20">
           <section>
-            <h2 className="mb-5 text-2xl font-semibold tracking-tight">
-              By how you feel
-            </h2>
+            <h2 className="heading mb-7">By how you feel</h2>
             <MoodLinks />
           </section>
 
           <section>
-            <h2 className="mb-5 text-2xl font-semibold tracking-tight">
-              By category
-            </h2>
-            <ul className="grid gap-x-14 md:grid-cols-2">
-              {categories.map(({ value, label, description }) => (
-                <li key={value}>
-                  <Link
-                    to={`/explore/${value}`}
-                    className="flex h-full items-baseline justify-between gap-4 border-t py-5 hover:bg-accent/60"
-                  >
-                    <span>
-                      <span className="ml-1 text-3xl font-semibold tracking-tight">
-                        <Mark category={value}>{label}</Mark>
-                      </span>
-                      <span className="mt-2 block text-muted-foreground">
-                        {description}
-                      </span>
-                    </span>
-                    <span className="tabular-nums text-muted-foreground">
-                      {getByCategory(value, own.confessions).length}
-                      <span className="sr-only"> confessions</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2 className="heading mb-7">By what you're facing</h2>
+            <CategoryLinks />
           </section>
         </div>
       )}

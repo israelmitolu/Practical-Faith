@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Mark } from "@/components/Mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +14,6 @@ import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { userCategories } from "@/lib/data";
 import type { Category } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 interface AddConfessionDialogProps {
   open: boolean;
@@ -60,7 +60,7 @@ export const AddConfessionDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add a confession</DialogTitle>
+          <DialogTitle>Write a confession</DialogTitle>
           <DialogDescription>
             It stays on this device. Only you can see it.
           </DialogDescription>
@@ -77,7 +77,7 @@ export const AddConfessionDialog = ({
               placeholder="I am…"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="font-confession text-xl leading-snug"
+              className="lined-paper"
               required
             />
           </div>
@@ -86,7 +86,7 @@ export const AddConfessionDialog = ({
             <legend className="mb-2 text-sm font-medium">
               Categories (choose any that fit)
             </legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-1.5 flex flex-wrap gap-x-1">
               {userCategories.map(({ value: category, label }) => {
                 const selected = categories.includes(category);
                 return (
@@ -95,19 +95,15 @@ export const AddConfessionDialog = ({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleCategory(category)}
-                    style={
-                      selected
-                        ? { backgroundColor: `var(--mark-${category})` }
-                        : undefined
-                    }
-                    className={cn(
-                      "h-10 rounded-full border px-4 text-sm font-medium transition-colors",
-                      selected
-                        ? "border-foreground"
-                        : "border-input/60 bg-surface hover:bg-accent"
-                    )}
+                    className="h-11 rounded-md px-1.5 text-lg font-medium hover:underline hover:underline-offset-4"
                   >
-                    {label}
+                    {selected ? (
+                      <Mark category={category} drawn>
+                        {label}
+                      </Mark>
+                    ) : (
+                      <span className="px-[0.22em]">{label}</span>
+                    )}
                   </button>
                 );
               })}

@@ -15,10 +15,10 @@ export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
   const svg = useMemo(() => avatarSvg(avatar), [avatar]);
 
   return (
-    <header className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 md:h-20">
+    <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8 md:h-20">
       <Link
         to="/"
-        className="flex items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight"
+        className="flex items-center gap-2.5 rounded-md font-confession text-xl"
       >
         <Logo className="h-6 w-auto text-primary" />
         Practical Faith

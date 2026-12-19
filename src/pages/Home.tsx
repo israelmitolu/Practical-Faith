@@ -7,6 +7,7 @@ import { useApp } from "@/hooks/use-app";
 import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { getDailyConfession } from "@/lib/data";
+import { fromDayKey } from "@/lib/date";
 
 const RECENT = 4;
 
@@ -17,6 +18,12 @@ const greeting = () => {
   return "Good evening";
 };
 
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
 const linkClass =
   "inline-flex h-11 items-center rounded-md font-medium underline underline-offset-4 decoration-input hover:decoration-foreground";
 
@@ -26,40 +33,41 @@ const Home = () => {
   const { own, profile, openProfile } = useApp();
 
   return (
-    <div className="space-y-20">
+    <div className="space-y-20 md:space-y-28">
       <section>
-        <h1 className="mb-5 text-lg font-medium text-muted-foreground md:mb-8">
-          {greeting()}
-          {profile.name && `, ${profile.name}`}. Say this out loud today.
-        </h1>
+        <div className="mb-6 md:mb-9">
+          <h1 className="font-hand text-[2rem] leading-tight md:text-4xl">
+            {greeting()}
+            {profile.name && `, ${profile.name}`}
+          </h1>
+          <p className="mt-1 text-muted-foreground">
+            {longDate.format(fromDayKey(today))}
+          </p>
+        </div>
         <TodaysConfession
           key={today}
           today={today}
           confession={getDailyConfession()}
         />
         {!profile.name && (
-          <button type="button" onClick={openProfile} className={linkClass}>
+          <button type="button" onClick={openProfile} className={`mt-4 ${linkClass}`}>
             Add your name
           </button>
         )}
       </section>
 
       <section>
-        <h2 className="mb-5 text-2xl font-semibold tracking-tight">
-          How do you feel today?
-        </h2>
+        <h2 className="heading mb-7">How do you feel today?</h2>
         <MoodLinks />
-        <Link to="/explore" className={`mt-4 ${linkClass}`}>
+        <Link to="/explore" className={`mt-6 ${linkClass}`}>
           Explore every confession
         </Link>
       </section>
 
       {own.confessions.length > 0 && (
         <section>
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Your confessions
-            </h2>
+          <div className="mb-7 flex items-center justify-between gap-4">
+            <h2 className="heading">Your confessions</h2>
             {own.confessions.length > RECENT && (
               <Link to="/mine" className={linkClass}>
                 See all {own.confessions.length}

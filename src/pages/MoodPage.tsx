@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { ConfessionList } from "@/components/ConfessionList";
+import { MoodFace } from "@/components/MoodFace";
 import { PageHeader } from "@/components/PageHeader";
 import { useTitle } from "@/hooks/use-title";
 import { getByMood, moodOptions } from "@/lib/data";
@@ -17,6 +18,7 @@ const MoodPage = () => {
     <>
       <PageHeader
         title={title}
+        picture={<MoodFace mood={match.value} acting className="w-24 md:w-28" />}
         backTo={{ href: "/explore", label: "Explore" }}
       />
       <ConfessionList confessions={getByMood(match.value)} />

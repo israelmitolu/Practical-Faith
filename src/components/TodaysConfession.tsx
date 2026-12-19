@@ -1,17 +1,15 @@
-import { useState } from "react";
-import { Check } from "lucide-react";
-import ConfettiExplosion from "react-confetti-explosion";
-import { Mark } from "@/components/Mark";
+import { useCallback, useRef } from "react";
+import { MarkedPassage } from "@/components/MarkedPassage";
 import { ShareActions } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
-import { useConfessedToday } from "@/hooks/use-confessed-today";
+import { Week } from "@/components/Week";
+import { useConfessedDays } from "@/hooks/use-confessed-days";
+import { celebrate } from "@/lib/celebrate";
 import type { BuiltInConfession } from "@/lib/types";
 
-const CONFETTI = ["#ffdd57", "#a9dbf7", "#a8e3a1", "#ffafa0", "#ddbdf5"];
-
 /**
- * Today's words, large enough to read aloud from a phone on a table. Saying them
- * is marked the way a Bible is: the highlighter runs across the lines.
+ * Today's words, large enough to read aloud from a phone on a table, with a margin
+ * beside them. Saying them is marked the way a Bible is, by hand or by the button.
  */
 export const TodaysConfession = ({
   today,
@@ -20,45 +18,66 @@ export const TodaysConfession = ({
   today: string;
   confession: BuiltInConfession;
 }) => {
-  const [confessed, setConfessed] = useConfessedToday(today);
-  const [celebrating, setCelebrating] = useState(false);
-
-  const handleClick = () => {
-    setConfessed(!confessed);
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setCelebrating(!confessed && !reducedMotion);
-  };
+  const { days, setConfessed } = useConfessedDays();
+  const confessed = days.includes(today);
+  const penRest = useRef<HTMLSpanElement>(null);
+  const handleFinished = useCallback(celebrate, []);
 
   return (
-    <div>
-      <p className="max-w-4xl text-pretty font-confession text-[clamp(2rem,1.1rem+4vw,3.75rem)] leading-[1.22]">
-        <Mark category={confession.category} marked={confessed}>
-          {confession.text}
-        </Mark>
-      </p>
-      <p className="mt-5 text-muted-foreground">{confession.scripture}</p>
-
-      <div className="mt-8 flex flex-wrap items-center gap-2">
-        <Button size="lg" aria-pressed={confessed} onClick={handleClick}>
-          {confessed && <Check />}
-          I've confessed this
-        </Button>
-        {celebrating && (
-          <ConfettiExplosion
-            force={0.7}
-            duration={2800}
-            particleCount={120}
-            width={1200}
-            colors={CONFETTI}
-            onComplete={() => setCelebrating(false)}
-          />
-        )}
-        <ShareActions confession={confession} />
+    <div className="grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div>
+        <MarkedPassage
+          text={confession.text}
+          marked={confessed}
+          onMarkedByHand={() => setConfessed(today, true)}
+          onFinished={handleFinished}
+          restRef={penRest}
+          className="text-pretty font-confession text-[clamp(2rem,1.1rem+3.6vw,3.5rem)] leading-[1.32]"
+        />
+        <div className="mt-4 flex items-center gap-3">
+          <p className="text-lg text-muted-foreground">{confession.scripture}</p>
+          <div className="-mr-3 ml-auto flex shrink-0 lg:m-0">
+            <ShareActions confession={confession} />
+          </div>
+        </div>
       </div>
 
-      <p role="status" className="mt-4 min-h-6">
-        {confessed && "Gloryyy! You've confessed God's word today. 🙌"}
-      </p>
+      <div className="flex flex-col gap-7 lg:border-l lg:border-input/50 lg:pl-8">
+        <p
+          role="status"
+          className="-rotate-1 text-balance font-hand text-2xl leading-[1.2] md:text-[1.75rem]"
+        >
+          {confessed
+            ? "Gloryyy! You've confessed God's word today."
+            : "Say it out loud, and mark the words as you go."}
+        </p>
+
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            size="lg"
+            aria-pressed={confessed}
+            onClick={() => setConfessed(today, !confessed)}
+          >
+            {confessed && (
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  className="tick"
+                  pathLength="1"
+                  d="M3.6 13.4C6 15 7.8 17.2 9.2 20 12 13.6 15.6 8.4 21 4.2"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+            I've confessed this
+          </Button>
+          <span ref={penRest} className="h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]" />
+        </div>
+
+        <Week today={today} days={days} />
+      </div>
     </div>
   );
 };

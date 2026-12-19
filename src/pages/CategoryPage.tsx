@@ -18,11 +18,18 @@ const CategoryPage = () => {
   return (
     <>
       <PageHeader
-        title={<Mark category={match.value}>{match.label}</Mark>}
+        title={
+          <Mark category={match.value} drawn>
+            {match.label}
+          </Mark>
+        }
         description={match.description}
         backTo={{ href: "/explore", label: "Explore" }}
       />
-      <ConfessionList confessions={getByCategory(match.value, own.confessions)} />
+      <ConfessionList
+        confessions={getByCategory(match.value, own.confessions)}
+        category={match.value}
+      />
     </>
   );
 };
