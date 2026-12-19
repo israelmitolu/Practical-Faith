@@ -1,0 +1,470 @@
+import { prefersReducedMotion } from "@/lib/motion";
+import {
+  drawButterfly,
+  drawPlant,
+  groundPath,
+  perchOf,
+  readPalette,
+  type Palette,
+} from "./draw";
+import { arrange, roomFor, type Growth, type Plot } from "./plants";
+
+/*
+ * Runs the garden: the can follows a finger, water falls, and whatever it lands on
+ * grows. It draws only while something is moving and the garden is on screen.
+ */
+
+interface Plant {
+  plot: Plot;
+  x: number;
+  /** Where it has got to, and where it is drawn while it catches up. */
+  grown: number;
+  shown: number;
+  speed: number;
+  up: number;
+  upSpeed: number;
+  lean: number;
+  leanSpeed: number;
+  cheer: number;
+}
+
+interface Drop {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** Seconds since it landed, or null while it falls. */
+  landed: number | null;
+}
+
+interface Options {
+  box: HTMLElement;
+  canvas: HTMLCanvasElement;
+  can: HTMLElement;
+  growth: Growth;
+  days: string[];
+  /** Something bloomed, or the can was put down. Gets everything that has grown. */
+  onWatered: (growth: Growth) => void;
+  onBloom: (inBloom: boolean) => void;
+}
+
+const GROUND = 18;
+const DROPS_A_SECOND = 46;
+/** How far to either side of a drop a plant can drink. */
+const REACH = 32;
+/** Seconds under the can, from sprout to bloom. */
+const TO_BLOOM = 0.85;
+const GRAVITY = 900;
+/** It sways for this long after being touched, then rests. */
+const AWAKE = 7000;
+const POUR = -50;
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+export const createGarden = ({
+  box,
+  canvas,
+  can,
+  growth,
+  days,
+  onWatered,
+  onBloom,
+}: Options) => {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const still = prefersReducedMotion();
+
+  let width = 0;
+  let height = 0;
+  let canWidth = 0;
+  let canHeight = 0;
+  let palette: Palette = readPalette();
+  let earth = new Path2D();
+  let plants: Plant[] = [];
+  let drops: Drop[] = [];
+  let inBloom = false;
+
+  let frame = 0;
+  let last = 0;
+  let clock = 0;
+  let awakeUntil = 0;
+  let onScreen = false;
+
+  // The can, from where it stands. Its tilt is in degrees.
+  const at = { x: 0, y: 0, tilt: 0, vx: 0, vy: 0, vt: 0 };
+  let held: { x: number; y: number } | null = null;
+  let auto: { time: number; length: number; from: number; to: number } | null = null;
+  let toPour = 0;
+  /** The can has been everywhere, so nothing may be left thirsty. */
+  let finishing = false;
+  let unsaved = false;
+
+  const butterfly = { x: 0, y: 0, vx: 0, vy: 0, on: -1, until: 0, here: false };
+
+  const ground = () => height - GROUND;
+
+  /** Where the water comes out, given where the can is. Matches the drawing. */
+  const spout = () => {
+    const size = canWidth / 104;
+    const angle = (at.tilt * Math.PI) / 180;
+    const [dx, dy] = [-44 * size, -32 * size];
+    return {
+      x: width - canWidth + at.x + 63 * size + dx * Math.cos(angle) - dy * Math.sin(angle),
+      y: can.offsetTop + at.y + 54 * size + dx * Math.sin(angle) + dy * Math.cos(angle),
+    };
+  };
+
+  const pose = (plant: Plant, air = 0) => ({
+    x: plant.x,
+    ground: ground(),
+    grown: plant.shown,
+    up: plant.up,
+    cheer: plant.cheer,
+    lean:
+      plant.lean +
+      Math.sin(clock * 1.3 + plant.x * 0.013) * 3.2 * air * clamp(plant.shown + 0.2, 0, 1),
+  });
+
+  const checkBloom = () => {
+    const now = plants.length > 0 && plants.every((p) => p.grown >= 1);
+    if (now === inBloom) return;
+    inBloom = now;
+    onBloom(now);
+  };
+
+  /** Plants whatever belongs here, and keeps what is already standing. */
+  const plant = () => {
+    const room = roomFor(width - canWidth);
+    const spacing = (width - canWidth - 8) / room;
+    const standing = new Map(plants.map((p) => [p.plot.key, p]));
+    const first = plants.length === 0;
+    plants = arrange(days, room).map((plot, i) => {
+      const x = (i + 0.5) * spacing + ((plot.seed % 11) / 11 - 0.5) * spacing * 0.36;
+      const before = standing.get(plot.key);
+      if (before) return { ...before, plot, x };
+      const grown = growth[plot.key] ?? 0;
+      // Ones planted while we watch come up out of the ground.
+      const up = first || still ? 1 : 0;
+      return {
+        plot, x, grown, up,
+        shown: grown, speed: 0, upSpeed: 0, lean: 0, leanSpeed: 0, cheer: 0,
+      };
+    });
+    butterfly.on = -1;
+    checkBloom();
+  };
+
+  const water = (x: number, amount: number) => {
+    for (const p of plants) {
+      const away = Math.abs(p.x - x);
+      if (away > REACH) continue;
+      p.leanSpeed += (p.x - x) * 0.14 + (Math.random() - 0.5) * 9;
+      if (p.grown >= 1) continue;
+      unsaved = true;
+      p.grown = Math.min(1, p.grown + amount);
+      // Near enough: nobody should have to chase the last drop.
+      if (p.grown > 0.97) p.grown = 1;
+      growth[p.plot.key] = p.grown;
+      if (still) p.shown = p.grown;
+      if (p.grown === 1) {
+        if (!still) p.cheer = 1;
+        save();
+        checkBloom();
+      }
+    }
+  };
+
+  const pour = (dt: number) => {
+    const from = spout();
+    // Going over by itself, it has one pass to give each plant all it needs.
+    const seconds = auto
+      ? ((2 * REACH) / (Math.abs(auto.to - auto.from) / auto.length)) * 0.62
+      : TO_BLOOM;
+    toPour += dt * DROPS_A_SECOND;
+    while (toPour >= 1) {
+      toPour -= 1;
+      const amount = 1 / (DROPS_A_SECOND * Math.min(seconds, TO_BLOOM));
+      if (still) {
+        water(from.x, amount);
+        continue;
+      }
+      const across = (Math.random() - 0.5) * 17;
+      drops.push({
+        x: from.x + across * 0.62,
+        y: from.y - across * 0.5 + 3,
+        vx: -34 + across * 2.6 + at.vx * 0.25,
+        vy: 46 + Math.random() * 40,
+        landed: null,
+      });
+      pending.push(amount);
+    }
+  };
+  /** What each falling drop is worth, in the order they were let go. */
+  const pending: number[] = [];
+
+  const moveCan = (dt: number) => {
+    let to = { x: 0, y: 0, tilt: 0 };
+    let pouring = false;
+    if (held) {
+      to = { ...held, tilt: POUR };
+      pouring = at.tilt < POUR * 0.7;
+    } else if (auto) {
+      auto.time += dt;
+      const lift = -clamp(height - canHeight - GROUND - 34, 30, 120);
+      const t = (auto.time - 0.45) / auto.length;
+      to = { x: auto.from + (auto.to - auto.from) * clamp(t, 0, 1), y: lift, tilt: POUR };
+      pouring = t > 0 && t < 1;
+      if (t >= 1) {
+        auto = null;
+        finishing = true;
+      }
+    }
+    if (still) {
+      Object.assign(at, to);
+    } else {
+      const pull = held ? 420 : auto ? 260 : 90;
+      const drag = held ? 34 : auto ? 30 : 15;
+      at.vx += ((to.x - at.x) * pull - at.vx * drag) * dt;
+      at.vy += ((to.y - at.y) * pull - at.vy * drag) * dt;
+      at.vt += ((to.tilt - at.tilt) * 150 - at.vt * 17) * dt;
+      at.x += at.vx * dt;
+      at.y = Math.min(0, at.y + at.vy * dt);
+      at.tilt += at.vt * dt;
+    }
+    can.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) rotate(${at.tilt.toFixed(1)}deg)`;
+    if (pouring) pour(dt);
+    return !!held || !!auto || Math.abs(at.x) + Math.abs(at.y) + Math.abs(at.tilt) > 0.3;
+  };
+
+  const moveDrops = (dt: number) => {
+    for (const drop of drops) {
+      if (drop.landed !== null) {
+        drop.landed += dt;
+        continue;
+      }
+      drop.vy += GRAVITY * dt;
+      drop.x += drop.vx * dt;
+      drop.y += drop.vy * dt;
+      if (drop.y >= ground()) {
+        drop.y = ground();
+        drop.landed = 0;
+        water(drop.x, pending.shift() ?? 0);
+      }
+    }
+    drops = drops.filter((d) => d.landed === null || d.landed < 0.22);
+    if (finishing && drops.every((d) => d.landed !== null)) {
+      finishing = false;
+      plants.forEach((p) => water(p.x, 1));
+      save();
+    }
+  };
+
+  const movePlants = (dt: number) => {
+    for (const p of plants) {
+      p.speed += ((p.grown - p.shown) * 70 - p.speed * 9) * dt;
+      p.shown = Math.max(0, p.shown + p.speed * dt);
+      p.upSpeed += ((1 - p.up) * 120 - p.upSpeed * 11) * dt;
+      p.up = Math.max(0, p.up + p.upSpeed * dt);
+      p.leanSpeed += (-p.lean * 60 - p.leanSpeed * 4.5) * dt;
+      p.lean = clamp(p.lean + p.leanSpeed * dt, -26, 26);
+      p.cheer = Math.max(0, p.cheer - dt * 1.7);
+    }
+  };
+
+  const moveButterfly = (dt: number) => {
+    if (!inBloom) {
+      if (!butterfly.here) return false;
+      // Off it goes, until everything is in bloom again.
+      butterfly.vy -= 500 * dt;
+      butterfly.vx += 160 * dt;
+    } else {
+      if (!butterfly.here) {
+        Object.assign(butterfly, { here: true, x: -20, y: 30, vx: 60, vy: 0, on: -1 });
+      }
+      if (butterfly.on < 0 || clock > butterfly.until) {
+        butterfly.on = Math.floor(Math.random() * plants.length);
+        butterfly.until = clock + 3.5 + Math.random() * 3;
+      }
+      const perch = perchOf(plants[butterfly.on].plot, pose(plants[butterfly.on], air()));
+      const [dx, dy] = [perch.x - butterfly.x, perch.y - butterfly.y];
+      const away = Math.hypot(dx, dy);
+      const flutter = Math.min(1, away / 40);
+      const hop = clamp(Math.abs(dx) * 0.5, 0, 46);
+      butterfly.vx += (clamp(dx, -70, 70) * 9 - butterfly.vx * 4.4) * dt;
+      butterfly.vy +=
+        (clamp(dy - hop, -70, 70) * 11 -
+          butterfly.vy * 5 +
+          Math.sin(clock * 9) * 420 * flutter) *
+        dt;
+    }
+    butterfly.x += butterfly.vx * dt;
+    butterfly.y += butterfly.vy * dt;
+    if (butterfly.y < -40) butterfly.here = false;
+    return Math.hypot(butterfly.vx, butterfly.vy) > 8;
+  };
+
+  /** The breeze dies down before the garden rests, so it never stops dead. */
+  const air = () => (still ? 0 : clamp((awakeUntil - performance.now()) / 2500, 0, 1));
+
+  const draw = () => {
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = palette.ink;
+    ctx.lineWidth = 1.7;
+    ctx.stroke(earth);
+
+    const pen = { ctx, palette };
+    for (const p of plants) drawPlant(pen, p.plot, pose(p, air()));
+
+    ctx.strokeStyle = palette.water;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (const { x, y, vx, vy, landed } of drops) {
+      if (landed === null) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - vx * 0.016, y - vy * 0.016);
+      } else {
+        const out = 3 + landed * 34;
+        ctx.moveTo(x - out, y - out * 0.7);
+        ctx.lineTo(x - out - 2.5, y - out * 0.7 - 2);
+        ctx.moveTo(x + out, y - out * 0.7);
+        ctx.lineTo(x + out + 2.5, y - out * 0.7 - 2);
+      }
+    }
+    ctx.stroke();
+
+    if (butterfly.here) {
+      const moving = Math.min(1, Math.hypot(butterfly.vx, butterfly.vy) / 30);
+      const beat = Math.abs(Math.sin(clock * (2 + moving * 11)));
+      drawButterfly(pen, {
+        x: butterfly.x,
+        y: butterfly.y,
+        flap: air() > 0 ? beat : 0.8,
+        tilt: clamp(butterfly.vx * 0.006, -0.5, 0.5),
+        fill: palette.mark("prosperity"),
+      });
+    }
+  };
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.033, (now - last) / 1000);
+    last = now;
+    clock += dt;
+    const canMoving = moveCan(dt);
+    moveDrops(dt);
+    if (!still) movePlants(dt);
+    const flying = !still && moveButterfly(dt);
+    draw();
+    const busy = canMoving || drops.length > 0 || flying;
+    frame =
+      onScreen && (busy || (!still && now < awakeUntil)) ? requestAnimationFrame(tick) : 0;
+  };
+
+  const wake = () => {
+    awakeUntil = performance.now() + AWAKE;
+    if (frame || !onScreen) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  };
+
+  const save = () => {
+    if (unsaved) onWatered(growth);
+    unsaved = false;
+  };
+
+  const resize = () => {
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    width = box.clientWidth;
+    height = box.clientHeight;
+    canWidth = can.offsetWidth;
+    canHeight = can.offsetHeight;
+    if (!width) return;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    earth = groundPath(width, ground());
+    plant();
+    draw();
+    wake();
+  };
+
+  const sizes = new ResizeObserver(resize);
+  sizes.observe(box);
+  const sight = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    if (onScreen) wake();
+  });
+  sight.observe(box);
+  const theme = new MutationObserver(() => {
+    palette = readPalette();
+    draw();
+  });
+  theme.observe(document.documentElement, { attributeFilter: ["class"] });
+
+  return {
+    /** Keeps the can under the pointer. Both are distances from where it stands. */
+    hold: (x: number, y: number) => {
+      auto = null;
+      held = {
+        x: clamp(x, canWidth - width, 0),
+        y: clamp(y, canHeight - height - 12, 0),
+      };
+      wake();
+    },
+    letGo: () => {
+      held = null;
+      save();
+      wake();
+    },
+    /** Waters everything without being carried. */
+    waterAll: () => {
+      if (auto || held) return;
+      if (still) {
+        plants.forEach((p) => water(p.x, 1));
+        save();
+        draw();
+        return;
+      }
+      const from = Math.min(0, canWidth * 0.5 - 20);
+      const to = canWidth - width;
+      auto = { time: 0, from, to, length: clamp((from - to) / 250, 1.6, 4.2) };
+      wake();
+    },
+    /** Something brushed past. */
+    brush: (x: number, y: number, speed: number) => {
+      if (still) return;
+      for (const p of plants) {
+        const reach = ground() - 20 - p.shown * 90;
+        if (Math.abs(p.x - x) < 22 && y > reach) {
+          p.leanSpeed += clamp(speed, -30, 30) * 4;
+        }
+      }
+      wake();
+    },
+    setDays: (next: string[], saved: Growth) => {
+      days = next;
+      for (const key of Object.keys(growth)) delete growth[key];
+      Object.assign(growth, saved);
+      for (const p of plants) {
+        p.grown = growth[p.plot.key] ?? 0;
+        if (still) p.shown = p.grown;
+      }
+      if (!width) return;
+      plant();
+      draw();
+      wake();
+    },
+    destroy: () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      onScreen = false;
+      save();
+      sizes.disconnect();
+      sight.disconnect();
+      theme.disconnect();
+    },
+  };
+};
+
+export type GardenScene = NonNullable<ReturnType<typeof createGarden>>;

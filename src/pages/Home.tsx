@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ConfessionList } from "@/components/ConfessionList";
+import { Garden } from "@/components/Garden";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
 import { TodaysConfession } from "@/components/TodaysConfession";
@@ -55,6 +56,8 @@ const Home = () => {
           </button>
         )}
       </section>
+
+      <Garden />
 
       <section>
         <h2 className="heading mb-7">How do you feel today?</h2>
