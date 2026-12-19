@@ -29,7 +29,17 @@ const router = createBrowserRouter([
   },
 ]);
 
-const App = () => {
+/** `moved` is true right after coming from the app's old address with saved things. */
+const App = ({ moved }: { moved: boolean }) => {
+  useEffect(() => {
+    if (moved) {
+      toast("Practical Faith has a new address", {
+        description: "Everything you saved came with you. If you installed the app, install it again from here.",
+        duration: 12_000,
+      });
+    }
+  }, [moved]);
+
   useEffect(() => {
     startAccount((signedIn) =>
       signedIn

@@ -68,6 +68,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
 | `synced`           | What device and account last agreed on |
+| `moved`            | What an old address last sent over |
 | `put_away:<id>`    | Someone's unsent changes, kept while another person is signed in |
 
 Components never touch saved confessions directly. They use `useUserConfessions`,
@@ -91,6 +92,14 @@ Supabase code is a separate file that loads only for people who sign in.
 
 Signing out removes a person's things from the device, unless their latest changes
 couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
+
+## Changing address
+
+The app lives at `faith.mitolu.dev`. Browsers keep saved data per address, so a redirect
+set up at the host would leave people's confessions behind. Instead every old address
+keeps serving the app, and `lib/address.ts` sends people on with their data. **Don't add
+a host redirect for an old address.** To move again, change `HOME` there, add the
+previous address to the list, and update `index.html` and the Supabase and Google settings.
 
 ## Design
 

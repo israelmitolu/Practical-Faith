@@ -13,16 +13,16 @@ and run it once.
 
 **Authentication > URL Configuration**
 
-- Site URL: `https://practical-faith.mitolu.dev`
-- Redirect URLs: `https://practical-faith.mitolu.dev/` and `http://localhost:8080/`
+- Site URL: `https://faith.mitolu.dev`
+- Redirect URLs: `https://faith.mitolu.dev/` and `http://localhost:8080/`
 
 ## 3. Google
 
 1. In [Google Cloud](https://console.cloud.google.com/auth/overview), create a project and
    set up the Google Auth Platform: app name, support email, audience **External**.
-   Under Branding, add the home page and `https://practical-faith.mitolu.dev/privacy`.
+   Under Branding, add the home page and `https://faith.mitolu.dev/privacy`.
 2. Create a client of type **Web application**.
-   - Authorized JavaScript origins: `https://practical-faith.mitolu.dev`
+   - Authorized JavaScript origins: `https://faith.mitolu.dev`
    - Authorized redirect URIs: the callback URL shown in Supabase under
      **Authentication > Sign In / Providers > Google**. It ends in `/auth/v1/callback`.
 3. Paste the client ID and secret into that same Supabase page and switch Google on.
