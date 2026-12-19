@@ -117,3 +117,42 @@ describe("deleting an account", () => {
     ]);
   });
 });
+
+describe("hearts on verses", () => {
+  // The others may have deleted their accounts by now.
+  const GRACE = "00000000-0000-0000-0000-00000000000c";
+  const FEMI = "00000000-0000-0000-0000-00000000000d";
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users values ('${GRACE}'), ('${FEMI}')`);
+  });
+
+  const hearts = async (user: string | null) =>
+    ((await as(user, "select verse_hearts() as v")) as { v: unknown }[])[0].v;
+  const heart = async (user: string | null, verse: string, on = true) =>
+    ((await as(user, `select heart_verse('${verse}', ${on}) as n`)) as { n: number }[])[0].n;
+
+  it("count each person once, and keep their list", async () => {
+    expect(await hearts(null)).toEqual({ counts: {}, mine: [] });
+    expect(await heart(GRACE, "john-14-27")).toBe(1);
+    expect(await heart(GRACE, "john-14-27")).toBe(1);
+    expect(await heart(FEMI, "john-14-27")).toBe(2);
+    expect(await heart(GRACE, "psalm-23-4")).toBe(1);
+    const counts = { "john-14-27": 2, "psalm-23-4": 1 };
+    expect(await hearts(GRACE)).toEqual({ counts, mine: ["psalm-23-4", "john-14-27"] });
+    expect(await hearts(null)).toEqual({ counts, mine: [] });
+    expect(await heart(GRACE, "john-14-27", false)).toBe(1);
+    expect(await hearts(GRACE)).toMatchObject({ mine: ["psalm-23-4"] });
+  });
+
+  it("need an account, and something that looks like a verse", async () => {
+    await expect(heart(null, "john-14-27")).rejects.toThrow(/permission/);
+    await expect(heart(GRACE, "<b>")).rejects.toThrow(/check/);
+    await expect(heart(GRACE, "a".repeat(41))).rejects.toThrow(/check/);
+  });
+
+  it("don't say who gave them", async () => {
+    for (const user of [GRACE, null]) {
+      await expect(as(user, "select * from verse_hearts")).rejects.toThrow(/permission/);
+    }
+  });
+});

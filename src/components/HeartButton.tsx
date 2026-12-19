@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
-import { heart, type Post } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 const people = (count: number) => (count === 1 ? "1 heart" : `${count} hearts`);
@@ -18,29 +17,36 @@ export const HeartCount = ({ count }: { count: number }) => (
   </span>
 );
 
-export const HeartButton = ({ post }: { post: Post }) => {
+export const HeartButton = ({
+  count,
+  hearted,
+  onHeart,
+}: {
+  count: number;
+  hearted: boolean;
+  onHeart: () => Promise<void>;
+}) => {
   const { openSignIn } = useApp();
   const { email } = useAccount();
   // Only a tap makes it beat, not scrolling past one that was hearted before.
   const [tapped, setTapped] = useState(false);
-  const count = post.hearts ?? 0;
 
   const handleClick = () => {
     if (!email) return openSignIn();
     setTapped(true);
-    heart(post).catch(() => toast.error("Something went wrong. Please try again."));
+    onHeart().catch(() => toast.error("Something went wrong. Please try again."));
   };
 
   return (
     <Button
       variant="ghost"
-      aria-pressed={!!post.hearted}
+      aria-pressed={hearted}
       aria-label={count ? `Heart, ${people(count)}` : "Heart"}
       onClick={handleClick}
-      className={cn("min-w-11 gap-1.5 px-2.5 tabular-nums", post.hearted && "text-heart")}
+      className={cn("min-w-11 gap-1.5 px-2.5 tabular-nums", hearted && "text-heart")}
     >
       <Heart
-        className={cn(post.hearted && "fill-current", post.hearted && tapped && "heart-beat")}
+        className={cn(hearted && "fill-current", hearted && tapped && "heart-beat")}
       />
       {count > 0 && <span className="text-foreground">{count}</span>}
     </Button>

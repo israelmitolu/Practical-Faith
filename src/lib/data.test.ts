@@ -22,13 +22,13 @@ describe("confession library", () => {
   it.each(moodOptions.map((m) => m.value))(
     "has something to say to someone who feels %s",
     (mood) => {
-      expect(getByMood(mood).length).toBeGreaterThan(0);
+      expect(getByMood(mood, []).length).toBeGreaterThan(0);
     }
   );
 
   it("has confessions in every category it offers", () => {
     for (const { value } of categories) {
-      expect(getByCategory(value, []).scripture.length).toBeGreaterThan(0);
+      expect(getByCategory(value, [], []).scripture.length).toBeGreaterThan(0);
     }
   });
 });
@@ -61,14 +61,14 @@ describe("browsing", () => {
   const ids = (list: { id: string }[]) => list.map((c) => c.id);
 
   it("lists personal confessions under their category, old labels included", () => {
-    const { own, scripture } = getByCategory("healing", [mine]);
+    const { own, scripture } = getByCategory("healing", [mine], []);
     expect(ids(own)).toEqual(["mine"]);
     expect(ids(scripture)).toEqual(["healing-1", "healing-2", "healing-3"]);
   });
 
   it("counts their own public posts once", () => {
-    expect(countIn("healing", [mine]).all).toBe(4);
-    expect(countIn("healing", [mine], { posts: 5, mine: 1 })).toEqual({
+    expect(countIn("healing", [mine], []).all).toBe(4);
+    expect(countIn("healing", [mine], [], { posts: 5, mine: 1 })).toEqual({
       own: 1,
       scripture: 3,
       posts: 5,
@@ -77,21 +77,21 @@ describe("browsing", () => {
   });
 
   it("finds confessions by scripture, ignoring case", () => {
-    expect(ids(searchConfessions("psalm 91", []))).toEqual(["protection-3"]);
+    expect(ids(searchConfessions("psalm 91", [], []))).toEqual(["protection-3"]);
   });
 
   it("matches every word in any order, and typed or curly apostrophes", () => {
-    expect(ids(searchConfessions("masterpiece god’s", []))).toEqual([
+    expect(ids(searchConfessions("masterpiece god’s", [], []))).toEqual([
       "identity-2",
     ]);
-    expect(searchConfessions("masterpiece zebra", [])).toEqual([]);
+    expect(searchConfessions("masterpiece zebra", [], [])).toEqual([]);
   });
 
   it("searches personal confessions too", () => {
-    expect(ids(searchConfessions("whole hope", [mine]))).toEqual(["mine"]);
+    expect(ids(searchConfessions("whole hope", [mine], []))).toEqual(["mine"]);
   });
 
   it("finds nothing for an empty search", () => {
-    expect(searchConfessions("   ", [mine])).toEqual([]);
+    expect(searchConfessions("   ", [mine], [])).toEqual([]);
   });
 });

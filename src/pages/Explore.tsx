@@ -10,18 +10,20 @@ import { Input } from "@/components/ui/input";
 import { useApp } from "@/hooks/use-app";
 import { usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
+import { useVerses } from "@/hooks/use-verses";
 import { searchConfessions } from "@/lib/data";
 
 const Explore = () => {
   useTitle("Explore");
   const { own } = useApp();
+  const verses = useVerses();
   const feed = usePosts();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
   const searching = query.trim() !== "";
-  const results = searching ? searchConfessions(query, own.confessions) : [];
+  const results = searching ? searchConfessions(query, own.confessions, verses) : [];
 
   // The input has its own state because URL updates land a moment later, which
   // would drop letters. The URL still follows, so a search survives a reload.
@@ -63,7 +65,7 @@ const Explore = () => {
         className={results.length > 0 ? "mb-6 text-muted-foreground" : "sr-only"}
       >
         {searching &&
-          (results.length === 1 ? "1 confession" : `${results.length} confessions`)}
+          (results.length === 1 ? "1 result" : `${results.length} results`)}
       </p>
 
       {searching ? (

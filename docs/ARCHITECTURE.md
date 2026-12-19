@@ -27,6 +27,9 @@ src/
 │   ├── celebrate.ts # The drawings thrown up after confessing
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
+│   ├── verses.ts    # Bible passages, fetched after the page. verses.json is generated
+│   ├── verse-hearts.ts # Hearts on what comes with the app, and the saved list
+│   ├── remote.ts    # Asking the database for things
 │   ├── share.ts     # Text used when copying or sharing
 │   ├── picture/     # A confession on a picture: pictures.ts lists them, design.ts picks
 │   │                #   each day's, draw.ts draws it. fit-text.ts sets the size of the words
@@ -78,6 +81,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `install_dismissed`| Set once the install offer is refused |
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
+| `hearted`          | Verses they've hearted, for reading offline. The account has the real list |
 | `notes_read`       | When the latest note about their posts that they've read was written |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
