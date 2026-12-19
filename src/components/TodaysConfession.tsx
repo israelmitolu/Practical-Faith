@@ -3,6 +3,7 @@ import { MarkedPassage } from "@/components/MarkedPassage";
 import { ShareActions } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
 import { Week } from "@/components/Week";
+import { useApp } from "@/hooks/use-app";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
 import { celebrate } from "@/lib/celebrate";
 import type { BuiltInConfession } from "@/lib/types";
@@ -19,6 +20,7 @@ export const TodaysConfession = ({
   confession: BuiltInConfession;
 }) => {
   const { days, setConfessed } = useConfessedDays();
+  const { hasReminder, openReminder } = useApp();
   const confessed = days.includes(today);
   const penRest = useRef<HTMLSpanElement>(null);
   const handleFinished = useCallback(celebrate, []);
@@ -80,6 +82,16 @@ export const TodaysConfession = ({
         </div>
 
         <Week today={today} days={days} />
+
+        {!hasReminder && (
+          <button
+            type="button"
+            onClick={openReminder}
+            className="-mt-3 inline-flex h-11 items-center self-start rounded-md font-medium underline underline-offset-4 decoration-input hover:decoration-foreground"
+          >
+            Set a daily reminder
+          </button>
+        )}
       </div>
     </div>
   );

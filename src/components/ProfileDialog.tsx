@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { AccountSection } from "@/components/AccountSection";
+import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +19,7 @@ interface ProfileDialogProps {
   onOpenChange: (open: boolean) => void;
   profile: Profile;
   onSignIn: () => void;
+  onReminder: () => void;
 }
 
 const CHOICES = 9;
@@ -93,6 +95,7 @@ export const ProfileDialog = ({
   onOpenChange,
   profile,
   onSignIn,
+  onReminder,
 }: ProfileDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent aria-describedby={undefined} className="sm:max-w-md">
@@ -100,6 +103,13 @@ export const ProfileDialog = ({
         <DialogTitle>Profile</DialogTitle>
       </DialogHeader>
       <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
+      <Rule seed={4} />
+      <div className="flex items-center justify-between gap-4">
+        <p>Daily reminder</p>
+        <Button variant="outline" onClick={onReminder}>
+          Set
+        </Button>
+      </div>
       <AccountSection onSignIn={onSignIn} onDone={() => onOpenChange(false)} />
     </DialogContent>
   </Dialog>

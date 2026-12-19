@@ -1,12 +1,25 @@
 import path from "node:path";
 import react from "@vitejs/plugin-react-swc";
 import { VitePWA } from "vite-plugin-pwa";
+import type { Connect } from "vite";
 import { defineConfig } from "vitest/config";
+import { GET as reminder } from "./api/reminder";
+
+/** Vercel runs what's in api/. This does the same for `pnpm dev` and `pnpm preview`. */
+const serveApi = ({ middlewares }: { middlewares: Connect.Server }) => {
+  middlewares.use("/api/reminder", async (req, res) => {
+    const response = reminder(new Request(new URL(req.url ?? "", "http://localhost")));
+    res.statusCode = response.status;
+    response.headers.forEach((value, name) => res.setHeader(name, value));
+    res.end(await response.text());
+  });
+};
 
 export default defineConfig({
   server: { port: 8080 },
   plugins: [
     react(),
+    { name: "api", configureServer: serveApi, configurePreviewServer: serveApi },
     VitePWA({
       registerType: "prompt",
       manifest: {
@@ -56,7 +69,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,woff2}"],
         // The browser fetches these alphabets only if someone writes in them.
         globIgnores: ["**/*{cyrillic,greek}*"],
-        navigateFallbackDenylist: [/^\/_vercel/],
+        navigateFallbackDenylist: [/^\/_vercel/, /^\/api\//],
         cleanupOutdatedCaches: true,
       },
     }),
