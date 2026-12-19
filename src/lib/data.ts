@@ -2,8 +2,10 @@ import type {
   BuiltInConfession,
   Category,
   CategoryFilter,
+  Confession,
   Mood,
   MoodOption,
+  UserConfession,
 } from "./types";
 
 export const confessions: BuiltInConfession[] = [
@@ -240,20 +242,44 @@ export const categoryLabels: Record<CategoryFilter, string> = {
   "my-confessions": "My Confessions",
 };
 
-export const getDailyConfession = (): BuiltInConfession => {
-  const dailyConfessions = confessions.filter((c) => c.category === "daily");
-  const date = new Date();
-  const startOfYear = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - startOfYear.getTime();
-  const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const confession = dailyConfessions[dayOfYear % dailyConfessions.length];
-  return { ...confession, isToday: true };
+/** Categories someone can file their own confession under. */
+export const userCategories = (
+  Object.keys(categoryLabels) as CategoryFilter[]
+).filter((c): c is Category => c !== "my-confessions" && c !== "daily");
+
+/**
+ * One confession per calendar day, in the reader's own time zone. Goes through
+ * the whole library before repeating.
+ */
+export const getDailyConfession = (date = new Date()): BuiltInConfession => {
+  const day =
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+  // Stepping by 10 (27 confessions, no shared factor) varies the category daily.
+  const index = (day * 10) % confessions.length;
+  return { ...confessions[index], isToday: true };
 };
 
-export const getConfessionsByMood = (mood: Mood): BuiltInConfession[] => {
-  return confessions.filter((c) => c.moods.includes(mood));
-};
+export const getConfessionsByMood = (mood: Mood): BuiltInConfession[] =>
+  confessions.filter((c) => c.moods.includes(mood));
 
-export const getConfessionsByCategory = (category: Category): BuiltInConfession[] => {
-  return confessions.filter((c) => c.category === category);
+export const getConfessionsByCategory = (
+  category: Category
+): BuiltInConfession[] => confessions.filter((c) => c.category === category);
+
+/** What to list for the current mood or category, the user's own first. */
+export const getVisibleConfessions = (
+  filter: { mood: Mood | null; category: CategoryFilter | null },
+  own: UserConfession[]
+): Confession[] => {
+  if (filter.mood) return getConfessionsByMood(filter.mood);
+  if (filter.category === "my-confessions") return own;
+  if (filter.category) {
+    const { category } = filter;
+    // Older entries stored the label ("Healing"), so compare without case.
+    const ownMatches = own.filter((c) =>
+      c.categories.some((name) => name.toLowerCase() === category)
+    );
+    return [...ownMatches, ...getConfessionsByCategory(category)];
+  }
+  return [...own, ...confessions.slice(0, 6)];
 };
