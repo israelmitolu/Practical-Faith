@@ -7,7 +7,7 @@ import { ShareActions } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
-import { categories } from "@/lib/data";
+import { categoriesOf } from "@/lib/data";
 import { seedFrom } from "@/lib/marker";
 import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
 
@@ -18,13 +18,6 @@ interface ConfessionItemProps {
   onUpdate: (id: string, text: string) => boolean;
   onDelete: (confession: UserConfession) => void;
 }
-
-const categoriesOf = (confession: Confession) => {
-  const names = isBuiltIn(confession)
-    ? [confession.category]
-    : confession.categories.map((name) => name.toLowerCase());
-  return categories.filter((c) => names.includes(c.value));
-};
 
 export const ConfessionItem = ({
   confession,

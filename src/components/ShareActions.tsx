@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
+import { ShareImageDialog } from "@/components/ShareImageDialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,6 +14,8 @@ import type { Confession } from "@/lib/types";
 
 export const ShareActions = ({ confession }: { confession: Confession }) => {
   const [copied, setCopied] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const copy = async () => {
     try {
@@ -49,11 +52,12 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Share">
+          <Button ref={trigger} variant="ghost" size="icon" aria-label="Share">
             <Share2 />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setImageOpen(true)}>Image</DropdownMenuItem>
           <DropdownMenuItem onClick={shareToWhatsApp}>WhatsApp</DropdownMenuItem>
           {"share" in navigator && (
             <DropdownMenuItem onClick={shareWithDevice}>
@@ -62,6 +66,12 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      <ShareImageDialog
+        open={imageOpen}
+        onOpenChange={setImageOpen}
+        confession={confession}
+        returnTo={trigger}
+      />
     </>
   );
 };

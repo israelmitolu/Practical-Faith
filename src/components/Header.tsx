@@ -1,9 +1,12 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { Glass } from "@/components/Glass";
 import { Logo } from "@/components/Logo";
 import { MainNav } from "@/components/MainNav";
 import { ThemeMenu } from "@/components/ThemeMenu";
+import { useScrollState } from "@/hooks/use-scroll-state";
 import { avatarSvg } from "@/lib/avatar";
+import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   avatar: string;
@@ -13,26 +16,36 @@ interface HeaderProps {
 
 export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
   const svg = useMemo(() => avatarSvg(avatar), [avatar]);
+  const { scrolled, down } = useScrollState();
 
   return (
-    <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8 md:h-20">
-      <Link
-        to="/"
-        className="flex items-center gap-2.5 rounded-md font-confession text-xl"
-      >
-        <Logo className="h-6 w-auto text-primary" />
-        Practical Faith
-      </Link>
-      <div className="flex items-center gap-1">
-        <MainNav onAdd={onAdd} />
-        <ThemeMenu />
-        <button
-          type="button"
-          aria-label="Your profile"
-          onClick={onOpenProfile}
-          className="h-10 w-10 overflow-hidden rounded-full bg-accent"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+    <header
+      className={cn(
+        "pointer-events-none sticky top-0 z-40 px-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] transition-transform duration-300 ease-out motion-reduce:transition-none md:px-4",
+        // Out of the way while reading on a phone. Back as soon as they turn around.
+        down && "max-md:[&:not(:focus-within)]:-translate-y-full"
+      )}
+    >
+      <div className="pointer-events-auto relative isolate mx-auto flex h-14 max-w-[70rem] items-center justify-between gap-4 px-3.5 md:h-16 md:px-4">
+        <Glass shown={scrolled} />
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 rounded-md font-confession text-xl"
+        >
+          <Logo className="h-6 w-auto text-primary" />
+          Practical Faith
+        </Link>
+        <div className="flex items-center gap-1">
+          <MainNav onAdd={onAdd} className="max-md:hidden" />
+          <ThemeMenu />
+          <button
+            type="button"
+            aria-label="Your profile"
+            onClick={onOpenProfile}
+            className="h-10 w-10 overflow-hidden rounded-full bg-accent"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        </div>
       </div>
     </header>
   );

@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
+import { Glass } from "@/components/Glass";
 import {
   AddIcon,
   ExploreIcon,
@@ -16,12 +17,15 @@ const iconClass =
 const labelClass =
   "decoration-2 underline-offset-4 md:group-hover:underline";
 
+/** Where each tab is along the bar on phones, so the ink can slide between them. */
+const TABS = ["/", "/explore", "", "/mine"];
+
 /** The current page, marked in today's ink. */
-const Here = ({ label }: { label: string }) => (
+const Here = ({ label, className }: { label: string; className: string }) => (
   <svg
     viewBox="0 0 80 40"
     preserveAspectRatio="none"
-    className="here absolute left-1/2 top-0.5 -z-10 h-8 w-16 -translate-x-1/2 md:inset-x-1.5 md:inset-y-1.5 md:h-8 md:w-[calc(100%-0.75rem)] md:translate-x-0"
+    className={cn("absolute -z-10 h-8", className)}
     aria-hidden="true"
   >
     <path
@@ -44,9 +48,14 @@ const NavItem = ({
     <NavLink to={to} end={to === "/"} className={itemClass}>
       {({ isActive }) => (
         <>
-          {isActive && <Here label={label} />}
+          {isActive && (
+            <Here
+              label={label}
+              className="here inset-x-1.5 inset-y-1.5 w-[calc(100%-0.75rem)] max-md:hidden"
+            />
+          )}
           <Icon className={iconClass} />
-          <span className={cn(labelClass, !isActive && "text-muted-foreground")}>
+          <span className={cn(labelClass, !isActive && "md:text-muted-foreground")}>
             {label}
           </span>
         </>
@@ -55,22 +64,42 @@ const NavItem = ({
   </li>
 );
 
-/** Along the bottom on phones, in the header on wider screens. */
-export const MainNav = ({ onAdd }: { onAdd: () => void }) => (
-  <nav
-    aria-label="Main"
-    className="fixed inset-x-0 bottom-0 z-40 border-t bg-background px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0"
-  >
-    <ul className="mx-auto flex max-w-md items-center md:max-w-none">
-      <NavItem to="/" label="Today" Icon={TodayIcon} />
-      <NavItem to="/explore" label="Explore" Icon={ExploreIcon} />
-      <li className="flex-1 md:flex-none">
-        <button type="button" onClick={onAdd} className={itemClass}>
-          <AddIcon className={iconClass} />
-          <span className={cn(labelClass, "text-muted-foreground")}>Write</span>
-        </button>
-      </li>
-      <NavItem to="/mine" label="Mine" Icon={MineIcon} />
-    </ul>
-  </nav>
-);
+/** Floats along the bottom on phones. `className` picks which of the two this is. */
+export const MainNav = ({
+  onAdd,
+  className,
+}: {
+  onAdd: () => void;
+  className: string;
+}) => {
+  const { pathname } = useLocation();
+  const tab = TABS.findIndex((to) =>
+    to.length > 1 ? pathname.startsWith(to) : to === pathname
+  );
+
+  return (
+    <nav aria-label="Main" className={className}>
+      <Glass className="md:hidden" />
+      <ul className="relative flex items-center">
+        {tab >= 0 && (
+          <li
+            aria-hidden="true"
+            className="nav-ink absolute inset-y-0 left-0 -z-10 flex w-1/4 justify-center md:hidden"
+            style={{ transform: `translateX(${tab * 100}%)` }}
+          >
+            <Here label="tab" className="top-0.5 w-16" />
+          </li>
+        )}
+        <NavItem to="/" label="Today" Icon={TodayIcon} />
+        <NavItem to="/explore" label="Explore" Icon={ExploreIcon} />
+        <li className="flex-1 md:flex-none">
+          <button type="button" onClick={onAdd} className={itemClass}>
+            <AddIcon className={iconClass} />
+            <span className={cn(labelClass, "md:text-muted-foreground")}>Write</span>
+          </button>
+        </li>
+        <NavItem to="/mine" label="Mine" Icon={MineIcon} />
+      </ul>
+    </nav>
+  );
+};
