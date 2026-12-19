@@ -1,8 +1,7 @@
 import { Analytics } from "@vercel/analytics/react";
-import { MotionConfig } from "framer-motion";
+import { ThemeProvider } from "next-themes";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "@/components/Layout";
-import { Preloader } from "@/components/Preloader";
 import { Toaster } from "@/components/ui/sonner";
 import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
@@ -26,12 +25,11 @@ const router = createBrowserRouter([
 ]);
 
 const App = () => (
-  <MotionConfig reducedMotion="user">
-    <Preloader />
+  <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
     <Toaster position="bottom-center" offset={104} />
     <RouterProvider router={router} />
     <Analytics />
-  </MotionConfig>
+  </ThemeProvider>
 );
 
 export default App;

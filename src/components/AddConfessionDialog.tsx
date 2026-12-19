@@ -58,11 +58,9 @@ export const AddConfessionDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-script text-divine-blue">
-            Add Your Confession
-          </DialogTitle>
+          <DialogTitle>Add a confession</DialogTitle>
           <DialogDescription>
             It stays on this device. Only you can see it.
           </DialogDescription>
@@ -70,22 +68,22 @@ export const AddConfessionDialog = ({
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <Label htmlFor="confession" className="mb-2 block text-divine-blue">
+            <Label htmlFor="confession" className="mb-2 block">
               Your confession
             </Label>
             <Textarea
               id="confession"
               rows={5}
-              placeholder="Write your confession here..."
+              placeholder="I am…"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="text-base"
+              className="font-confession text-xl leading-snug"
               required
             />
           </div>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-divine-blue">
+            <legend className="mb-2 text-sm font-medium">
               Categories (choose any that fit)
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -97,11 +95,16 @@ export const AddConfessionDialog = ({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleCategory(category)}
-                    className={cn(
-                      "rounded-full px-3 py-1.5 text-sm shadow-sm transition-colors",
+                    style={
                       selected
-                        ? "bg-divine-blue text-white"
-                        : "bg-divine-light text-divine-blue hover:bg-divine-blue/10"
+                        ? { backgroundColor: `var(--mark-${category})` }
+                        : undefined
+                    }
+                    className={cn(
+                      "h-10 rounded-full border px-4 text-sm font-medium transition-colors",
+                      selected
+                        ? "border-foreground"
+                        : "border-input/60 bg-surface hover:bg-accent"
                     )}
                   >
                     {label}
@@ -113,8 +116,9 @@ export const AddConfessionDialog = ({
 
           <Button
             type="submit"
+            size="lg"
             disabled={!text.trim()}
-            className="w-full bg-divine-blue hover:bg-divine-blue/90"
+            className="w-full"
           >
             Save confession
           </Button>

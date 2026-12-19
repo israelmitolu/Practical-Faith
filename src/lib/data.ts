@@ -254,7 +254,7 @@ export const getDailyConfession = (date = new Date()): BuiltInConfession => {
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
   // Stepping by 10 (27 confessions, no shared factor) varies the category daily.
   const index = (day * 10) % confessions.length;
-  return { ...confessions[index], isToday: true };
+  return confessions[index];
 };
 
 export const getByMood = (mood: Mood): BuiltInConfession[] =>

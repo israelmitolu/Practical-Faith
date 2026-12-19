@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { ConfessionGrid } from "@/components/ConfessionGrid";
-import { MoodSelector } from "@/components/MoodSelector";
+import { ConfessionList } from "@/components/ConfessionList";
+import { Mark } from "@/components/Mark";
+import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
-import { useOwnConfessions } from "@/hooks/use-own-confessions";
+import { useApp } from "@/hooks/use-app";
 import { useTitle } from "@/hooks/use-title";
 import { categories, getByCategory, searchConfessions } from "@/lib/data";
 
 const Explore = () => {
   useTitle("Explore");
-  const own = useOwnConfessions();
+  const { own } = useApp();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get("q") ?? "";
@@ -42,9 +43,9 @@ const Explore = () => {
         description="Find the words for what you're facing."
       />
 
-      <search className="relative mb-10 block">
+      <search className="relative mb-12 block max-w-xl">
         <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-divine-blue/70"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
@@ -53,11 +54,11 @@ const Explore = () => {
           placeholder="Try “peace” or “Psalm 91”"
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
-          className="h-12 bg-white pl-11 text-base md:text-base"
+          className="h-12 pl-11"
         />
       </search>
 
-      <p role="status" className={searching ? "mb-4 text-divine-blue" : "sr-only"}>
+      <p role="status" className={searching ? "mb-6 text-muted-foreground" : "sr-only"}>
         {searching &&
           (results.length === 1
             ? "1 confession found"
@@ -65,39 +66,39 @@ const Explore = () => {
       </p>
 
       {searching ? (
-        <ConfessionGrid
+        <ConfessionList
           confessions={results}
           emptyMessage="Nothing matches that. Try a shorter word, or a book of the Bible."
         />
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-16">
           <section>
-            <h2 className="mb-4 text-2xl font-script text-divine-blue">
+            <h2 className="mb-5 text-2xl font-semibold tracking-tight">
               By how you feel
             </h2>
-            <MoodSelector />
+            <MoodLinks />
           </section>
 
           <section>
-            <h2 className="mb-4 text-2xl font-script text-divine-blue">
+            <h2 className="mb-5 text-2xl font-semibold tracking-tight">
               By category
             </h2>
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-x-14 md:grid-cols-2">
               {categories.map(({ value, label, description }) => (
                 <li key={value}>
                   <Link
                     to={`/explore/${value}`}
-                    className="flex h-full items-start justify-between gap-4 rounded-lg border border-divine-blue/20 bg-white/80 p-5 text-divine-blue shadow-sm transition-colors hover:bg-divine-blue/10"
+                    className="flex h-full items-baseline justify-between gap-4 border-t py-5 hover:bg-accent/60"
                   >
                     <span>
-                      <span className="block font-elegant text-2xl font-semibold leading-tight">
-                        {label}
+                      <span className="ml-1 text-3xl font-semibold tracking-tight">
+                        <Mark category={value}>{label}</Mark>
                       </span>
-                      <span className="mt-1 block text-sm text-divine-blue/80">
+                      <span className="mt-2 block text-muted-foreground">
                         {description}
                       </span>
                     </span>
-                    <span className="text-sm tabular-nums text-divine-blue/80">
+                    <span className="tabular-nums text-muted-foreground">
                       {getByCategory(value, own.confessions).length}
                       <span className="sr-only"> confessions</span>
                     </span>

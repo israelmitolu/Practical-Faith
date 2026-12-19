@@ -8,7 +8,7 @@ person saves stays in their browser's `localStorage`.
 - React 18 and TypeScript (strict)
 - Vite
 - Tailwind CSS, with a few shadcn/ui components
-- Framer Motion for animation
+- next-themes for light and dark mode
 - React Router
 - Vitest
 
@@ -40,8 +40,8 @@ src/
 | `/explore/feeling/:mood` | One mood                               |
 | `/mine`                  | Your own confessions                   |
 
-`Layout` wraps every route. It loads the person's confessions once and hands them to
-pages through `useOwnConfessions`.
+`Layout` wraps every route. It loads the person's confessions and profile once and
+hands them to pages through `useApp`.
 
 ## Data
 
@@ -55,6 +55,8 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `userName`         | Name used in the greeting         |
 | `user_avatar_seed` | Seed the avatar is generated from |
 | `confessions`      | JSON array of user confessions    |
+| `confessed_on`     | Day the daily confession was said |
+| `theme`            | `light`, `dark` or `system`       |
 
 Components never touch saved confessions directly. They use `useUserConfessions`,
 so accounts and sync can be added behind it. Data that can't be read is copied to

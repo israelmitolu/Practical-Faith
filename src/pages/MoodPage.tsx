@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { ConfessionGrid } from "@/components/ConfessionGrid";
+import { ConfessionList } from "@/components/ConfessionList";
 import { PageHeader } from "@/components/PageHeader";
 import { useTitle } from "@/hooks/use-title";
 import { getByMood, moodOptions } from "@/lib/data";
@@ -19,7 +19,7 @@ const MoodPage = () => {
         title={title}
         backTo={{ href: "/explore", label: "Explore" }}
       />
-      <ConfessionGrid confessions={getByMood(match.value)} />
+      <ConfessionList confessions={getByMood(match.value)} />
     </>
   );
 };

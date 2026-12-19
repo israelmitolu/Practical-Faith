@@ -2,96 +2,110 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * The design is a marked-up Bible: quiet paper and ink, with a highlighter colour
+ * for each category. The --mark-* colours are the only bright thing on the page.
+ */
 @layer base {
   :root {
-    --background: 216 33% 97%;
-    --foreground: 222.2 84% 4.9%;
+    color-scheme: light;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 48 70% 53%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
+    --background: 247 248 244;
+    --foreground: 22 36 31;
+    --surface: 255 255 255;
+    --muted-foreground: 81 98 90;
+    --primary: 23 73 58;
+    --primary-foreground: 255 255 255;
+    --accent: 231 238 231;
+    --border: 208 217 209;
+    --input: 128 146 136;
+    --ring: 23 73 58;
+    --destructive: 170 36 28;
     --radius: 0.75rem;
+
+    --mark-faith: #ffdd57;
+    --mark-peace: #a9dbf7;
+    --mark-healing: #a8e3a1;
+    --mark-protection: #b9c4ff;
+    --mark-prosperity: #ffc278;
+    --mark-wisdom: #ddbdf5;
+    --mark-strength: #ffafa0;
+    --mark-identity: #ffb3d4;
+    --mark-daily: #93e3d5;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    color-scheme: dark;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --background: 18 33 29;
+    --foreground: 234 241 236;
+    --surface: 27 46 40;
+    --muted-foreground: 169 187 178;
+    --primary: 205 233 220;
+    --primary-foreground: 16 32 27;
+    --accent: 38 60 52;
+    --border: 51 72 64;
+    --input: 112 137 126;
+    --ring: 205 233 220;
+    --destructive: 255 160 147;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --mark-faith: #6b5600;
+    --mark-peace: #17506e;
+    --mark-healing: #245c2b;
+    --mark-protection: #3a4690;
+    --mark-prosperity: #75460f;
+    --mark-wisdom: #5c3a7d;
+    --mark-strength: #853428;
+    --mark-identity: #7d2c55;
+    --mark-daily: #0a6b6e;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family: "Inter", sans-serif;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: "Playfair Display", serif;
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 }
 
-@layer utilities {
-  .bg-divine-gradient {
-    @apply bg-gradient-to-br from-white to-divine-light;
+@layer components {
+  /*
+   * A highlighter stroke behind inline text. An inline background runs through
+   * wrapped lines as one strip, so growing it marks the text line by line, the
+   * way a hand would.
+   */
+  .mark {
+    margin-inline: -0.15em;
+    padding-inline: 0.15em;
+    border-radius: 0.12em;
+    background-image: linear-gradient(var(--mark), var(--mark));
+    background-repeat: no-repeat;
+    background-position: 0 50%;
+    background-size: 100% 100%;
   }
 
-  .text-divine-gradient {
-    @apply bg-gradient-to-r from-divine-blue to-divine-accent bg-clip-text text-transparent;
+  /* Passages: no side padding, so every wrapped line starts at the same edge. */
+  .mark[data-marked] {
+    margin-inline: 0;
+    padding-inline: 0;
+    border-radius: 0;
+    background-position: 0 60%;
+    background-size: 100% 78%;
+    transition: background-size 1.4s cubic-bezier(0.45, 0.05, 0.35, 1);
+  }
+
+  .mark[data-marked="false"] {
+    background-size: 0% 78%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark[data-marked] {
+      transition: none;
+    }
   }
 }

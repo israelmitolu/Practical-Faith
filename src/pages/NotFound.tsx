@@ -5,12 +5,12 @@ const NotFound = () => {
   useTitle("Page not found");
 
   return (
-    <div className="py-16 text-center text-divine-blue">
-      <h1 className="mb-2 text-3xl font-script">Page not found</h1>
-      <p className="mb-6 font-elegant text-xl">
+    <div className="py-8">
+      <h1 className="mb-3 text-4xl font-semibold tracking-tight">Page not found</h1>
+      <p className="mb-6 text-lg text-muted-foreground">
         That link doesn't lead anywhere. It may have moved.
       </p>
-      <Link to="/explore" className="rounded-md px-2 py-2 underline">
+      <Link to="/explore" className="rounded-md font-medium underline underline-offset-4">
         Explore confessions
       </Link>
     </div>

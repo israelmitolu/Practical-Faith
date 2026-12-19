@@ -4,14 +4,29 @@ const CONFESSIONS_KEY = "confessions";
 /** Where unreadable data is set aside, so it can still be recovered by hand. */
 const UNREADABLE_KEY = "confessions:unreadable";
 
-const NAME_KEY = "userName";
+/** Small values kept on the device. The first two keys predate this file. */
+const SETTINGS = {
+  name: "userName",
+  avatar: "user_avatar_seed",
+  confessedOn: "confessed_on",
+};
 
-/** The name used in the greeting, or "" when there is none or storage is blocked. */
-export const readName = (): string => {
+type Setting = keyof typeof SETTINGS;
+
+/** A saved value, or "" when there is none or storage is blocked. */
+export const readSetting = (setting: Setting): string => {
   try {
-    return localStorage.getItem(NAME_KEY) ?? "";
+    return localStorage.getItem(SETTINGS[setting]) ?? "";
   } catch {
     return "";
+  }
+};
+
+export const writeSetting = (setting: Setting, value: string) => {
+  try {
+    localStorage.setItem(SETTINGS[setting], value);
+  } catch {
+    // Storage blocked: the choice lasts until the page is closed.
   }
 };
 

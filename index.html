@@ -3,12 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#f7f8f4"
+      media="(prefers-color-scheme: light)"
     />
+    <meta
+      name="theme-color"
+      content="#12211d"
+      media="(prefers-color-scheme: dark)"
+    />
+    <script>
+      // Set the theme before the first paint, so dark mode never flashes white.
+      try {
+        const theme = localStorage.getItem("theme");
+        const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        if (theme === "dark" || (theme !== "light" && systemDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    </script>
     <!-- Primary Meta Tags -->
     <title>Practical Faith ✝️</title>
     <meta name="title" content="Practical Faith ✝️" />
