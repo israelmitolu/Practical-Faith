@@ -35,11 +35,11 @@ By participating in this project, you agree to abide by our Code of Conduct. Ple
    ```
 4. Install dependencies:
    ```bash
-   npm install
+   pnpm install
    ```
 5. Start the development server:
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
 ## Development Workflow
@@ -57,7 +57,7 @@ By participating in this project, you agree to abide by our Code of Conduct. Ple
 - Keep functions small and focused
 - Add appropriate comments and documentation
 - Follow the existing code style in the project
-- Run `npm run lint` before you push
+- Run `pnpm lint` before you push
 
 ### TypeScript Guidelines
 
