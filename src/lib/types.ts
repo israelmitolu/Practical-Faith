@@ -27,7 +27,6 @@ export interface BuiltInConfession {
   scripture: string;
   category: Category;
   moods: Mood[];
-  isToday?: boolean;
 }
 
 /** A confession someone wrote themselves. Stored on their device. */

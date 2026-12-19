@@ -1,11 +1,11 @@
-import { ConfessionGrid } from "@/components/ConfessionGrid";
+import { ConfessionList } from "@/components/ConfessionList";
 import { PageHeader } from "@/components/PageHeader";
-import { useOwnConfessions } from "@/hooks/use-own-confessions";
+import { useApp } from "@/hooks/use-app";
 import { useTitle } from "@/hooks/use-title";
 
 const Mine = () => {
   useTitle("Your confessions");
-  const own = useOwnConfessions();
+  const { own } = useApp();
 
   return (
     <>
@@ -13,7 +13,7 @@ const Mine = () => {
         title="Your confessions"
         description="Saved on this device. Only you can see them."
       />
-      <ConfessionGrid
+      <ConfessionList
         confessions={own.confessions}
         emptyMessage="You haven't written a confession yet. Tap Add to write your first one."
       />

@@ -26,9 +26,9 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
 - **Share the Word**: Easily share confessions via WhatsApp or copy to clipboard
 - **Beautiful UI**: Aesthetically pleasing design that enhances the app experience
 
-## 🎨 Color Palette
+## 🎨 Design
 
-![Practical Faith color palette](/public/images/Practical%20Faith%20color%20palette.png)
+The app is designed like a marked-up Bible: quiet paper and ink, with a highlighter colour for each category. Confessions are set in [Gentium](https://software.sil.org/gentium/) and everything else in Figtree. Colours for light and dark mode are in [`src/index.css`](src/index.css).
 
 ## 🚀 Getting Started
 

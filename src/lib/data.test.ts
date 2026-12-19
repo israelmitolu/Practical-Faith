@@ -39,7 +39,6 @@ describe("daily confession", () => {
     const tomorrow = getDailyConfession(new Date(2026, 5, 2, 0, 1));
     expect(night.id).toBe(morning.id);
     expect(tomorrow.id).not.toBe(morning.id);
-    expect(morning.isToday).toBe(true);
   });
 
   // Fails if the library grows to a size that shares a factor with the step.
