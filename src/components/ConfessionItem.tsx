@@ -41,7 +41,6 @@ export const ConfessionItem = ({
       return;
     }
     setDraft(null);
-    toast.success("Confession updated");
   };
 
   if (draft !== null) {

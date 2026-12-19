@@ -38,10 +38,7 @@ const Explore = () => {
 
   return (
     <>
-      <PageHeader
-        title="Explore"
-        description="Find the words for what you're facing."
-      />
+      <PageHeader title="Explore" />
 
       <search className="relative mb-12 block max-w-xl">
         <Search
@@ -58,17 +55,18 @@ const Explore = () => {
         />
       </search>
 
-      <p role="status" className={searching ? "mb-6 text-muted-foreground" : "sr-only"}>
+      <p
+        role="status"
+        className={results.length > 0 ? "mb-6 text-muted-foreground" : "sr-only"}
+      >
         {searching &&
-          (results.length === 1
-            ? "1 confession found"
-            : `${results.length} confessions found`)}
+          (results.length === 1 ? "1 confession" : `${results.length} confessions`)}
       </p>
 
       {searching ? (
         <ConfessionList
           confessions={results}
-          emptyMessage="Nothing matches that. Try a shorter word, or a book of the Bible."
+          emptyMessage={`No results for “${query.trim()}”`}
         />
       ) : (
         <div className="space-y-20">

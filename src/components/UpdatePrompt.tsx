@@ -24,7 +24,7 @@ export const UpdatePrompt = () => {
 
   useEffect(() => {
     if (!needRefresh) return;
-    toast("A new version is ready", {
+    toast("Update available", {
       id: "update",
       duration: Infinity,
       action: { label: "Update", onClick: () => updateServiceWorker(true) },

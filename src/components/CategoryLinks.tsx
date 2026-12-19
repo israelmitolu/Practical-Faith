@@ -3,7 +3,7 @@ import { Mark } from "@/components/Mark";
 import { categories } from "@/lib/data";
 import type { CategoryOption } from "@/lib/types";
 
-const CategoryLink = ({ value, label, description }: CategoryOption) => {
+const CategoryLink = ({ value, label }: CategoryOption) => {
   const href = `/explore/${value}`;
   const opening = useViewTransitionState(href);
 
@@ -15,14 +15,13 @@ const CategoryLink = ({ value, label, description }: CategoryOption) => {
       >
         <Mark category={value}>{label}</Mark>
       </span>
-      <span className="mt-2 block text-muted-foreground">{description}</span>
     </Link>
   );
 };
 
 /** Every category, tried out in its own ink like pens on a test sheet. */
 export const CategoryLinks = () => (
-  <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 md:gap-y-12 lg:grid-cols-3">
+  <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 md:gap-y-9 lg:grid-cols-3">
     {categories.map((category) => (
       <li key={category.value}>
         <CategoryLink {...category} />

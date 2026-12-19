@@ -7,6 +7,7 @@ export interface AppContext {
   profile: Profile;
   openProfile: () => void;
   openAdd: () => void;
+  openSignIn: () => void;
 }
 
 /** What the layout shares with every page. */

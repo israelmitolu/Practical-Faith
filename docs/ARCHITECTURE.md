@@ -1,7 +1,8 @@
 # Architecture
 
-Practical Faith is a client-side React app. There is no backend yet: everything a
-person saves stays in their browser's `localStorage`.
+Practical Faith is a client-side React app. Everything a person saves is kept in their
+browser's `localStorage`. If they choose to sign in, it is also kept in their account, in
+Supabase. The app never needs an account or a connection to work.
 
 ## Stack
 
@@ -10,6 +11,7 @@ person saves stays in their browser's `localStorage`.
 - Tailwind CSS, with a few shadcn/ui components
 - next-themes for light and dark mode
 - React Router
+- Supabase, for optional accounts
 - Vitest
 
 ## Structure
@@ -25,6 +27,8 @@ src/
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── share.ts     # Text used when copying or sharing
 │   ├── storage.ts   # Reading and writing localStorage safely
+│   ├── account.ts   # Signing in and out, and when to sync
+│   ├── sync/        # merge.ts decides, cloud.ts talks to Supabase
 │   ├── types.ts     # Domain types
 │   └── utils.ts     # Class name helper
 ├── pages/           # One component per route
@@ -41,6 +45,7 @@ src/
 | `/explore/:category`     | One category                           |
 | `/explore/feeling/:mood` | One mood                               |
 | `/mine`                  | Your own confessions                   |
+| `/privacy`               | What is kept, and who can see it       |
 
 `Layout` wraps every route. It loads the person's confessions and profile once and
 hands them to pages through `useApp`.
@@ -61,13 +66,40 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
 | `install_dismissed`| Set once the install offer is refused |
 | `theme`            | `light`, `dark` or `system`       |
+| `account_session`  | Supabase session, when signed in  |
+| `synced`           | What device and account last agreed on |
+| `moved`            | What an old address last sent over |
+| `put_away:<id>`    | Someone's unsent changes, kept while another person is signed in |
 
 Components never touch saved confessions directly. They use `useUserConfessions`,
-so accounts and sync can be added behind it. Data that can't be read is copied to
+and sync happens behind it. Data that can't be read is copied to
 `confessions:unreadable` instead of being lost.
 
 People already have data under these keys. Changing a key or its shape needs a
 migration, not just a rename.
+
+## Accounts and sync
+
+The device comes first: every change is written to `localStorage`, then sent to the
+account a moment later. `merge()` compares three things: this device, the account, and
+what both held after the last sync. That is how it tells a deletion from an addition.
+Words are never dropped: a confession edited in two places is kept twice, and an edit
+beats a deletion. If storage was lost or damaged, the account's copy is restored.
+
+`supabase/migrations` holds the tables. Row level security limits each person to their
+own rows, and `supabase/migrations.test.ts` proves it against a real Postgres. The
+Supabase code is a separate file that loads only for people who sign in.
+
+Signing out removes a person's things from the device, unless their latest changes
+couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
+
+## Changing address
+
+The app lives at `faith.mitolu.dev`. Browsers keep saved data per address, so a redirect
+set up at the host would leave people's confessions behind. Instead every old address
+keeps serving the app, and `lib/address.ts` sends people on with their data. **Don't add
+a host redirect for an old address.** To move again, change `HOME` there, add the
+previous address to the list, and update `index.html` and the Supabase and Google settings.
 
 ## Design
 

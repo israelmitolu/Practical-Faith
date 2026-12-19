@@ -7,7 +7,6 @@ interface PageHeaderProps {
   title: ReactNode;
   /** A drawing to stand beside the title. */
   picture?: ReactNode;
-  description?: string;
   backTo?: { href: string; label: string };
 }
 
@@ -17,7 +16,6 @@ const opened = { viewTransitionName: "page-mark" };
 export const PageHeader = ({
   title,
   picture,
-  description,
   backTo,
 }: PageHeaderProps) => (
   <div className="mb-12">
@@ -54,8 +52,5 @@ export const PageHeader = ({
         </span>
       </h1>
     </div>
-    {description && (
-      <p className="mt-4 text-lg text-muted-foreground">{description}</p>
-    )}
   </div>
 );

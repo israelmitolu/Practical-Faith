@@ -11,7 +11,15 @@ pnpm install
 pnpm dev
 ```
 
-The app runs at `http://localhost:8080`. There are no environment variables to set.
+The app runs at `http://localhost:8080`. You don't need any environment variables.
+
+To work on accounts, use your own free Supabase project: follow [ACCOUNTS.md](ACCOUNTS.md),
+then put its address and publishable key in `.env.local`:
+
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_KEY=sb_publishable_...
+```
 
 ## Scripts
 
@@ -23,7 +31,7 @@ The app runs at `http://localhost:8080`. There are no environment variables to s
 | `pnpm typecheck`  | Type check only                          |
 | `pnpm lint`       | Lint, with warnings treated as errors    |
 | `pnpm test`           | Run the tests once                       |
-| `ppnpm test:watch` | Run the tests on every change            |
+| `pnpm test:watch` | Run the tests on every change            |
 
 ## Workflow
 

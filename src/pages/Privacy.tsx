@@ -1,0 +1,83 @@
+import type { ReactNode } from "react";
+import { PageHeader } from "@/components/PageHeader";
+import { useTitle } from "@/hooks/use-title";
+
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section>
+    <h2 className="heading mb-3">{title}</h2>
+    <div className="space-y-4 text-lg leading-relaxed">{children}</div>
+  </section>
+);
+
+const linkClass = "rounded-sm underline underline-offset-4";
+
+const Privacy = () => {
+  useTitle("Privacy");
+
+  return (
+    <div className="max-w-2xl">
+      <PageHeader title="Privacy" />
+      <div className="space-y-12">
+        <Section title="Without an account">
+          <p>
+            Your name, avatar, confessions and the days you've confessed stay on your
+            device. They are never sent to us. Clearing your browser's data deletes them.
+          </p>
+        </Section>
+
+        <Section title="With an account">
+          <p>
+            We keep the same things in our database, so they can follow you to another
+            device, along with your email address. If you sign in with Google, we also
+            receive your Google name and profile picture link. We never receive your
+            password.
+          </p>
+          <p>
+            Other people using the app can't see any of it. The person who runs Practical
+            Faith can technically open the database, as with most apps, and only does so
+            to fix a problem or answer your request.
+          </p>
+          <p>We don't sell your data, show ads, or use what you write for anything else.</p>
+        </Section>
+
+        <Section title="Who helps us run it">
+          <p>
+            <a href="https://supabase.com/privacy" className={linkClass}>
+              Supabase
+            </a>{" "}
+            stores accounts and what's saved in them.{" "}
+            <a href="https://vercel.com/legal/privacy-policy" className={linkClass}>
+              Vercel
+            </a>{" "}
+            hosts the app and counts page visits without cookies. We remove searches from
+            those counts.
+          </p>
+        </Section>
+
+        <Section title="Leaving">
+          <p>
+            Open your profile and choose Delete account. Your account and everything saved
+            in it are deleted straight away. Copies in our provider's backups, if there
+            are any, disappear as those expire.
+          </p>
+        </Section>
+
+        <Section title="Questions">
+          <p>
+            Ask on{" "}
+            <a
+              href="https://github.com/israelmitolu/Practical-Faith/issues"
+              className={linkClass}
+            >
+              GitHub
+            </a>
+            . It's public, so leave personal details out.
+          </p>
+          <p className="text-muted-foreground">Last updated 19 December 2026.</p>
+        </Section>
+      </div>
+    </div>
+  );
+};
+
+export default Privacy;

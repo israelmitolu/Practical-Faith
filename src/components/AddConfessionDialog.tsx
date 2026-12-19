@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -48,32 +47,30 @@ export const AddConfessionDialog = ({
     setText("");
     setCategories([]);
     onOpenChange(false);
-    toast.success("Confession saved", {
-      action:
-        pathname === "/mine"
-          ? undefined
-          : { label: "View", onClick: () => navigate("/mine") },
-    });
+    // On the Mine page it appears in front of them.
+    if (pathname !== "/mine") {
+      toast("Saved", {
+        action: { label: "View", onClick: () => navigate("/mine") },
+      });
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Write a confession</DialogTitle>
-          <DialogDescription>
-            It stays on this device. Only you can see it.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <Label htmlFor="confession" className="mb-2 block">
+            <Label htmlFor="confession" className="sr-only">
               Your confession
             </Label>
             <Textarea
               id="confession"
               rows={5}
+              maxLength={5000}
               placeholder="I am…"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -84,7 +81,7 @@ export const AddConfessionDialog = ({
 
           <fieldset>
             <legend className="mb-2 text-sm font-medium">
-              Categories (choose any that fit)
+              Categories
             </legend>
             <div className="-mx-1.5 flex flex-wrap gap-x-1">
               {userCategories.map(({ value: category, label }) => {
@@ -116,7 +113,7 @@ export const AddConfessionDialog = ({
             disabled={!text.trim()}
             className="w-full"
           >
-            Save confession
+            Save
           </Button>
         </form>
       </DialogContent>
