@@ -56,6 +56,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `user_avatar_seed` | Seed the avatar is generated from |
 | `confessions`      | JSON array of user confessions    |
 | `confessed_on`     | Day the daily confession was said |
+| `install_dismissed`| Set once the install offer is refused |
 | `theme`            | `light`, `dark` or `system`       |
 
 Components never touch saved confessions directly. They use `useUserConfessions`,
@@ -64,6 +65,12 @@ so accounts and sync can be added behind it. Data that can't be read is copied t
 
 People already have data under these keys. Changing a key or its shape needs a
 migration, not just a rename.
+
+## Installing and offline use
+
+`vite-plugin-pwa` builds the manifest and a service worker that keeps the whole app on
+the device, so it opens without internet. It is off in `pnpm dev`; use `pnpm build` and
+`pnpm preview` to try it. A new version waits until the person taps Update.
 
 ## Checks
 

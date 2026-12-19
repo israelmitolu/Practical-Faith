@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider } from "next-themes";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { Toaster } from "@/components/ui/sonner";
 import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
@@ -26,7 +27,8 @@ const router = createBrowserRouter([
 
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
-    <Toaster position="bottom-center" offset={104} />
+    <Toaster position="bottom-center" />
+    <UpdatePrompt />
     <RouterProvider router={router} />
     <Analytics />
   </ThemeProvider>
