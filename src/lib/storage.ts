@@ -4,6 +4,17 @@ const CONFESSIONS_KEY = "confessions";
 /** Where unreadable data is set aside, so it can still be recovered by hand. */
 const UNREADABLE_KEY = "confessions:unreadable";
 
+const NAME_KEY = "userName";
+
+/** The name used in the greeting, or "" when there is none or storage is blocked. */
+export const readName = (): string => {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
+
 const isUserConfession = (value: unknown): value is UserConfession => {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Record<string, unknown>;

@@ -1,12 +1,13 @@
 import type {
   BuiltInConfession,
   Category,
-  CategoryFilter,
+  CategoryOption,
   Confession,
   Mood,
   MoodOption,
   UserConfession,
 } from "./types";
+import { isBuiltIn } from "./types";
 
 export const confessions: BuiltInConfession[] = [
   // Faith Confessions
@@ -229,23 +230,20 @@ export const moodOptions: MoodOption[] = [
   { value: "overwhelmed", label: "Overwhelmed", emoji: "😩" },
 ];
 
-export const categoryLabels: Record<CategoryFilter, string> = {
-  faith: "Faith",
-  peace: "Peace",
-  healing: "Healing",
-  protection: "Protection",
-  prosperity: "Prosperity",
-  wisdom: "Wisdom",
-  strength: "Strength",
-  identity: "Identity",
-  daily: "Daily",
-  "my-confessions": "My Confessions",
-};
+export const categories: CategoryOption[] = [
+  { value: "faith", label: "Faith", description: "Trusting what God has said" },
+  { value: "peace", label: "Peace", description: "For a troubled heart or mind" },
+  { value: "healing", label: "Healing", description: "For your body and soul" },
+  { value: "protection", label: "Protection", description: "God as refuge and shield" },
+  { value: "prosperity", label: "Prosperity", description: "Provision, work and blessing" },
+  { value: "wisdom", label: "Wisdom", description: "For decisions and direction" },
+  { value: "strength", label: "Strength", description: "When you're running low" },
+  { value: "identity", label: "Identity", description: "Who you are in Christ" },
+  { value: "daily", label: "Daily", description: "To start any day with" },
+];
 
 /** Categories someone can file their own confession under. */
-export const userCategories = (
-  Object.keys(categoryLabels) as CategoryFilter[]
-).filter((c): c is Category => c !== "my-confessions" && c !== "daily");
+export const userCategories = categories.filter((c) => c.value !== "daily");
 
 /**
  * One confession per calendar day, in the reader's own time zone. Goes through
@@ -259,27 +257,35 @@ export const getDailyConfession = (date = new Date()): BuiltInConfession => {
   return { ...confessions[index], isToday: true };
 };
 
-export const getConfessionsByMood = (mood: Mood): BuiltInConfession[] =>
+export const getByMood = (mood: Mood): BuiltInConfession[] =>
   confessions.filter((c) => c.moods.includes(mood));
 
-export const getConfessionsByCategory = (
-  category: Category
-): BuiltInConfession[] => confessions.filter((c) => c.category === category);
+/** The person's own confessions in a category, then the built-in ones. */
+export const getByCategory = (
+  category: Category,
+  own: UserConfession[]
+): Confession[] => [
+  // Older entries stored the label ("Healing"), so compare without case.
+  ...own.filter((c) =>
+    c.categories.some((name) => name.toLowerCase() === category)
+  ),
+  ...confessions.filter((c) => c.category === category),
+];
 
-/** What to list for the current mood or category, the user's own first. */
-export const getVisibleConfessions = (
-  filter: { mood: Mood | null; category: CategoryFilter | null },
+const normalise = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'");
+
+/** Confessions containing every word of the query, in any order. */
+export const searchConfessions = (
+  query: string,
   own: UserConfession[]
 ): Confession[] => {
-  if (filter.mood) return getConfessionsByMood(filter.mood);
-  if (filter.category === "my-confessions") return own;
-  if (filter.category) {
-    const { category } = filter;
-    // Older entries stored the label ("Healing"), so compare without case.
-    const ownMatches = own.filter((c) =>
-      c.categories.some((name) => name.toLowerCase() === category)
-    );
-    return [...ownMatches, ...getConfessionsByCategory(category)];
-  }
-  return [...own, ...confessions.slice(0, 6)];
+  const words = normalise(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  return [...own, ...confessions].filter((confession) => {
+    const details = isBuiltIn(confession)
+      ? [confession.scripture, confession.category, ...confession.moods]
+      : confession.categories;
+    const haystack = normalise([confession.text, ...details].join(" "));
+    return words.every((word) => haystack.includes(word));
+  });
 };

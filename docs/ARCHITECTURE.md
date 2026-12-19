@@ -30,6 +30,19 @@ src/
 └── main.tsx         # Entry point
 ```
 
+## Routes
+
+| Path                     | Page                                   |
+| ------------------------ | -------------------------------------- |
+| `/`                      | Today's confession, moods, your latest |
+| `/explore`               | Search (`?q=`), moods and categories   |
+| `/explore/:category`     | One category                           |
+| `/explore/feeling/:mood` | One mood                               |
+| `/mine`                  | Your own confessions                   |
+
+`Layout` wraps every route. It loads the person's confessions once and hands them to
+pages through `useOwnConfessions`.
+
 ## Data
 
 There are two kinds of confession, and `isBuiltIn()` tells them apart:

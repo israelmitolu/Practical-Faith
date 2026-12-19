@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { readConfessions, writeConfessions } from "@/lib/storage";
 import type { UserConfession } from "@/lib/types";
 
@@ -57,5 +57,7 @@ export const useUserConfessions = () => {
     [change]
   );
 
-  return { confessions, add, update, remove, restore };
+  const newestFirst = useMemo(() => [...confessions].reverse(), [confessions]);
+
+  return { confessions: newestFirst, add, update, remove, restore };
 };

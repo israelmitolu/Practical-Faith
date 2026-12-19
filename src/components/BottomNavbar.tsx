@@ -1,65 +1,69 @@
 import { useState } from "react";
-import { Home, PlusCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import { BookHeart, Compass, Home, Plus } from "lucide-react";
+import { NavLink } from "react-router-dom";
 import { AddConfessionDialog } from "@/components/AddConfessionDialog";
-import { CategoriesDrawer } from "@/components/CategoriesDrawer";
-import { Button } from "@/components/ui/button";
-import type { CategoryFilter } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface BottomNavbarProps {
-  onHome: () => void;
-  onSelectCategory: (category: CategoryFilter) => void;
-  selectedCategory: CategoryFilter | null;
   onAddConfession: (text: string, categories: string[]) => boolean;
 }
 
-export const BottomNavbar = ({
-  onHome,
-  onSelectCategory,
-  selectedCategory,
-  onAddConfession,
-}: BottomNavbarProps) => {
+const itemClass =
+  "flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-sm text-divine-blue transition-colors hover:bg-divine-blue/5";
+
+const links = {
+  home: { to: "/", label: "Home", Icon: Home },
+  explore: { to: "/explore", label: "Explore", Icon: Compass },
+  mine: { to: "/mine", label: "Mine", Icon: BookHeart },
+};
+
+const NavItem = ({ to, label, Icon }: (typeof links)[keyof typeof links]) => (
+  <li className="flex-1">
+    <NavLink to={to} end={to === "/"} className={itemClass}>
+      {({ isActive }) => (
+        <>
+          <span
+            className={cn(
+              "rounded-full px-4 py-1 transition-colors",
+              isActive && "bg-divine-blue text-white"
+            )}
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className={cn(isActive && "font-semibold")}>{label}</span>
+        </>
+      )}
+    </NavLink>
+  </li>
+);
+
+export const BottomNavbar = ({ onAddConfession }: BottomNavbarProps) => {
   const [showAddForm, setShowAddForm] = useState(false);
 
   return (
     <>
-      <motion.nav
+      <nav
         aria-label="Main"
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 100, damping: 15, delay: 0.5 }}
-        className="fixed bottom-0 left-0 right-0 backdrop-blur-md bg-white/60 shadow-lg py-3 px-4 border-t border-divine-light/50 z-40"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-divine-blue/10 bg-white/90 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-md"
       >
-        <div className="max-w-md mx-auto flex justify-around items-center">
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Button
-              variant="ghost"
-              className="flex flex-col items-center gap-1 h-auto py-2"
-              onClick={onHome}
-            >
-              <Home className="h-6 w-6 text-divine-blue" />
-              <span className="font-calligraphy text-base text-divine-blue">
-                Home
-              </span>
-            </Button>
-          </motion.div>
-
-          <CategoriesDrawer
-            onSelectCategory={onSelectCategory}
-            selectedCategory={selectedCategory}
-          />
-
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Button
+        <ul className="mx-auto flex max-w-md items-center">
+          <NavItem {...links.home} />
+          <NavItem {...links.explore} />
+          <li className="flex-1">
+            <button
+              type="button"
               onClick={() => setShowAddForm(true)}
-              className="bg-divine-blue/90 hover:bg-divine-blue backdrop-blur-sm text-white rounded-full flex flex-col items-center gap-1 h-auto py-2 px-4 shadow-md"
+              className={itemClass}
             >
-              <PlusCircle className="h-6 w-6" />
-              <span className="font-calligraphy text-base">Add</span>
-            </Button>
-          </motion.div>
-        </div>
-      </motion.nav>
+              <span className="rounded-full px-4 py-1">
+                <Plus className="h-5 w-5" aria-hidden="true" />
+              </span>
+              Add
+            </button>
+          </li>
+          <NavItem {...links.mine} />
+        </ul>
+      </nav>
 
       <AddConfessionDialog
         open={showAddForm}
