@@ -134,7 +134,7 @@ describe("the feed", () => {
     await publish(ADA, "1");
     const [post] = await as(null, "select * from feed()");
     expect(Object.keys(post).sort()).toEqual(
-      ["avatar", "body", "categories", "created_at", "id", "mine", "name"]
+      ["avatar", "body", "categories", "created_at", "hearted", "hearts", "id", "mine", "name"]
     );
     expect(JSON.stringify(post)).not.toContain(ADA);
     expect(post.mine).toBe(false);
@@ -161,6 +161,137 @@ describe("the feed", () => {
     }
     expect(seen).toHaveLength(45);
     expect(new Set(seen).size).toBe(45);
+  });
+});
+
+describe("categories", () => {
+  const count = async (user: string | null) =>
+    Object.fromEntries(
+      (await as(user, "select * from post_counts()")).map((r) => [r.category, [r.posts, r.mine]])
+    );
+
+  beforeEach(async () => {
+    await as(MOD, "select set_check_first_posts(false)");
+    await publish(ADA, "1");
+    await publish(TOBI, "2");
+    await publish(TOBI, "3");
+    await db.exec(`
+      update confessions set categories = '{Healing,peace}' where id = '1';
+      update confessions set categories = '{healing}' where id = '2';
+    `);
+  });
+
+  it("narrow the feed, however they were written", async () => {
+    const within = async (name: string) =>
+      (await as(null, `select body from feed(within => '${name}')`)).map((r) => r.body);
+    expect(await within("healing")).toEqual(["Words 2", "Words 1"]);
+    expect(await within("peace")).toEqual(["Words 1"]);
+    expect(await within("faith")).toEqual([]);
+  });
+
+  it("are counted the way the caller would see them", async () => {
+    expect(await count(null)).toEqual({ healing: [2, 0], peace: [1, 0] });
+    expect(await count(ADA)).toEqual({ healing: [2, 1], peace: [1, 1] });
+    await as(ADA, `select block_author('${await idOf("Words 2")}')`);
+    expect(await count(ADA)).toEqual({ healing: [1, 1], peace: [1, 1] });
+    await report(TOBI, "Words 1");
+    expect(await count(TOBI)).toEqual({ healing: [1, 1] });
+    expect(await count(null)).toEqual({ healing: [2, 0], peace: [1, 0] });
+  });
+});
+
+describe("hearts", () => {
+  const heart = async (user: string | null, body: string, on = true) =>
+    (await as(user, `select heart_post('${await idOf(body)}', ${on}) as n`))[0].n;
+  const seen = async (user: string | null) =>
+    (await as(user, "select hearts, hearted from feed()"))[0];
+
+  beforeEach(async () => {
+    await as(MOD, "select set_check_first_posts(false)");
+    await publish(ADA, "1");
+  });
+
+  it("count each person once, and can be taken back", async () => {
+    expect(await heart(TOBI, "Words 1")).toBe(1);
+    expect(await heart(TOBI, "Words 1")).toBe(1);
+    expect(await heart(OTHERS[0], "Words 1")).toBe(2);
+    expect(await seen(TOBI)).toEqual({ hearts: 2, hearted: true });
+    expect(await seen(null)).toEqual({ hearts: 2, hearted: false });
+    expect((await as(ADA, "select hearts from my_posts()"))[0].hearts).toBe(2);
+    expect(await heart(TOBI, "Words 1", false)).toBe(1);
+    expect(await seen(TOBI)).toEqual({ hearts: 1, hearted: false });
+  });
+
+  it("need an account, a post that's up, and someone else's words", async () => {
+    await expect(heart(null, "Words 1")).rejects.toThrow(/permission/);
+    expect(await heart(ADA, "Words 1")).toBe(0);
+    await db.exec("update posts set status = 'hidden'");
+    expect(await heart(TOBI, "Words 1")).toBe(0);
+  });
+
+  it("don't say who gave them", async () => {
+    await heart(TOBI, "Words 1");
+    await expect(as(ADA, "select * from hearts")).rejects.toThrow(/permission/);
+    await expect(as(null, "select * from hearts")).rejects.toThrow(/permission/);
+  });
+});
+
+describe("sending one back", () => {
+  const sendBack = async (body: string, reason: string, user = MOD) =>
+    as(user, `select review_post('${await idOf(body)}', 'return', '${reason}')`);
+  const mine = async (user: string) =>
+    (await as(user, "select status, note, noted_at is not null as noted from my_posts()"))[0];
+
+  it("tells its author why, and nobody else", async () => {
+    await publish(ADA, "1");
+    await sendBack("Words 1", " Please take out the phone number. ");
+    expect(await mine(ADA)).toEqual({
+      status: "removed",
+      note: "Please take out the phone number.",
+      noted: true,
+    });
+    expect(await as(TOBI, "select * from my_posts()")).toEqual([]);
+    expect(await feed()).toEqual([]);
+  });
+
+  it("lets them post it again, and a moderator always sees it first", async () => {
+    await as(MOD, "select set_check_first_posts(false)");
+    await publish(ADA, "1");
+    expect(await feed()).toHaveLength(1);
+    await sendBack("Words 1", "Shorter?");
+    await as(ADA, "update confessions set text = 'Short' where id = '1'");
+    expect((await as(ADA, "select publish('1') as s"))[0].s).toBe("waiting");
+    expect(await mine(ADA)).toEqual({ status: "waiting", note: "", noted: false });
+    expect(await feed()).toEqual([]);
+    expect(await as(MOD, "select body, note from review_queue()")).toEqual([
+      { body: "Short", note: "Shorter?" },
+    ]);
+    await review("Short", "approve");
+    expect(await feed()).toEqual(["Short"]);
+  });
+
+  it("counts towards the five a day", async () => {
+    for (const id of "12345") await publish(ADA, id);
+    await sendBack("Words 1", "No");
+    await expect(as(ADA, "select publish('1')")).rejects.toThrow("too_many");
+  });
+
+  it("can be left private, which forgets the note", async () => {
+    await publish(ADA, "1");
+    await sendBack("Words 1", "No");
+    await as(ADA, "select unpublish('1')");
+    expect(await mine(ADA)).toBeUndefined();
+    expect(await as(ADA, "select text from confessions")).toHaveLength(1);
+  });
+
+  it("needs a reason, a moderator, and somebody who isn't banned", async () => {
+    await publish(ADA, "1");
+    await expect(sendBack("Words 1", " ")).rejects.toThrow("no_reason");
+    await expect(sendBack("Words 1", "No", TOBI)).rejects.toThrow("not_allowed");
+    await sendBack("Words 1", "No");
+    await review("Words 1", "ban");
+    expect((await mine(ADA)).note).toBe("");
+    await expect(as(ADA, "select publish('1')")).rejects.toThrow("banned");
   });
 });
 

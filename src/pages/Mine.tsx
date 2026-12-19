@@ -1,9 +1,12 @@
+import { useEffect } from "react";
 import { ConfessionList } from "@/components/ConfessionList";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
+import { useOwnPosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
+import { hasNews, markNotesRead } from "@/lib/posts";
 
 /** Offered once there's something worth keeping. */
 const SignInOffer = ({ onSignIn }: { onSignIn: () => void }) => {
@@ -20,10 +23,16 @@ const SignInOffer = ({ onSignIn }: { onSignIn: () => void }) => {
 };
 
 const Mine = () => {
+  const posts = useOwnPosts();
   useTitle("Your confessions");
   const { own, openWrite, openSignIn } = useApp();
   const { email } = useAccount();
   const empty = own.confessions.length === 0;
+
+  // Seeing the page is reading the notes on it.
+  useEffect(() => {
+    if (hasNews(posts)) markNotesRead();
+  }, [posts]);
 
   return (
     <>

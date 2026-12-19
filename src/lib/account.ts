@@ -122,8 +122,12 @@ const moveIn = (id: string) => {
   }
 };
 
-/** The signed-in person's connection. Null when nobody is signed in. */
-export const getClient = async () => (userId ? (await loadCloud()).client : null);
+/**
+ * The signed-in person's connection. Null when nobody is signed in. Someone remembered from
+ * last time counts: what's asked waits until their session is ready.
+ */
+export const getClient = async () =>
+  account.email ? (await loadCloud()).client : null;
 
 const syncedListeners = new Set<() => void>();
 /** Calls back each time the account has everything that's on the device. */

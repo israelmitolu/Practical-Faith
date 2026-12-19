@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { HeartCount } from "@/components/HeartButton";
 import { Mark } from "@/components/Mark";
 import { RichText } from "@/components/RichText";
 import { Rule } from "@/components/Rule";
@@ -9,7 +10,7 @@ import { useAccount } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { categoriesOf } from "@/lib/data";
 import { seedFrom } from "@/lib/marker";
-import type { PostStatus } from "@/lib/posts";
+import { keepPrivate, type PostStatus } from "@/lib/posts";
 import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
 
 interface ConfessionItemProps {
@@ -27,6 +28,20 @@ const STATUS: Record<PostStatus, string> = {
   removed: "Taken down",
 };
 
+/** Why a post came back, under the words it's about, and what to do about it. */
+const ReturnedNote = ({ id, note, onEdit }: { id: string; note: string; onEdit: () => void }) => (
+  <div className="mb-3 rounded-2xl bg-accent p-5">
+    <p className="font-medium">This needs a change before it's public</p>
+    <p className="mt-1.5 whitespace-pre-line break-words font-hand text-lg leading-snug">{note}</p>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Button onClick={onEdit}>Edit and post again</Button>
+      <Button variant="ghost" onClick={() => keepPrivate(id)}>
+        Keep it private
+      </Button>
+    </div>
+  </div>
+);
+
 /** Whether something they wrote is public. Says nothing when it's private. */
 const PostState = ({ id }: { id: string }) => {
   const { posts, wanted } = useOwnPosts();
@@ -36,8 +51,18 @@ const PostState = ({ id }: { id: string }) => {
       ? email
         ? "Posts when you're online"
         : "Posts when you sign in"
-      : wanted[id] === undefined && posts[id] && STATUS[posts[id].status];
-  return text ? <p className="text-muted-foreground">{text}</p> : null;
+      : wanted[id] === undefined &&
+        posts[id] &&
+        // The note says it.
+        !posts[id].note &&
+        STATUS[posts[id].status];
+  const hearts = posts[id]?.status === "live" && posts[id].hearts;
+  return text ? (
+    <p className="flex items-center gap-3 text-muted-foreground">
+      {text}
+      {!!hearts && <HeartCount count={hearts} />}
+    </p>
+  ) : null;
 };
 
 export const ConfessionItem = ({
@@ -45,57 +70,65 @@ export const ConfessionItem = ({
   within,
   onEdit,
   onDelete,
-}: ConfessionItemProps) => (
-  <article className="flex h-full flex-col">
-    <Rule seed={seedFrom(confession.id)} />
-    <RichText
-      confession={confession}
-      className="mb-4 mt-6 text-pretty break-words font-confession text-xl leading-snug md:text-2xl md:leading-snug"
-    />
-    <div className="mt-auto flex items-end justify-between gap-4">
-      <div className="min-w-0 space-y-1 py-1.5 text-sm">
-        {isBuiltIn(confession) ? (
-          <p className="text-muted-foreground">{confession.scripture}</p>
-        ) : (
-          <PostState id={confession.id} />
-        )}
-        <ul className="-ml-1 flex flex-wrap gap-x-3 gap-y-1">
-          {categoriesOf(confession).filter((c) => c.value !== within).map(({ value, label }) => (
-            <li key={value}>
-              <Link
-                to={`/explore/${value}`}
-                className="group inline-block rounded-sm py-1"
+}: ConfessionItemProps) => {
+  const { posts, wanted } = useOwnPosts();
+  const note = wanted[confession.id] === undefined && posts[confession.id]?.note;
+
+  return (
+    <article className="flex h-full flex-col">
+      <Rule seed={seedFrom(confession.id)} />
+      <RichText
+        confession={confession}
+        className="mb-4 mt-6 text-pretty break-words font-confession text-xl leading-snug md:text-2xl md:leading-snug"
+      />
+      {!isBuiltIn(confession) && note && (
+        <ReturnedNote id={confession.id} note={note} onEdit={() => onEdit(confession)} />
+      )}
+      <div className="mt-auto flex items-end justify-between gap-4">
+        <div className="min-w-0 space-y-1 py-1.5 text-sm">
+          {isBuiltIn(confession) ? (
+            <p className="text-muted-foreground">{confession.scripture}</p>
+          ) : (
+            <PostState id={confession.id} />
+          )}
+          <ul className="-ml-1 flex flex-wrap gap-x-3 gap-y-1">
+            {categoriesOf(confession).filter((c) => c.value !== within).map(({ value, label }) => (
+              <li key={value}>
+                <Link
+                  to={`/explore/${value}`}
+                  className="group inline-block rounded-sm py-1"
+                >
+                  <Mark category={value}>{label}</Mark>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="-mr-2 flex shrink-0">
+          <ShareActions confession={confession} />
+          {!isBuiltIn(confession) && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Edit"
+                onClick={() => onEdit(confession)}
               >
-                <Mark category={value}>{label}</Mark>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                <Pencil />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Delete"
+                className="text-destructive"
+                onClick={() => onDelete(confession)}
+              >
+                <Trash2 />
+              </Button>
+            </>
+          )}
+        </div>
       </div>
-      <div className="-mr-2 flex shrink-0">
-        <ShareActions confession={confession} />
-        {!isBuiltIn(confession) && (
-          <>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Edit"
-              onClick={() => onEdit(confession)}
-            >
-              <Pencil />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Delete"
-              className="text-destructive"
-              onClick={() => onDelete(confession)}
-            >
-              <Trash2 />
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
-  </article>
-);
+    </article>
+  );
+};

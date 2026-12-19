@@ -103,10 +103,12 @@ const WriteForm = ({
     });
 
   // A moderator decides about these now.
-  const status = confession && posts.posts[confession.id]?.status;
-  const decided = status === "hidden" || status === "removed";
+  const post = confession && posts.posts[confession.id];
+  const decided = post?.status === "hidden" || (post?.status === "removed" && !post.note);
+  // Offline is fine: it's posted later.
+  const postsAreOn = feed.state === "ready" || feed.state === "failed";
   const canPost =
-    !decided && (draft.public || (feed.state === "ready" && (!!email || !!signInOptions)));
+    !decided && (draft.public || (postsAreOn && (!!email || !!signInOptions)));
   const tooLong = text.length > LONGEST;
   const ready = plain(text).trim() && !tooLong && (!draft.public || name.trim());
 
@@ -140,6 +142,11 @@ const WriteForm = ({
       className="space-y-5"
       style={{ "--mark": `var(--mark-${category ?? "faith"})` } as CSSProperties}
     >
+      {post?.note && (
+        <p className="-rotate-[0.5deg] border-l-[3px] border-[var(--mark)] pl-4 font-hand text-lg leading-snug">
+          {post.note}
+        </p>
+      )}
       <div>
         <Suspense fallback={<div className="h-[12.5rem] rounded-xl border border-input bg-surface" />}>
           <WordsEditor text={initial} onChange={(next) => change({ text: next })} />
@@ -230,7 +237,8 @@ const EditForm = (props: FormProps & { confession: UserConfession }) => {
   const [draft, setDraft] = useState<Draft>(() => ({
     text: confession.text,
     categories: categoriesOf(confession).map((c) => c.value),
-    public: isPublic(posts, confession.id),
+    // One that came back is usually being changed to post it again.
+    public: isPublic(posts, confession.id) || !!posts.posts[confession.id]?.note,
   }));
   return <WriteForm {...props} draft={draft} onDraft={setDraft} />;
 };

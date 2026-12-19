@@ -19,6 +19,8 @@ const SETTINGS = {
   reminder: "reminder",
   /** Confessions to make public or private as soon as the account can be reached. */
   posting: "posting",
+  /** When the latest note about their posts that they've read was written. */
+  notesRead: "notes_read",
 };
 
 type Setting = keyof typeof SETTINGS;
@@ -158,8 +160,8 @@ export const writeSaved = ({ confessions, days, name, avatar }: Saved) => {
 /** Takes someone's things off this device. The avatar is replaced when next read. */
 export const clearSaved = () => {
   try {
-    [...PERSONAL, SETTINGS.confessedOn, SETTINGS.garden, SETTINGS.posting].forEach((key) =>
-      localStorage.removeItem(key)
+    [...PERSONAL, SETTINGS.confessedOn, SETTINGS.garden, SETTINGS.posting, SETTINGS.notesRead].forEach(
+      (key) => localStorage.removeItem(key)
     );
   } catch {
     return;

@@ -13,6 +13,11 @@ which lets people use a photo as their avatar.
 
 For public posts, do the same with
 [`supabase/migrations/20261219200000_posts.sql`](../supabase/migrations/20261219200000_posts.sql).
+After it, run
+[`supabase/migrations/20261219230000_posts_feedback.sql`](../supabase/migrations/20261219230000_posts_feedback.sql),
+which adds hearts, counts posts by category and lets moderators send one back with a note. Supabase warns
+that it's destructive because it replaces four functions. No data changes.
+
 Then sign in to the app once, and make yourself a moderator with your own email in place of
 the example:
 

@@ -16,6 +16,9 @@ export interface Post {
   name: string;
   avatar: string;
   mine: boolean;
+  /** Missing until the project has the feedback migration. */
+  hearts?: number;
+  hearted?: boolean;
 }
 
 /** A post as a confession, for everything that already works with one. */
@@ -46,12 +49,11 @@ const call = async <T>(name: string, args: Args = {}): Promise<T> => {
   return data as T;
 };
 
-/** The next twenty posts after one, or the latest. Anyone can read, signed in or not. */
-const readFeed = async (after?: Post): Promise<Post[]> => {
-  const args = after ? { before: after.created_at, before_id: after.id } : {};
-  if (getAccount().email && (await getClient())) return call<Post[]>("feed", args);
+/** Asks for something anyone can read, signed in or not. */
+const read = async <T>(name: string, args: Args = {}): Promise<T> => {
+  if (getAccount().email) return call<T>(name, args);
   // Without an account there's no need to download the Supabase client.
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/feed`, {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify(args),
@@ -75,6 +77,7 @@ const store = <T extends object>(initial: T) => {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
+    isFollowed: () => listeners.size > 0,
   };
 };
 
@@ -82,71 +85,135 @@ const store = <T extends object>(initial: T) => {
 
 const PAGE = 20;
 
-export const feed = store({
-  posts: [] as Post[],
-  state: "loading" as "loading" | "ready" | "failed" | "off",
-  /** There's nothing older left to load. */
-  done: false,
+/** The latest posts, or only those in a category. */
+const makeFeed = (within?: string) => {
+  const { get, set, subscribe, isFollowed } = store({
+    posts: [] as Post[],
+    state: "loading" as "loading" | "ready" | "failed" | "off",
+    /** There's nothing older left to load. */
+    done: false,
+  });
+  let reading = 0;
+
+  /** The next twenty posts after one, or the latest. */
+  const readPage = (after?: Post) =>
+    read<Post[]>("feed", {
+      ...(after && { before: after.created_at, before_id: after.id }),
+      ...(within && { within }),
+    });
+
+  /** Brings in what's new at the top, and keeps the older pages already read. */
+  const refresh = async (fromScratch = false) => {
+    const turn = ++reading;
+    if (get().state === "failed") set({ state: "loading" });
+    try {
+      const latest = await readPage();
+      if (turn !== reading) return;
+      const last = latest[latest.length - 1];
+      const seen = new Set(latest.map((post) => post.id));
+      const older =
+        fromScratch || latest.length < PAGE
+          ? []
+          : get().posts.filter((post) => !seen.has(post.id) && post.created_at < last.created_at);
+      set({
+        posts: [...latest, ...older],
+        state: "ready",
+        done: latest.length < PAGE || (older.length > 0 && get().done),
+      });
+    } catch (error) {
+      if (turn !== reading) return;
+      if (error instanceof PostsAreOff) set({ state: "off", posts: [] });
+      else if (get().state !== "ready") set({ state: "failed" });
+    }
+  };
+
+  /** Resolves to whether it worked. */
+  const loadOlder = async () => {
+    const { posts } = get();
+    const turn = ++reading;
+    try {
+      const older = await readPage(posts[posts.length - 1]);
+      if (turn !== reading) return true;
+      const seen = new Set(posts.map((post) => post.id));
+      set({
+        posts: [...posts, ...older.filter((post) => !seen.has(post.id))],
+        done: older.length < PAGE,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const keep = (test: (post: Post) => boolean) => {
+    const posts = get().posts.filter(test);
+    if (posts.length < get().posts.length) set({ posts });
+  };
+
+  const update = (id: string, change: (post: Post) => Partial<Post>) => {
+    if (!get().posts.some((post) => post.id === id)) return;
+    set({
+      posts: get().posts.map((post) => (post.id === id ? { ...post, ...change(post) } : post)),
+    });
+  };
+
+  return { get, subscribe, isFollowed, refresh, loadOlder, keep, update };
+};
+
+export type Feed = ReturnType<typeof makeFeed>;
+
+const feeds = new Map<string, Feed>();
+
+/** Everyone's latest posts, or those in a category. The same one each time. */
+export const feedOf = (within = ""): Feed => {
+  const feed = feeds.get(within) ?? makeFeed(within);
+  feeds.set(within, feed);
+  return feed;
+};
+
+/** Starts the feeds on screen again. The rest are read afresh when they're next opened. */
+const refreshFeeds = async () => {
+  await Promise.all([
+    ...[...feeds.values()].filter((feed) => feed.isFollowed()).map((feed) => feed.refresh(true)),
+    counts.isFollowed() && refreshCounts(),
+  ]);
+};
+
+const hide = (id: string) => {
+  feeds.forEach((feed) => feed.keep((post) => post.id !== id));
+  if (counts.isFollowed()) void refreshCounts();
+};
+
+/** How many public posts each category has, and how many of those are their own. */
+export const counts = store({
+  of: {} as Partial<Record<string, { posts: number; mine: number }>>,
 });
 
-let reading = 0;
+let counting = 0;
 
-/** Brings in what's new at the top, and keeps the older pages already read. */
-export const refreshFeed = async (fromScratch = false) => {
-  const turn = ++reading;
-  if (feed.get().state === "failed") feed.set({ state: "loading" });
+export const refreshCounts = async () => {
+  const turn = ++counting;
   try {
-    const latest = await readFeed();
-    if (turn !== reading) return;
-    const last = latest[latest.length - 1];
-    const seen = new Set(latest.map((post) => post.id));
-    const older =
-      fromScratch || latest.length < PAGE
-        ? []
-        : feed
-            .get()
-            .posts.filter((post) => !seen.has(post.id) && post.created_at < last.created_at);
-    feed.set({
-      posts: [...latest, ...older],
-      state: "ready",
-      done: latest.length < PAGE || (older.length > 0 && feed.get().done),
-    });
-  } catch (error) {
-    if (turn !== reading) return;
-    if (error instanceof PostsAreOff) feed.set({ state: "off", posts: [] });
-    else if (feed.get().posts.length === 0) feed.set({ state: "failed" });
-  }
-};
-
-/** Resolves to whether it worked. */
-export const loadOlder = async () => {
-  const { posts } = feed.get();
-  const turn = ++reading;
-  try {
-    const older = await readFeed(posts[posts.length - 1]);
-    if (turn !== reading) return true;
-    const seen = new Set(posts.map((post) => post.id));
-    feed.set({
-      posts: [...posts, ...older.filter((post) => !seen.has(post.id))],
-      done: older.length < PAGE,
-    });
-    return true;
+    const rows = await read<{ category: string; posts: number; mine: number }[]>("post_counts");
+    if (turn !== counting) return;
+    counts.set({ of: Object.fromEntries(rows.map(({ category, ...of }) => [category, of])) });
   } catch {
-    return false;
+    // Offline, or posts are off. What's on the device is still counted.
   }
 };
-
-const hide = (id: string) =>
-  feed.set({ posts: feed.get().posts.filter((post) => post.id !== id) });
 
 /* Someone's own posts --------------------------------------------------------------- */
 
 export type PostStatus = "waiting" | "live" | "hidden" | "removed";
-export type Outcome = PostStatus | "no_name" | "too_many" | "banned";
+export type Outcome = PostStatus | "no_name" | "too_many" | "banned" | "returned";
 
 interface Own {
   id: string;
   status: PostStatus;
+  /** Why it came back. Empty if it didn't. */
+  note?: string;
+  noted_at?: string | null;
+  hearts?: number;
 }
 
 const readWanted = (): Record<string, boolean> => {
@@ -164,7 +231,22 @@ export const ownPosts = store({
   /** Asked for, and not done yet: they're offline, or haven't signed in. */
   wanted: readWanted(),
   moderator: false,
+  /** When the latest note they've read was written. */
+  notesRead: readSetting("notesRead"),
 });
+
+/** Whether a post has come back with a note they haven't seen. */
+export const hasNews = ({ posts, notesRead }: ReturnType<typeof ownPosts.get>) =>
+  Object.values(posts).some(({ note, noted_at }) => note && (noted_at ?? "") > notesRead);
+
+export const markNotesRead = () => {
+  const latest = Object.values(ownPosts.get().posts)
+    .map(({ noted_at }) => noted_at ?? "")
+    .reduce((a, b) => (a > b ? a : b), "");
+  if (latest <= ownPosts.get().notesRead) return;
+  writeSetting("notesRead", latest);
+  ownPosts.set({ notesRead: latest });
+};
 
 const want = (confessionId: string, isPublic: boolean | undefined) => {
   const wanted = readWanted();
@@ -186,6 +268,15 @@ export const setPublic = (confessionId: string, value: boolean) => {
   want(confessionId, isAlready === value ? undefined : value);
   const post = state.posts[confessionId];
   if (!value && post) hide(post.id);
+  syncSoon(0);
+};
+
+/** Leaves a post that came back private, and forgets the note. */
+export const keepPrivate = (confessionId: string) => {
+  const posts = { ...ownPosts.get().posts };
+  delete posts[confessionId];
+  ownPosts.set({ posts });
+  want(confessionId, false);
   syncSoon(0);
 };
 
@@ -229,13 +320,17 @@ const refreshOwn = () => {
         call<(Own & { confession_id: string })[]>("my_posts"),
         call<boolean>("is_moderator"),
       ]);
+      const hadNews = hasNews(ownPosts.get());
       ownPosts.set({
-        posts: Object.fromEntries(
-          rows.map(({ confession_id, id, status }) => [confession_id, { id, status }])
-        ),
+        posts: Object.fromEntries(rows.map(({ confession_id, ...own }) => [confession_id, own])),
         moderator,
       });
-      if (wanted.length) void refreshFeed(true);
+      // Any of theirs that has gone since the feeds were read.
+      const live = new Set(rows.filter((row) => row.status === "live").map(({ id }) => id));
+      feeds.forEach((feed) => feed.keep((post) => !post.mine || live.has(post.id)));
+      if (!hadNews && hasNews(ownPosts.get())) outcomes.forEach((tell) => tell("returned"));
+      if (wanted.length) void refreshFeeds();
+      else if (counts.isFollowed()) void refreshCounts();
     } catch {
       // Offline, or posts are off. It's tried again after the next sync.
     } finally {
@@ -253,10 +348,72 @@ export const startPosts = () => {
     const { email } = getAccount();
     if (email === who) return;
     who = email;
-    ownPosts.set({ posts: {}, wanted: readWanted(), moderator: false });
+    ownPosts.set({
+      posts: {},
+      wanted: readWanted(),
+      moderator: false,
+      notesRead: readSetting("notesRead"),
+    });
     // The feed leaves out whoever this person has blocked.
-    if (feed.get().state !== "loading") void refreshFeed(true);
+    void refreshFeeds();
   });
+};
+
+/**
+ * Posts with someone's own words the way they are on this device. The server only has them
+ * after the next sync, and they may have just changed or deleted something.
+ */
+export const withOwnWords = (
+  posts: Post[],
+  own: UserConfession[],
+  { posts: theirs }: ReturnType<typeof ownPosts.get>,
+  within?: string
+): Post[] => {
+  const ids = new Map(Object.entries(theirs).map(([confessionId, { id }]) => [id, confessionId]));
+  const words = new Map(own.map((confession) => [confession.id, confession]));
+  return posts.flatMap((post) => {
+    const id = post.mine && ids.get(post.id);
+    if (!id) return [post];
+    const now = words.get(id);
+    if (!now || (within && !now.categories.some((name) => name.toLowerCase() === within))) return [];
+    return [{ ...post, body: now.text, categories: now.categories }];
+  });
+};
+
+/* Hearts --------------------------------------------------------------------------- */
+
+const updateEverywhere = (id: string, change: (post: Post) => Partial<Post>) =>
+  feeds.forEach((feed) => feed.update(id, change));
+
+/** What they want for each post that's being sent. */
+const hearting = new Map<string, boolean>();
+
+/** Gives a heart or takes it back. It shows at once, and is undone if it doesn't work. */
+export const heart = async ({ id, hearted: before = false }: Post) => {
+  const show = (hearted: boolean) =>
+    updateEverywhere(id, (post) => ({
+      hearted,
+      hearts: (post.hearts ?? 0) + Number(hearted) - Number(!!post.hearted),
+    }));
+  const isSending = hearting.has(id);
+  hearting.set(id, !before);
+  show(!before);
+  // A change of mind goes out after the one that's on its way.
+  if (isSending) return;
+  let saved = before;
+  try {
+    while (hearting.get(id) !== saved) {
+      const hearted = !saved;
+      const hearts = await call<number>("heart_post", { post: id, hearted });
+      saved = hearted;
+      if (hearting.get(id) === saved) updateEverywhere(id, () => ({ hearted, hearts }));
+    }
+  } catch (error) {
+    show(saved);
+    throw error;
+  } finally {
+    hearting.delete(id);
+  }
 };
 
 /* Looking after it ----------------------------------------------------------------- */
@@ -274,24 +431,31 @@ export const report = async (post: Post, why: string) => {
 
 export const block = async (post: Post) => {
   await call("block_author", { post: post.id });
-  await refreshFeed(true);
+  await refreshFeeds();
 };
 
 export const unblock = async (post: Post) => {
   await call("unblock_author", { post: post.id });
-  await refreshFeed(true);
+  await refreshFeeds();
 };
 
 export interface Review extends Omit<Post, "mine"> {
   status: PostStatus;
   reasons: string[];
+  /** What its author was told last time, if this is another try. */
+  note?: string;
 }
 
 export const readQueue = () => call<Review[]>("review_queue");
 export const readChecksFirstPosts = () => call<boolean>("checks_first_posts");
 export const setChecksFirstPosts = (checked: boolean) =>
   call("set_check_first_posts", { checked });
-export const decide = async (post: Review, decision: "approve" | "remove" | "ban") => {
-  await call("review_post", { post: post.id, decision });
-  void refreshFeed(true);
+export type Decision =
+  | { decision: "approve" | "ban" }
+  /** Sent back, with what its author should know. */
+  | { decision: "return"; reason: string };
+
+export const decide = async (post: Review, decision: Decision) => {
+  await call("review_post", { post: post.id, ...decision });
+  void refreshFeeds();
 };

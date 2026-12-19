@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { PostBody } from "@/components/PostItem";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
@@ -11,14 +12,40 @@ import {
   readQueue,
   REASONS,
   setChecksFirstPosts,
+  type Decision,
   type Review as Item,
 } from "@/lib/posts";
 import NotFound from "./NotFound";
 
 const failed = () => toast.error("Something went wrong. Please try again.");
 
-const why = ({ reasons, status }: Item) => {
-  if (reasons.length === 0) return "First post";
+/** Somewhere to start from. Whatever is sent can be changed first. */
+const NOTES = [
+  {
+    label: "Personal details",
+    note: "Please take out personal details, like a phone number, an address or someone's full name. Then we can post it.",
+  },
+  {
+    label: "Advert or money",
+    note: "This reads like an advert or a request for money, and we can't post those. If there's a word in it to encourage someone, share just that.",
+  },
+  {
+    label: "Could hurt someone",
+    note: "Some of this could hurt the person reading it. Could you say it in a way that builds them up?",
+  },
+  {
+    label: "Check the scripture",
+    note: "The scripture doesn't seem to match what's written. Please check the reference and try again.",
+  },
+  {
+    label: "Someone else's words",
+    note: "This looks like someone else's writing. We'd love to read it in your own words.",
+  },
+];
+const LONGEST = 500;
+
+const why = ({ reasons, status, note }: Item) => {
+  if (reasons.length === 0) return note ? "Posted again" : "First post";
   const labels = [...new Set(reasons)].map(
     (reason) => REASONS.find((r) => r.value === reason)?.label ?? reason
   );
@@ -26,11 +53,74 @@ const why = ({ reasons, status }: Item) => {
   return `${times}: ${labels.join(", ").toLowerCase()}${status === "hidden" ? ". Hidden for now." : ""}`;
 };
 
+const SendBack = ({
+  name,
+  busy,
+  onSend,
+  onCancel,
+}: {
+  name: string;
+  busy: boolean;
+  onSend: (reason: string) => void;
+  onCancel: () => void;
+}) => {
+  const [reason, setReason] = useState("");
+  const box = useRef<HTMLTextAreaElement>(null);
+  const id = useId();
+
+  return (
+    <form
+      className="mt-4 rounded-2xl bg-accent p-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSend(reason);
+      }}
+    >
+      <Label htmlFor={id} className="block">
+        What should {name} change?
+      </Label>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {NOTES.map(({ label, note }) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={reason === note}
+            onClick={() => {
+              setReason(note);
+              box.current?.focus();
+            }}
+            className="h-10 rounded-full border border-input px-3.5 text-sm font-medium hover:bg-surface aria-pressed:border-primary aria-pressed:bg-surface"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <textarea
+        ref={box}
+        id={id}
+        rows={4}
+        maxLength={LONGEST}
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        className="mt-3 block w-full resize-y rounded-xl border border-input bg-surface px-4 py-3 text-base"
+      />
+      <div className="mt-3 flex gap-2">
+        <Button type="submit" disabled={busy || !reason.trim()}>
+          Send back
+        </Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+};
+
 const ReviewItem = ({ item, onDone }: { item: Item; onDone: () => void }) => {
   const [busy, setBusy] = useState(false);
-  const [banning, setBanning] = useState(false);
+  const [doing, setDoing] = useState<"return" | "ban" | null>(null);
 
-  const handle = async (decision: "approve" | "remove" | "ban") => {
+  const handle = async (decision: Decision) => {
     setBusy(true);
     try {
       await decide(item, decision);
@@ -45,29 +135,39 @@ const ReviewItem = ({ item, onDone }: { item: Item; onDone: () => void }) => {
     <div>
       <PostBody post={item} />
       <p className="mt-2 font-medium">{why(item)}</p>
-      {banning ? (
+      {item.note && (
+        <p className="mt-1 break-words text-muted-foreground">You wrote: “{item.note}”</p>
+      )}
+      {doing === "ban" ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <p className="mr-2">Take down everything from {item.name}, for good?</p>
           <Button
             disabled={busy}
-            onClick={() => void handle("ban")}
+            onClick={() => void handle({ decision: "ban" })}
             className="bg-destructive text-background hover:bg-destructive/90"
           >
             Ban
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => setBanning(false)}>
+          <Button variant="ghost" disabled={busy} onClick={() => setDoing(null)}>
             Cancel
           </Button>
         </div>
+      ) : doing === "return" ? (
+        <SendBack
+          name={item.name}
+          busy={busy}
+          onSend={(reason) => void handle({ decision: "return", reason })}
+          onCancel={() => setDoing(null)}
+        />
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={() => void handle("approve")}>
+          <Button disabled={busy} onClick={() => void handle({ decision: "approve" })}>
             {item.status === "waiting" ? "Approve" : "Keep it up"}
           </Button>
-          <Button variant="outline" disabled={busy} onClick={() => void handle("remove")}>
-            {item.status === "waiting" ? "Refuse" : "Take down"}
+          <Button variant="outline" disabled={busy} onClick={() => setDoing("return")}>
+            Send back
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => setBanning(true)}>
+          <Button variant="ghost" disabled={busy} onClick={() => setDoing("ban")}>
             Ban {item.name}
           </Button>
         </div>
