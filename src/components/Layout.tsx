@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
-import { Outlet, ScrollRestoration } from "react-router-dom";
+import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { MainNav } from "@/components/MainNav";
 import { ProfileDialog } from "@/components/ProfileDialog";
@@ -16,6 +17,7 @@ import { readSetting, writeSetting } from "@/lib/storage";
 import type { UserConfession } from "@/lib/types";
 
 export const Layout = () => {
+  const { pathname } = useLocation();
   const own = useUserConfessions();
   const profile = useProfile();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -43,7 +45,7 @@ export const Layout = () => {
 
   return (
     <div
-      className="min-h-dvh pb-32 md:pb-24"
+      className="min-h-dvh overflow-x-clip pb-28 md:pb-12"
       style={{ "--mark": ink } as CSSProperties}
     >
       <Header
@@ -58,6 +60,7 @@ export const Layout = () => {
       <main className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12">
         <Outlet context={context} />
       </main>
+      {pathname === "/" && <Footer />}
       <ProfileDialog
         open={profileOpen}
         onOpenChange={setProfileOpen}

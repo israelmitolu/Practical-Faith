@@ -57,7 +57,7 @@ const Privacy = () => {
           </p>
         </Section>
 
-        <Section title="Pictures">
+        <Section title="Images">
           <p>A photo you use as a background stays on your device.</p>
         </Section>
 

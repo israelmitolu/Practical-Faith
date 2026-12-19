@@ -50,7 +50,7 @@ export const ConfessionItem = ({
     <Rule seed={seedFrom(confession.id)} />
     <RichText
       confession={confession}
-      className="mb-4 mt-6 text-pretty break-words font-confession text-2xl leading-snug"
+      className="mb-4 mt-6 text-pretty break-words font-confession text-xl leading-snug md:text-2xl md:leading-snug"
     />
     <div className="mt-auto flex items-end justify-between gap-4">
       <div className="min-w-0 space-y-1 py-1.5 text-sm">

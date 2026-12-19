@@ -1,18 +1,18 @@
-import { forwardRef } from "react";
+import { forwardRef, type SVGProps } from "react";
 
 /** A highlighter, drawn. Its tip is the top left corner, so it can be put on a point. */
-export const MarkerPen = forwardRef<SVGSVGElement, { className?: string }>(
-  ({ className }, ref) => (
+export const MarkerPen = forwardRef<SVGSVGElement, SVGProps<SVGSVGElement>>(
+  (props, ref) => (
     <svg
       ref={ref}
       viewBox="0 0 84 84"
-      className={className}
       fill="none"
       stroke="rgb(var(--foreground))"
       strokeWidth="2.2"
       strokeLinejoin="round"
       strokeLinecap="round"
       aria-hidden="true"
+      {...props}
     >
       <path fill="var(--mark)" d="M1.6 6.8 8.2 1.4 17.6 13.8 12.4 18.4Z" />
       <path fill="rgb(var(--surface))" d="M10.8 18.9 18.3 12.2 31 20.6 19.6 32.2Z" />

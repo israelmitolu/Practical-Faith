@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
   type RefObject,
 } from "react";
@@ -31,15 +32,21 @@ interface Point {
 }
 
 interface MarkedPassageProps {
+  /** Broken into lines already, so it sits just where it does on the shared image. */
   text: string;
+  style: CSSProperties;
   marked: boolean;
-  /** Someone marked the whole passage by hand. */
-  onMarkedByHand: () => void;
+  /** Someone carried the pen over the whole passage, or pressed it. */
+  onMarked: () => void;
   /** The last of the ink is down. Gives the spot, in window coordinates. */
   onFinished: (at: Point) => void;
   /** Where the pen lies when nobody is using it. */
   restRef: RefObject<HTMLElement>;
-  className?: string;
+  /** False while the card is moving or put aside, and can't be measured. */
+  still: boolean;
+  /** The colour of the ink, and the class that says what it's on. */
+  mark: string;
+  inkClass?: string;
 }
 
 /** This much marked counts as all of it. Nobody should have to chase a full stop. */
@@ -74,17 +81,20 @@ const measure = (box: HTMLElement, paragraph: HTMLElement) => {
 };
 
 /**
- * Text to go over with a highlighter: drag along the words and the ink follows, or
- * set `marked` and the pen does it. The ink is decoration. What it means is said by
- * the button that sets `marked`, which is also how to do this from a keyboard.
+ * Text to go over with a highlighter: carry the pen along the words and the ink
+ * follows, or set `marked` and it goes by itself. The ink is decoration. What it means
+ * is said by the button that sets `marked`, which is also how to do this from a keyboard.
  */
 export const MarkedPassage = ({
   text,
+  style,
   marked,
-  onMarkedByHand,
+  onMarked,
   onFinished,
   restRef,
-  className,
+  still,
+  mark,
+  inkClass,
 }: MarkedPassageProps) => {
   const box = useRef<HTMLDivElement>(null);
   const paragraph = useRef<HTMLParagraphElement>(null);
@@ -122,17 +132,22 @@ export const MarkedPassage = ({
         return;
       }
       cancelAnimationFrame(penFrame.current);
-      const step = () => {
+      let before = performance.now();
+      const step = (now: number) => {
+        // As fast on a slow phone, where frames are further apart.
+        const frames = Math.max(0, now - before) / 16.7;
+        const part = 1 - (1 - penSpeed.current) ** frames;
+        before = now;
         const at = penAt.current!;
         const dx = penTarget.current.x - at.x;
         const dy = penTarget.current.y - at.y;
         const done = Math.hypot(dx, dy) < 0.3;
-        at.x += done ? dx : dx * penSpeed.current;
-        at.y += done ? dy : dy * penSpeed.current;
+        at.x += done ? dx : dx * part;
+        at.y += done ? dy : dy * part;
         placePen();
         if (!done) penFrame.current = requestAnimationFrame(step);
       };
-      step();
+      penFrame.current = requestAnimationFrame(step);
     },
     [placePen]
   );
@@ -258,7 +273,7 @@ export const MarkedPassage = ({
   // Measure at first, and again whenever the text could have wrapped differently.
   useLayoutEffect(() => {
     const boxElement = box.current;
-    if (!boxElement || !paragraph.current) return;
+    if (!still || !boxElement || !paragraph.current) return;
     const update = () => {
       if (!paragraph.current) return;
       const before = layout.current;
@@ -289,7 +304,7 @@ export const MarkedPassage = ({
     observer.observe(boxElement);
     void document.fonts.ready.then(update);
     return () => observer.disconnect();
-  }, [text, restPen]);
+  }, [text, style, still, restPen]);
 
   useLayoutEffect(draw, [lines, draw]);
 
@@ -322,14 +337,18 @@ export const MarkedPassage = ({
     fade.onfinish = clear;
   }, [marked, sweep, draw]);
 
-  // Marking by hand
-  const hand = useRef<{ x: number; line: number; started: boolean } | null>(null);
+  // Marking by hand: the pen is picked up and carried over the words.
+  const grip = useRef<{
+    from: Point;
+    tip: Point;
+    carried: boolean;
+    line: number;
+    /** Whether it's writing on that line, or only passing over it so far. */
+    anchor: Point;
+    writing: boolean;
+  } | null>(null);
 
-  const at = (e: PointerEvent): Point => {
-    const origin = box.current!.getBoundingClientRect();
-    return { x: e.clientX - origin.left, y: e.clientY - origin.top };
-  };
-
+  /** The closest line, or null when the pen is nowhere near the words. */
   const lineAt = (y: number, current?: number) => {
     const { lines } = layout.current;
     let best = 0;
@@ -341,38 +360,59 @@ export const MarkedPassage = ({
       const drift = Math.abs(lines[current].y - y);
       if (drift < lines[current].height * 0.85) return current;
     }
-    return best;
+    return lines[best] && Math.abs(lines[best].y - y) < lines[best].height ? best : -1;
   };
 
   const handleDown = (e: PointerEvent) => {
-    if (marked || e.button !== 0 || layout.current.lines.length === 0) return;
-    const { x, y } = at(e);
+    // The card under the pen would take this for a swipe or a tap.
+    e.stopPropagation();
+    if (marked || e.button !== 0 || !penAt.current) return;
     cancelAnimationFrame(frame.current);
-    hand.current = { x, line: lineAt(y), started: e.pointerType === "mouse" };
-    box.current?.setPointerCapture(e.pointerId);
+    cancelAnimationFrame(penFrame.current);
+    pen.current?.setPointerCapture(e.pointerId);
+    grip.current = {
+      from: { x: e.clientX, y: e.clientY },
+      tip: { ...penAt.current },
+      carried: false,
+      line: -1,
+      anchor: { ...penAt.current },
+      writing: false,
+    };
   };
 
   const handleMove = (e: PointerEvent) => {
-    if (marked) return;
-    const point = at(e);
-    if (e.pointerType === "mouse" || hand.current?.started) movePen(point, 0.6);
-    const stroke = hand.current;
-    if (!stroke) return;
-    if (!stroke.started) {
-      if (Math.abs(point.x - stroke.x) < 6) return;
-      stroke.started = true;
-    }
-    const line = lineAt(point.y, stroke.line);
-    if (line !== stroke.line) {
-      stroke.line = line;
-      stroke.x = point.x;
-      return;
+    const held = grip.current;
+    if (!held || marked) return;
+    const moved = { x: e.clientX - held.from.x, y: e.clientY - held.from.y };
+    if (!held.carried && Math.hypot(moved.x, moved.y) < 6) return;
+    held.carried = true;
+    const last = { ...penAt.current! };
+    const point = { x: held.tip.x + moved.x, y: held.tip.y + moved.y };
+    movePen(point, 1);
+
+    const line = lineAt(point.y, held.line < 0 ? undefined : held.line);
+    if (line !== held.line) {
+      held.line = line;
+      held.anchor = point;
+      held.writing = false;
     }
     const on = layout.current.lines[line];
+    if (!on) return;
+    const from = held.writing ? last.x : held.anchor.x;
+    if (!held.writing) {
+      const along = Math.abs(point.x - held.anchor.x);
+      const across = Math.abs(point.y - held.anchor.y);
+      if (along + across < on.height * 0.7) return;
+      if (along < across * 5) {
+        held.anchor = point;
+        return;
+      }
+      held.writing = true;
+    }
+    if (Math.max(from, point.x) < on.left || Math.min(from, point.x) > on.right) return;
     const before = ink.current[line];
-    const after = addInk(before, on, stroke.x, point.x);
+    const after = addInk(before, on, from, point.x);
     ink.current[line] = after;
-    stroke.x = point.x;
     draw();
 
     const whole = (i: Ink) => !!i && i.to - i.from > (on.right - on.left) * 0.98;
@@ -381,17 +421,21 @@ export const MarkedPassage = ({
   };
 
   const complete = () => {
-    hand.current = null;
+    grip.current = null;
     settled.current = true;
-    onMarkedByHand();
+    onMarked();
     glide(fullInk(), prefersReducedMotion() ? 1 : 260, finish);
   };
 
-  /** Letting go tidies the ink up to whole words. */
-  const handleUp = () => {
-    const stroke = hand.current;
-    hand.current = null;
-    if (!stroke?.started || marked) return;
+  /** Letting go tidies the ink up to whole words. A press is enough to mark it all. */
+  const handleUp = (e: PointerEvent) => {
+    const held = grip.current;
+    grip.current = null;
+    if (!held || marked) return;
+    if (!held.carried) {
+      if (e.type === "pointerup") onMarked();
+      return;
+    }
     const { lines, words } = layout.current;
     const tidy: Ink[] = lines.map(() => null);
     for (const word of words) {
@@ -408,25 +452,19 @@ export const MarkedPassage = ({
       );
     }
     glide(tidy, prefersReducedMotion() ? 1 : 180);
+    restPen();
   };
 
   return (
-    <div
-      ref={box}
-      onPointerDown={handleDown}
-      onPointerMove={handleMove}
-      onPointerUp={handleUp}
-      onPointerCancel={handleUp}
-      onPointerLeave={() => !hand.current && !marked && restPen()}
-      className={cn(
-        "relative isolate",
-        !marked && "touch-pan-y select-none [@media(hover:hover)]:cursor-none"
-      )}
-    >
+    <div ref={box} className="absolute inset-0">
       <svg
         ref={svg}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible"
+        className={cn(
+          "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+          inkClass
+        )}
+        style={{ "--mark": mark } as CSSProperties}
       >
         {lines.map((_, i) => (
           <g key={i}>
@@ -435,12 +473,21 @@ export const MarkedPassage = ({
           </g>
         ))}
       </svg>
-      <p ref={paragraph} className={className}>
+      <p ref={paragraph} className="absolute whitespace-pre" style={style}>
         {text}
       </p>
       <MarkerPen
         ref={pen}
-        className="invisible pointer-events-none absolute left-0 top-0 z-10 w-14 md:w-[4.5rem]"
+        onPointerDown={handleDown}
+        onPointerMove={handleMove}
+        onPointerUp={handleUp}
+        onPointerCancel={handleUp}
+        onClick={(e) => e.stopPropagation()}
+        className={cn(
+          "invisible absolute left-0 top-0 z-10 w-14 touch-none transition-opacity duration-200 md:w-[4.5rem]",
+          marked || !still ? "pointer-events-none" : "cursor-grab active:cursor-grabbing",
+          !still && "opacity-0"
+        )}
       />
     </div>
   );

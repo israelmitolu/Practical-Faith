@@ -1,98 +1,211 @@
-import { useCallback, useRef } from "react";
-import { MarkedPassage } from "@/components/MarkedPassage";
-import { ShareActions } from "@/components/ShareActions";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
+import Picture from "@/components/Picture";
+import { PictureDialog } from "@/components/PictureDialog";
+import { TodaysCard } from "@/components/TodaysCard";
 import { Button } from "@/components/ui/button";
 import { Week } from "@/components/Week";
 import { useApp } from "@/hooks/use-app";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
+import { useCopy } from "@/hooks/use-copy";
+import { SHOWN, useDeck } from "@/hooks/use-deck";
 import { celebrate } from "@/lib/celebrate";
-import type { BuiltInConfession } from "@/lib/types";
+import { getDailyConfession } from "@/lib/data";
+import { fromDayKey } from "@/lib/date";
+import { dayNumber, designFor } from "@/lib/picture/design";
+import { cn } from "@/lib/utils";
+
+const DAYS = 7;
+const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
+const linkClass =
+  "inline-flex h-11 items-center rounded-md font-medium underline underline-offset-4 decoration-input hover:decoration-foreground";
 
 /**
- * Today's words, large enough to read aloud from a phone on a table, with a margin
- * beside them. Saying them is marked the way a Bible is, by hand or by the button.
+ * Today's words on today's image, with the last few days' under it like a stack of
+ * cards. Saying them is marked the way a Bible is, by hand or by the button.
  */
 export const TodaysConfession = ({
   today,
-  confession,
+  greeting,
 }: {
   today: string;
-  confession: BuiltInConfession;
+  greeting: ReactNode;
 }) => {
   const { days, setConfessed } = useConfessedDays();
-  const { hasReminder, openReminder } = useApp();
+  const { profile, openProfile, hasReminder, openReminder } = useApp();
   const confessed = days.includes(today);
   const penRest = useRef<HTMLSpanElement>(null);
+  const shareButton = useRef<HTMLButtonElement>(null);
   const handleFinished = useCallback(celebrate, []);
+  const [sharing, setSharing] = useState(false);
+
+  const cards = useMemo(() => {
+    const date = fromDayKey(today);
+    return Array.from({ length: DAYS }, (_, i) => {
+      const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() - i);
+      return {
+        label: ["Today", "Yesterday"][i] ?? weekday.format(day),
+        confession: getDailyConfession(day),
+        design: designFor(dayNumber(day)),
+      };
+    });
+  }, [today]);
+  const { index, still, go, card, wasSwiped, handlers } = useDeck(DAYS);
+  const [reached, setReached] = useState(index);
+  if (index > reached) setReached(index);
+  const shown = cards[index];
+  const { copied, copy } = useCopy(shown.confession);
 
   return (
-    <div className="grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div>
-        <MarkedPassage
-          text={confession.text}
-          marked={confessed}
-          onMarkedByHand={() => setConfessed(today, true)}
-          onFinished={handleFinished}
-          restRef={penRest}
-          className="text-pretty font-confession text-[clamp(2rem,1.1rem+3.6vw,3.5rem)] leading-[1.32]"
-        />
-        <div className="mt-4 flex items-center gap-3">
-          <p className="text-lg text-muted-foreground">{confession.scripture}</p>
-          <div className="-mr-3 ml-auto flex shrink-0 lg:m-0">
-            <ShareActions confession={confession} />
+    <section className="grid gap-y-5 md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-14 lg:gap-x-20">
+      <div className="md:col-start-2 md:row-start-2">{greeting}</div>
+
+      <div className="relative z-10 mr-6 md:col-start-1 md:row-span-4 md:row-start-1 md:w-[min(29rem,42vw,max(18rem,(100dvh-13.5rem)*0.8))]">
+        <ul className="relative cursor-grab touch-pan-y select-none active:cursor-grabbing" {...handlers}>
+          {cards.slice(0, reached + SHOWN).map(({ label, confession, design }, i) => (
+            <li
+              key={label}
+              ref={card(i)}
+              aria-hidden={i !== index}
+              onClick={() => !wasSwiped() && setSharing(true)}
+              className={cn(
+                "origin-right",
+                i === 0 ? "relative" : "absolute inset-0",
+                !still && "will-change-transform"
+              )}
+              style={{ zIndex: DAYS - i }}
+            >
+              {i === 0 ? (
+                <TodaysCard
+                  confession={confession}
+                  design={design}
+                  marked={confessed}
+                  onMarked={() => setConfessed(today, true)}
+                  onFinished={handleFinished}
+                  restRef={penRest}
+                  still={still && index === 0}
+                />
+              ) : (
+                <Picture
+                  confession={confession}
+                  design={design}
+                  className="rounded-3xl shadow-lg"
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-3 flex items-center">
+          <p aria-live="polite" className="font-medium">
+            {shown.label}
+          </p>
+          <div className="ml-1 flex">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Day after"
+              disabled={index === 0}
+              onClick={() => go(index - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Day before"
+              disabled={index === DAYS - 1}
+              onClick={() => go(index + 1)}
+              className="-ml-2"
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+          <div className="-mr-3 ml-auto flex">
+            <Button variant="ghost" size="icon" aria-label={copied ? "Copied" : "Copy"} onClick={copy}>
+              {copied ? <Check /> : <Copy />}
+            </Button>
+            <Button
+              ref={shareButton}
+              variant="ghost"
+              size="icon"
+              aria-label="Share"
+              onClick={() => setSharing(true)}
+            >
+              <Share2 />
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-7 lg:border-l lg:border-input/50 lg:pl-8">
+      <div className="flex flex-col gap-5 md:col-start-2 md:row-start-3 md:mt-5 md:gap-7">
         <p
           role="status"
-          className="-rotate-1 text-balance font-hand text-2xl leading-[1.2] md:text-[1.75rem]"
+          className="-rotate-1 text-balance font-hand text-xl leading-[1.2] md:text-[1.75rem]"
         >
           {confessed
             ? "Gloryyy! You've confessed God's word today."
             : // How to mark it only needs saying until they've done it once.
               days.length > 0
               ? "Say it out loud."
-              : "Say it out loud, and mark the words as you go."}
+              : "Say it out loud, then go over it with the marker."}
         </p>
 
-        <div className="flex items-center justify-between gap-2">
-          <Button
-            size="lg"
-            aria-pressed={confessed}
-            onClick={() => setConfessed(today, !confessed)}
-          >
-            {confessed && (
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  className="tick"
-                  pathLength="1"
-                  d="M3.6 13.4C6 15 7.8 17.2 9.2 20 12 13.6 15.6 8.4 21 4.2"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-            I've confessed this
-          </Button>
+        <div className="flex max-w-sm items-center justify-between gap-2">
+          {index > 0 ? (
+            <Button size="lg" variant="outline" onClick={() => go(0)}>
+              Back to today
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              aria-pressed={confessed}
+              onClick={() => setConfessed(today, !confessed)}
+            >
+              {confessed && (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    className="tick"
+                    pathLength="1"
+                    d="M3.6 13.4C6 15 7.8 17.2 9.2 20 12 13.6 15.6 8.4 21 4.2"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+              I've confessed this
+            </Button>
+          )}
           <span ref={penRest} className="h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]" />
         </div>
 
         <Week today={today} days={days} />
 
-        {!hasReminder && (
-          <button
-            type="button"
-            onClick={openReminder}
-            className="-mt-3 inline-flex h-11 items-center self-start rounded-md font-medium underline underline-offset-4 decoration-input hover:decoration-foreground"
-          >
-            Set a daily reminder
-          </button>
+        {(!hasReminder || !profile.name) && (
+          <div className="-mt-2 flex flex-wrap gap-x-6">
+            {!hasReminder && (
+              <button type="button" onClick={openReminder} className={linkClass}>
+                Set a daily reminder
+              </button>
+            )}
+            {!profile.name && (
+              <button type="button" onClick={openProfile} className={linkClass}>
+                Add your name
+              </button>
+            )}
+          </div>
         )}
       </div>
-    </div>
+
+      <PictureDialog
+        open={sharing}
+        onOpenChange={setSharing}
+        confession={shown.confession}
+        design={shown.design}
+        returnTo={shareButton}
+      />
+    </section>
   );
 };

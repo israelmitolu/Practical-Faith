@@ -36,7 +36,7 @@ export const ConfessionList = ({
 
   if (confessions.length === 0) {
     return (
-      <p className="max-w-prose font-hand text-2xl leading-snug md:text-[1.75rem]">
+      <p className="max-w-prose font-hand text-xl leading-snug md:text-[1.75rem]">
         {emptyMessage}
       </p>
     );

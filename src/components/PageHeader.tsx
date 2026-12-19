@@ -41,7 +41,7 @@ export const PageHeader = ({
       <h1
         className={cn(
           "font-confession leading-[1.1] md:text-6xl md:leading-[1.1]",
-          picture ? "text-[2.25rem]" : "text-[2.75rem]"
+          picture ? "text-[1.75rem]" : "text-[2.125rem]"
         )}
       >
         <span

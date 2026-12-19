@@ -76,7 +76,7 @@ export const PostBody = ({
       >
         <RichText
           confession={confession}
-          className="text-pretty break-words font-confession text-[1.375rem] leading-relaxed"
+          className="text-pretty break-words font-confession text-lg leading-relaxed md:text-[1.375rem] md:leading-relaxed"
         />
       </div>
       {long && !open && (

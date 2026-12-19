@@ -48,7 +48,7 @@ src/
 
 | Path                     | Page                                   |
 | ------------------------ | -------------------------------------- |
-| `/`                      | Today's confession, moods, your latest |
+| `/`                      | Today's confession, moods, your latest, and the garden |
 | `/explore`               | Search (`?q=`), moods, categories and the latest public posts |
 | `/explore/:category`     | One category                           |
 | `/explore/feeling/:mood` | One mood                               |
@@ -127,10 +127,16 @@ elements by `RichText`. Nothing anyone writes is ever used as HTML.
 
 ## Pictures
 
-Home shows today's words on a picture, and each day has another picture and font. `draw.ts`
-draws the small ones, the preview and the shared file on a canvas. It measures what's behind
+Home shows today's words on a picture, and each day has another picture and font. The app
+calls these images. `draw.ts` draws the cards, the preview and the shared file on a canvas. It measures what's behind
 the words and shades it just enough to read them on any picture, including someone's own
 photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.
+
+On home they're a stack of cards, moved by `useDeck`: one number says which card is at the
+front and how far it has got. Today's is special. `TodaysCard` draws the picture without its
+words and lays real text in the same place, so that it can be marked.
+
+Sharing hands the image to the device's share sheet. Computers without one get Copy instead.
 
 ## Changing address
 
@@ -148,11 +154,11 @@ Mynerve for what is handwritten, Figtree for everything pressed or read. The oth
 only for pictures.
 
 Apart from the pictures, nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a word
-always gets the same one. `MarkedPassage` lets someone mark today's words with a finger
-or mouse; the button beside it does the same, and is the way in for keyboards and
-screen readers. All motion stops when the device asks for reduced motion.
+always gets the same one. In `MarkedPassage` the pen is
+picked up and carried over today's words, because dragging the card itself turns to another
+day. The button beside it does the same, and is the way in for keyboards and screen readers. All motion stops when the device asks for reduced motion.
 
-Under today's words is a garden on a canvas, with a flower for each confessed day in that
+In the footer of the home page is a garden on a canvas, with a flower for each confessed day in that
 day's colour. Water makes them grow and nothing undoes it: nobody should feel they've let
 it down. The watering can is a real button, so pressing it waters everything.
 

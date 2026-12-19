@@ -3,8 +3,8 @@ import { Glass } from "@/components/Glass";
 import {
   AddIcon,
   ExploreIcon,
+  HomeIcon,
   MineIcon,
-  TodayIcon,
   type Icon,
 } from "@/components/icons";
 import { seedFrom, strokePath } from "@/lib/marker";
@@ -90,7 +90,7 @@ export const MainNav = ({
             <Here label="tab" className="top-0.5 w-16" />
           </li>
         )}
-        <NavItem to="/" label="Today" Icon={TodayIcon} />
+        <NavItem to="/" label="Home" Icon={HomeIcon} />
         <NavItem to="/explore" label="Explore" Icon={ExploreIcon} />
         <li className="flex-1 md:flex-none">
           <button type="button" onClick={onAdd} className={itemClass}>
