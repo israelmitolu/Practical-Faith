@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
+import { useTitle } from "@/hooks/use-title";
 
 const NotFound = () => {
+  useTitle("Page not found");
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <Link to="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </Link>
-      </div>
+    <div className="py-16 text-center text-divine-blue">
+      <h1 className="mb-2 text-3xl font-script">Page not found</h1>
+      <p className="mb-6 font-elegant text-xl">
+        That link doesn't lead anywhere. It may have moved.
+      </p>
+      <Link to="/explore" className="rounded-md px-2 py-2 underline">
+        Explore confessions
+      </Link>
     </div>
   );
 };

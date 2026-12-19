@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
-import { categoryLabels, userCategories } from "@/lib/data";
+import { userCategories } from "@/lib/data";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,8 @@ export const AddConfessionDialog = ({
   onOpenChange,
   onAdd,
 }: AddConfessionDialogProps) => {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [text, setText] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -45,7 +48,12 @@ export const AddConfessionDialog = ({
     setText("");
     setCategories([]);
     onOpenChange(false);
-    toast.success("Confession saved");
+    toast.success("Confession saved", {
+      action:
+        pathname === "/mine"
+          ? undefined
+          : { label: "View", onClick: () => navigate("/mine") },
+    });
   };
 
   return (
@@ -81,7 +89,7 @@ export const AddConfessionDialog = ({
               Categories (choose any that fit)
             </legend>
             <div className="flex flex-wrap gap-2">
-              {userCategories.map((category) => {
+              {userCategories.map(({ value: category, label }) => {
                 const selected = categories.includes(category);
                 return (
                   <button
@@ -96,7 +104,7 @@ export const AddConfessionDialog = ({
                         : "bg-divine-light text-divine-blue hover:bg-divine-blue/10"
                     )}
                   >
-                    {categoryLabels[category]}
+                    {label}
                   </button>
                 );
               })}

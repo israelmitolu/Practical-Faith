@@ -1,20 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { PersonalizationModal } from "./PersonalizationModal";
 import { AvatarPicker } from "./AvatarPicker";
+import { readName } from "@/lib/storage";
 
 export const Header = () => {
-  const [name, setName] = useState<string>("");
-  const [showModal, setShowModal] = useState<boolean>(false);
-
-  useEffect(() => {
-    const savedName = localStorage.getItem("userName");
-    if (savedName) {
-      setName(savedName);
-    } else {
-      setShowModal(true);
-    }
-  }, []);
+  const { pathname } = useLocation();
+  const [name, setName] = useState(readName);
+  // Someone opening a shared link should see what was shared, not a form.
+  const [showModal, setShowModal] = useState(!name && pathname === "/");
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -28,9 +23,12 @@ export const Header = () => {
       <div className="max-w-5xl mx-auto px-4">
         <div className="flex flex-col items-center justify-between space-y-2 md:flex-row md:space-y-0 md:space-x-4">
           <div className="text-center md:text-left">
-            <h1 className="text-3xl md:text-4xl font-script text-divine-gradient">
+            <Link
+              to="/"
+              className="text-3xl md:text-4xl font-script text-divine-gradient"
+            >
               Biblical Confessions
-            </h1>
+            </Link>
             {name && (
               <p className="text-lg md:text-xl text-divine-blue mt-1 animate-fade-in font-elegant">
                 {getGreeting()},{" "}

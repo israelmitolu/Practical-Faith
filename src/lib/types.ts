@@ -9,9 +9,6 @@ export type Category =
   | "identity"
   | "daily";
 
-/** What the category picker can select: a real category, or the user's own list. */
-export type CategoryFilter = Category | "my-confessions";
-
 export type Mood =
   | "joyful"
   | "peaceful"
@@ -46,6 +43,12 @@ export type Confession = BuiltInConfession | UserConfession;
 export const isBuiltIn = (
   confession: Confession
 ): confession is BuiltInConfession => "scripture" in confession;
+
+export interface CategoryOption {
+  value: Category;
+  label: string;
+  description: string;
+}
 
 export interface MoodOption {
   value: Mood;

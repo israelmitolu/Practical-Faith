@@ -21,6 +21,8 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
   - Peace & Joy
   - Provision & Abundance
   - Protection & Safety
+- **Explore and Search**: Browse by mood or category, or search by word or scripture
+- **Your Own Confessions**: Write, edit and keep your own
 - **Share the Word**: Easily share confessions via WhatsApp or copy to clipboard
 - **Beautiful UI**: Aesthetically pleasing design that enhances the app experience
 

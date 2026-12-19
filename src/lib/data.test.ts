@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  categoryLabels,
+  categories,
   confessions,
-  getConfessionsByCategory,
-  getConfessionsByMood,
+  getByCategory,
+  getByMood,
   getDailyConfession,
-  getVisibleConfessions,
   moodOptions,
+  searchConfessions,
 } from "./data";
-import type { Category } from "./types";
 
 describe("confession library", () => {
   it("gives every confession a unique id, text and scripture", () => {
@@ -22,16 +21,13 @@ describe("confession library", () => {
   it.each(moodOptions.map((m) => m.value))(
     "has something to say to someone who feels %s",
     (mood) => {
-      expect(getConfessionsByMood(mood).length).toBeGreaterThan(0);
+      expect(getByMood(mood).length).toBeGreaterThan(0);
     }
   );
 
   it("has confessions in every category it offers", () => {
-    const categories = Object.keys(categoryLabels).filter(
-      (c) => c !== "my-confessions"
-    ) as Category[];
-    for (const category of categories) {
-      expect(getConfessionsByCategory(category).length).toBeGreaterThan(0);
+    for (const { value } of categories) {
+      expect(getByCategory(value, []).length).toBeGreaterThan(0);
     }
   });
 });
@@ -55,22 +51,40 @@ describe("daily confession", () => {
   });
 });
 
-describe("filtering", () => {
+describe("browsing", () => {
   const mine = {
     id: "mine",
     text: "I am whole",
     categories: ["Healing", "Hope"],
     createdAt: "2025-05-01T08:00:00.000Z",
   };
+  const ids = (list: { id: string }[]) => list.map((c) => c.id);
 
   it("lists personal confessions under their category, old labels included", () => {
-    const filter = { mood: null, category: "healing" } as const;
-    const ids = getVisibleConfessions(filter, [mine]).map((c) => c.id);
-    expect(ids).toEqual(["mine", "healing-1", "healing-2", "healing-3"]);
+    expect(ids(getByCategory("healing", [mine]))).toEqual([
+      "mine",
+      "healing-1",
+      "healing-2",
+      "healing-3",
+    ]);
   });
 
-  it("lists only personal confessions under My Confessions", () => {
-    const filter = { mood: null, category: "my-confessions" } as const;
-    expect(getVisibleConfessions(filter, [mine])).toEqual([mine]);
+  it("finds confessions by scripture, ignoring case", () => {
+    expect(ids(searchConfessions("psalm 91", []))).toEqual(["protection-3"]);
+  });
+
+  it("matches every word in any order, and typed or curly apostrophes", () => {
+    expect(ids(searchConfessions("masterpiece god’s", []))).toEqual([
+      "identity-2",
+    ]);
+    expect(searchConfessions("masterpiece zebra", [])).toEqual([]);
+  });
+
+  it("searches personal confessions too", () => {
+    expect(ids(searchConfessions("whole hope", [mine]))).toEqual(["mine"]);
+  });
+
+  it("finds nothing for an empty search", () => {
+    expect(searchConfessions("   ", [mine])).toEqual([]);
   });
 });
