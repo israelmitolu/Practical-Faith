@@ -7,6 +7,7 @@ import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { toast, Toaster } from "@/components/ui/sonner";
 import { startAccount } from "@/lib/account";
 import { startPosts } from "@/lib/posts";
+import { startVerseHearts } from "@/lib/verse-hearts";
 import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
 import Guidelines from "./pages/Guidelines";
@@ -47,6 +48,7 @@ const App = ({ moved }: { moved: boolean }) => {
 
   useEffect(() => {
     startPosts();
+    startVerseHearts();
     startAccount((signedIn) => {
       if (!signedIn) toast.error("Couldn't sign you in. Please try again.");
     });

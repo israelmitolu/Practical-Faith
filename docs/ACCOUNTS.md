@@ -11,6 +11,9 @@ and run it once. Then do the same with
 [`supabase/migrations/20261219220000_photos.sql`](../supabase/migrations/20261219220000_photos.sql),
 which lets people use a photo as their avatar.
 
+For hearts on verses, do the same with
+[`supabase/migrations/20261220090000_verse_hearts.sql`](../supabase/migrations/20261220090000_verse_hearts.sql).
+
 For public posts, do the same with
 [`supabase/migrations/20261219200000_posts.sql`](../supabase/migrations/20261219200000_posts.sql).
 After it, run

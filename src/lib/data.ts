@@ -311,6 +311,12 @@ export const countIn = (
   };
 };
 
+/** Those with these ids, in the same order. Leaves out any the app no longer has. */
+export const getByIds = (ids: string[], verses: BuiltInConfession[]) => {
+  const library = new Map([...confessions, ...verses].map((c) => [c.id, c]));
+  return ids.flatMap((id) => library.get(id) ?? []);
+};
+
 const normalise = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'");
 
 /** Confessions containing every word of the query, in any order. */

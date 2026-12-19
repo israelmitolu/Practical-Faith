@@ -65,3 +65,6 @@ public domain.
    it? Who was it said to?
 
 The script stops if a passage is missing, listed twice or too long. Don't commit `bsb.txt`.
+
+Hearts are kept by a verse's `id`, which comes from its reference. Changing a reference in the
+list, such as `Psalm 23:1` to `Psalm 23:1-3`, starts it again from none.

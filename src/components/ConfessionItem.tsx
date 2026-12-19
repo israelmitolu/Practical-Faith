@@ -5,6 +5,7 @@ import { Mark } from "@/components/Mark";
 import { RichText } from "@/components/RichText";
 import { Rule } from "@/components/Rule";
 import { ShareActions } from "@/components/ShareActions";
+import { VerseHeart } from "@/components/VerseHeart";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
@@ -105,6 +106,7 @@ export const ConfessionItem = ({
           </ul>
         </div>
         <div className="-mr-2 flex shrink-0">
+          {isBuiltIn(confession) && <VerseHeart id={confession.id} />}
           <ShareActions confession={confession} />
           {!isBuiltIn(confession) && (
             <>

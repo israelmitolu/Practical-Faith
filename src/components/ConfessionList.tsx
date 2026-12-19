@@ -4,8 +4,9 @@ import { ConfessionItem } from "@/components/ConfessionItem";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
+import { useFreshVerseHearts } from "@/hooks/use-verse-hearts";
 import { isPublic, ownPosts, setPublic } from "@/lib/posts";
-import type { Category, Confession, UserConfession } from "@/lib/types";
+import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
 
 const PAGE = 20;
 
@@ -28,6 +29,7 @@ export const ConfessionList = ({
   const { key } = useLocation();
   const [, setOpened] = useState(0);
   const limit = opened.get(key) ?? PAGE;
+  useFreshVerseHearts(confessions.some(isBuiltIn));
 
   const handleMore = () => {
     opened.set(key, limit + PAGE);

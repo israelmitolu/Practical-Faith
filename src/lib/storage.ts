@@ -21,6 +21,8 @@ const SETTINGS = {
   posting: "posting",
   /** When the latest note about their posts that they've read was written. */
   notesRead: "notes_read",
+  /** The verses they've hearted, for reading offline. The account has the real list. */
+  hearted: "hearted",
 };
 
 type Setting = keyof typeof SETTINGS;
@@ -160,9 +162,14 @@ export const writeSaved = ({ confessions, days, name, avatar }: Saved) => {
 /** Takes someone's things off this device. The avatar is replaced when next read. */
 export const clearSaved = () => {
   try {
-    [...PERSONAL, SETTINGS.confessedOn, SETTINGS.garden, SETTINGS.posting, SETTINGS.notesRead].forEach(
-      (key) => localStorage.removeItem(key)
-    );
+    [
+      ...PERSONAL,
+      SETTINGS.confessedOn,
+      SETTINGS.garden,
+      SETTINGS.posting,
+      SETTINGS.notesRead,
+      SETTINGS.hearted,
+    ].forEach((key) => localStorage.removeItem(key));
   } catch {
     return;
   }

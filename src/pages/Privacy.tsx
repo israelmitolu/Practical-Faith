@@ -31,7 +31,8 @@ const Privacy = () => {
             We keep the same things in our database, so they can follow you to another
             device, along with your email address. If you sign in with Google, we also
             receive your Google name and profile picture link. We never receive your
-            password.
+            password. We also keep which verses you heart. Everyone sees how many hearts a
+            verse has, but not whose they are.
           </p>
           <p>
             Other people using the app can't see any of it, except what you post publicly. The

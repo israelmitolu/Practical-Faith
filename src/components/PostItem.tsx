@@ -29,6 +29,7 @@ import { seedFrom } from "@/lib/marker";
 import {
   asConfession,
   block,
+  heartPost,
   ownPosts,
   REASONS,
   report,
@@ -194,7 +195,11 @@ export const PostItem = ({ post }: { post: Post }) => {
             </span>
           )
         ) : (
-          <HeartButton post={post} />
+          <HeartButton
+            count={post.hearts}
+            hearted={!!post.hearted}
+            onHeart={() => heartPost(post)}
+          />
         ))}
       <ShareActions confession={asConfession(post)} />
       <DropdownMenu>

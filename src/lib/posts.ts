@@ -1,6 +1,6 @@
-import { getAccount, getClient, subscribeToAccount, subscribeToSynced, syncSoon } from "./account";
+import { getAccount, subscribeToAccount, subscribeToSynced, syncSoon } from "./account";
+import { call, makeHearting, NotSetUp, read, store } from "./remote";
 import { readSetting, writeSetting } from "./storage";
-import { SUPABASE_KEY, SUPABASE_URL } from "./sync/config";
 import type { UserConfession } from "./types";
 
 /*
@@ -28,58 +28,6 @@ export const asConfession = (post: Post): UserConfession => ({
   categories: post.categories,
   createdAt: post.created_at,
 });
-
-type Args = Record<string, unknown>;
-
-/** Posts aren't set up on this project. Not worth telling anyone about. */
-export class PostsAreOff extends Error {}
-
-const check = (error: { code?: string; message: string } | null) => {
-  if (!error) return;
-  if (error.code === "PGRST202") throw new PostsAreOff();
-  throw error;
-};
-
-/** Calls the database as whoever is signed in. */
-const call = async <T>(name: string, args: Args = {}): Promise<T> => {
-  const client = await getClient();
-  if (!client) throw new Error("signed_out");
-  const { data, error } = await client.rpc(name, args);
-  check(error);
-  return data as T;
-};
-
-/** Asks for something anyone can read, signed in or not. */
-const read = async <T>(name: string, args: Args = {}): Promise<T> => {
-  if (getAccount().email) return call<T>(name, args);
-  // Without an account there's no need to download the Supabase client.
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
-  });
-  const body = await response.json();
-  if (!response.ok) check(body);
-  return body;
-};
-
-/** A value that components can follow. */
-const store = <T extends object>(initial: T) => {
-  let value = initial;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => value,
-    set: (change: Partial<T>) => {
-      value = { ...value, ...change };
-      listeners.forEach((listener) => listener());
-    },
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-    isFollowed: () => listeners.size > 0,
-  };
-};
 
 /* The feed ------------------------------------------------------------------------ */
 
@@ -122,7 +70,7 @@ const makeFeed = (within?: string) => {
       });
     } catch (error) {
       if (turn !== reading) return;
-      if (error instanceof PostsAreOff) set({ state: "off", posts: [] });
+      if (error instanceof NotSetUp) set({ state: "off", posts: [] });
       else if (get().state !== "ready") set({ state: "failed" });
     }
   };
@@ -385,36 +333,17 @@ export const withOwnWords = (
 const updateEverywhere = (id: string, change: (post: Post) => Partial<Post>) =>
   feeds.forEach((feed) => feed.update(id, change));
 
-/** What they want for each post that's being sent. */
-const hearting = new Map<string, boolean>();
-
-/** Gives a heart or takes it back. It shows at once, and is undone if it doesn't work. */
-export const heart = async ({ id, hearted: before = false }: Post) => {
-  const show = (hearted: boolean) =>
+const hearting = makeHearting({
+  send: (id, hearted) => call<number>("heart_post", { post: id, hearted }),
+  show: (id, hearted) =>
     updateEverywhere(id, (post) => ({
       hearted,
       hearts: (post.hearts ?? 0) + Number(hearted) - Number(!!post.hearted),
-    }));
-  const isSending = hearting.has(id);
-  hearting.set(id, !before);
-  show(!before);
-  // A change of mind goes out after the one that's on its way.
-  if (isSending) return;
-  let saved = before;
-  try {
-    while (hearting.get(id) !== saved) {
-      const hearted = !saved;
-      const hearts = await call<number>("heart_post", { post: id, hearted });
-      saved = hearted;
-      if (hearting.get(id) === saved) updateEverywhere(id, () => ({ hearted, hearts }));
-    }
-  } catch (error) {
-    show(saved);
-    throw error;
-  } finally {
-    hearting.delete(id);
-  }
-};
+    })),
+  settle: (id, hearted, hearts) => updateEverywhere(id, () => ({ hearted, hearts })),
+});
+
+export const heartPost = ({ id, hearted = false }: Post) => hearting(id, hearted);
 
 /* Looking after it ----------------------------------------------------------------- */
 
