@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isBuiltIn, type Confession } from "@/lib/types";
+import { isBuiltIn, type Confession, type UserConfession } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { CelebrationModal } from "@/components/CelebrationModal";
-import { deleteConfession, updateConfession } from "@/lib/utils";
+import { getShareText } from "@/lib/share";
+import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import {
   DropdownMenu,
@@ -24,122 +25,99 @@ import {
 
 interface ConfessionCardProps {
   confession: Confession;
-  onDelete?: () => void;
+  onUpdate?: (id: string, text: string) => boolean;
+  onDelete?: (confession: UserConfession) => void;
 }
+
+/** A slight tilt of -1, 0 or 1 degrees that stays the same for each confession. */
+const getTilt = (id: string) =>
+  ([...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3) - 1;
 
 export const ConfessionCard = ({
   confession,
+  onUpdate,
   onDelete,
 }: ConfessionCardProps) => {
   const [copied, setCopied] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(confession.text);
-
   const scripture = isBuiltIn(confession) ? confession.scripture : null;
   const isToday = isBuiltIn(confession) && confession.isToday;
 
-  const getShareText = () => {
-    return `"${confession.text}" - ${scripture}`;
-  };
-
   const shareToWhatsApp = () => {
-    const text = getShareText();
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank");
-    toast.success("Opening WhatsApp to share");
+    const url = `https://wa.me/?text=${encodeURIComponent(getShareText(confession))}`;
+    window.open(url, "_blank", "noopener");
   };
 
-  const shareToGeneric = () => {
-    if (navigator.share) {
-      navigator
-        .share({
-          title: "Daily Divine Confession",
-          text: getShareText(),
-        })
-        .then(() => {
-          toast.success("Shared successfully!");
-        })
-        .catch((error) => {
-          console.error("Error sharing:", error);
-          toast.error("Couldn't share. Please try the other options.");
-        });
-    } else {
-      toast.error(
-        "Web Share API not supported. Please use copy or WhatsApp options."
-      );
+  const shareWithDevice = async () => {
+    try {
+      await navigator.share({
+        title: "Practical Faith",
+        text: getShareText(confession),
+      });
+    } catch (error) {
+      // Closing the share sheet is a choice, not an error.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      toast.error("Couldn't share. Please try copying it instead.");
     }
   };
 
-  const copyToClipboard = () => {
-    const text = getShareText();
-    navigator.clipboard.writeText(text).then(
-      () => {
-        setCopied(true);
-        toast.success("Copied to clipboard!");
-        setTimeout(() => setCopied(false), 2000);
-      },
-      () => {
-        toast.error("Failed to copy. Please try again.");
-      }
-    );
-  };
-
-  const randomTilt = Math.floor(Math.random() * 3) - 1;
-
-  const handleDelete = () => {
-    if (window.confirm("Are you sure you want to delete this confession?")) {
-      deleteConfession(confession.id);
-      onDelete?.();
-      toast.success("Confession deleted");
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(getShareText(confession));
+      setCopied(true);
+      toast.success("Copied to clipboard!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy. Please try again.");
     }
-  };
-
-  const handleEdit = () => {
-    setIsEditing(true);
   };
 
   const handleSave = () => {
-    if (editedText.trim() === "") {
+    if (!editedText.trim()) {
       toast.error("Confession text cannot be empty");
       return;
     }
-    updateConfession(confession.id, editedText);
+    if (!onUpdate?.(confession.id, editedText)) {
+      toast.error("Couldn't save. Your browser's storage is full or blocked.");
+      return;
+    }
     setIsEditing(false);
     toast.success("Confession updated");
-    onDelete?.(); // Refresh the list
   };
 
   return (
     <>
       <Card
-        className="border-divine-blue/20 shadow-md hover:shadow-lg transition-all duration-300 bg-white/80 backdrop-blur-md relative overflow-hidden animate-fade-in group"
-        style={{ transform: `rotate(${randomTilt}deg)` }}
-        onMouseEnter={() => setShowDelete(true)}
-        onMouseLeave={() => setShowDelete(false)}
+        className="border-divine-blue/20 shadow-md hover:shadow-lg transition-all duration-300 bg-white/80 backdrop-blur-md relative overflow-hidden"
+        style={{ transform: `rotate(${getTilt(confession.id)}deg)` }}
       >
         <div className="absolute top-0 right-0 w-20 h-20 bg-divine-gold/10 rounded-bl-full z-0" />
         <div className="absolute bottom-0 left-0 w-16 h-16 bg-divine-accent/5 rounded-tr-full z-0" />
 
-        {/* Delete and Edit buttons */}
-        {showDelete && !scripture && (
-          <div className="absolute top-2 right-2 z-20 flex space-x-2">
+        {!isBuiltIn(confession) && !isEditing && (
+          <div className="absolute top-2 right-2 z-20 flex">
             <Button
               variant="ghost"
               size="icon"
-              className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-blue-100"
-              onClick={handleEdit}
+              aria-label="Edit confession"
+              className="hover:bg-blue-100"
+              onClick={() => {
+                setEditedText(confession.text);
+                setIsEditing(true);
+              }}
             >
-              <Edit2 className="h-4 w-4 text-blue-500" />
+              <Edit2 className="h-4 w-4 text-divine-blue" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-red-100"
-              onClick={handleDelete}
+              aria-label="Delete confession"
+              className="hover:bg-red-100"
+              onClick={() => onDelete?.(confession)}
             >
-              <Trash2 className="h-4 w-4 text-red-500" />
+              <Trash2 className="h-4 w-4 text-red-600" />
             </Button>
           </div>
         )}
@@ -152,15 +130,13 @@ export const ConfessionCard = ({
                 onChange={(e) => setEditedText(e.target.value)}
                 className="font-elegant text-xl text-divine-blue leading-relaxed mb-3 min-h-[100px]"
                 placeholder="Enter your confession..."
+                aria-label="Confession text"
               />
               <div className="flex justify-end space-x-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    setIsEditing(false);
-                    setEditedText(confession.text);
-                  }}
+                  onClick={() => setIsEditing(false)}
                 >
                   Cancel
                 </Button>
@@ -177,7 +153,12 @@ export const ConfessionCard = ({
             </div>
           ) : (
             <>
-              <p className="font-elegant text-xl text-divine-blue leading-relaxed mb-3">
+              <p
+                className={cn(
+                  "font-elegant text-xl text-divine-blue leading-relaxed mb-3 whitespace-pre-line break-words",
+                  !isBuiltIn(confession) && "pt-6"
+                )}
+              >
                 "{confession.text}"
               </p>
               {scripture && (
@@ -189,7 +170,7 @@ export const ConfessionCard = ({
           )}
         </CardContent>
 
-        <CardFooter className="px-6 py-4 bg-divine-blue/10 backdrop-blur-sm flex justify-between items-center border-t border-divine-light/50">
+        <CardFooter className="px-6 py-4 bg-divine-blue/10 backdrop-blur-sm flex flex-wrap gap-2 justify-between items-center border-t border-divine-light/50">
           {isToday && (
             <Button
               variant="outline"
@@ -231,9 +212,11 @@ export const ConfessionCard = ({
                 <DropdownMenuItem onClick={shareToWhatsApp}>
                   Share to WhatsApp
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={shareToGeneric}>
-                  Share...
-                </DropdownMenuItem>
+                {"share" in navigator && (
+                  <DropdownMenuItem onClick={shareWithDevice}>
+                    Share...
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

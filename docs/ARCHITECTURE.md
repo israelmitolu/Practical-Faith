@@ -18,10 +18,13 @@ person saves stays in their browser's `localStorage`.
 src/
 ├── components/      # App components
 │   └── ui/          # shadcn/ui primitives, only the ones in use
+├── hooks/           # useUserConfessions: a person's own confessions
 ├── lib/
-│   ├── data.ts      # Built-in confessions, moods and categories
+│   ├── data.ts      # Built-in confessions, moods, categories and filtering
+│   ├── share.ts     # Text used when copying or sharing
+│   ├── storage.ts   # Reading and writing localStorage safely
 │   ├── types.ts     # Domain types
-│   └── utils.ts     # Class names and localStorage helpers
+│   └── utils.ts     # Class name helper
 ├── pages/           # One component per route
 ├── App.tsx          # Routes and app-wide providers
 └── main.tsx         # Entry point
@@ -39,6 +42,10 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `userName`         | Name used in the greeting         |
 | `user_avatar_seed` | Seed the avatar is generated from |
 | `confessions`      | JSON array of user confessions    |
+
+Components never touch saved confessions directly. They use `useUserConfessions`,
+so accounts and sync can be added behind it. Data that can't be read is copied to
+`confessions:unreadable` instead of being lost.
 
 People already have data under these keys. Changing a key or its shape needs a
 migration, not just a rename.

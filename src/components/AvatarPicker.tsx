@@ -135,16 +135,20 @@ export const AvatarPicker = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="relative p-1 h-auto group">
+        <button
+          type="button"
+          aria-label="Choose your avatar"
+          className="relative rounded-full p-1 h-auto group"
+        >
           <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           <div className="absolute inset-0 animate-pulse-slow bg-white/5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           <div
             className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center cursor-pointer hover:bg-white/20 transition-colors"
             dangerouslySetInnerHTML={{ __html: avatarSvg }}
           />
-        </div>
+        </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Choose Your Avatar</DialogTitle>
         </DialogHeader>
@@ -163,7 +167,10 @@ export const AvatarPicker = () => {
           ) : (
             <div className="grid grid-cols-4 gap-4 w-full">
               {previewAvatars.map(({ svg, seed }, index) => (
-                <div
+                <button
+                  type="button"
+                  aria-label={`Avatar ${index + 1}`}
+                  aria-pressed={seed === selectedSeed}
                   key={`${seed}-${index}`}
                   className={`w-16 h-16 rounded-full bg-white/10 flex items-center justify-center cursor-pointer hover:bg-white/20 transition-colors ${
                     seed === selectedSeed ? "ring-2 ring-divine-blue" : ""
