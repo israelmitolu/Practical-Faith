@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PostItem } from "@/components/PostItem";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
-import { loadOlder, refreshFeed, type feed } from "@/lib/posts";
+import type { useFeed } from "@/hooks/use-posts";
 
 const Waiting = () => (
   <div role="status" aria-label="Loading" className="space-y-12">
@@ -21,13 +21,22 @@ const Waiting = () => (
 );
 
 /** What people have shared, newest first. */
-export const Feed = ({ state, posts, done }: ReturnType<typeof feed.get>) => {
+export const Feed = ({
+  state,
+  posts,
+  done,
+  feed,
+  invitation = "Who could you encourage today?",
+}: ReturnType<typeof useFeed> & {
+  /** For when there's nothing yet. */
+  invitation?: ReactNode;
+}) => {
   const { openWrite } = useApp();
   const [busy, setBusy] = useState(false);
 
   const handleMore = async () => {
     setBusy(true);
-    if (!(await loadOlder())) toast.error("Couldn't load more. Please try again.");
+    if (!(await feed.loadOlder())) toast.error("Couldn't load more. Please try again.");
     setBusy(false);
   };
 
@@ -36,7 +45,7 @@ export const Feed = ({ state, posts, done }: ReturnType<typeof feed.get>) => {
     return (
       <div>
         <p className="text-lg">Couldn't load posts.</p>
-        <Button variant="outline" className="mt-4" onClick={() => void refreshFeed()}>
+        <Button variant="outline" className="mt-4" onClick={() => void feed.refresh()}>
           Try again
         </Button>
       </div>
@@ -46,7 +55,7 @@ export const Feed = ({ state, posts, done }: ReturnType<typeof feed.get>) => {
     return (
       <div>
         <p className="font-hand text-xl leading-snug md:text-[1.75rem]">
-          Who could you encourage today?
+          {invitation}
         </p>
         <Button size="lg" className="mt-5" onClick={() => openWrite()}>
           Write something

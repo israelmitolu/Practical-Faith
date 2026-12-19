@@ -22,6 +22,7 @@ export default {
         },
         accent: color("accent"),
         destructive: color("destructive"),
+        heart: color("heart"),
       },
       borderRadius: {
         lg: "var(--radius)",

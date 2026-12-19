@@ -7,7 +7,9 @@ import {
   MineIcon,
   type Icon,
 } from "@/components/icons";
+import { useOwnPosts } from "@/hooks/use-posts";
 import { seedFrom, strokePath } from "@/lib/marker";
+import { hasNews } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 const itemClass =
@@ -39,10 +41,13 @@ const NavItem = ({
   to,
   label,
   Icon,
+  news = false,
 }: {
   to: string;
   label: string;
   Icon: Icon;
+  /** Something there hasn't been read. */
+  news?: boolean;
 }) => (
   <li className="flex-1 md:flex-none">
     <NavLink to={to} end={to === "/"} className={itemClass}>
@@ -58,6 +63,11 @@ const NavItem = ({
           <span className={cn(labelClass, !isActive && "md:text-muted-foreground")}>
             {label}
           </span>
+          {news && (
+            <span className="absolute right-[calc(50%-1.1rem)] top-0.5 h-2.5 w-2.5 rounded-full bg-destructive md:right-1.5 md:top-1.5">
+              <span className="sr-only">, new note</span>
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -73,6 +83,7 @@ export const MainNav = ({
   className: string;
 }) => {
   const { pathname } = useLocation();
+  const news = hasNews(useOwnPosts());
   const tab = TABS.findIndex((to) =>
     to.length > 1 ? pathname.startsWith(to) : to === pathname
   );
@@ -98,7 +109,7 @@ export const MainNav = ({
             <span className={cn(labelClass, "md:text-muted-foreground")}>Write</span>
           </button>
         </li>
-        <NavItem to="/mine" label="Mine" Icon={MineIcon} />
+        <NavItem to="/mine" label="Mine" Icon={MineIcon} news={news} />
       </ul>
     </nav>
   );

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
+import { HeartButton, HeartCount } from "@/components/HeartButton";
 import { Mark } from "@/components/Mark";
 import { RichText } from "@/components/RichText";
 import { Rule } from "@/components/Rule";
@@ -185,6 +186,16 @@ export const PostItem = ({ post }: { post: Post }) => {
 
   return (
     <PostBody post={post}>
+      {post.hearts !== undefined &&
+        (post.mine ? (
+          post.hearts > 0 && (
+            <span className="mr-1 flex items-center px-2">
+              <HeartCount count={post.hearts} />
+            </span>
+          )
+        ) : (
+          <HeartButton post={post} />
+        ))}
       <ShareActions confession={asConfession(post)} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

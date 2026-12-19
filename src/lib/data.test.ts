@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   categories,
   confessions,
+  countIn,
   getByCategory,
   getByMood,
   getDailyConfession,
@@ -27,7 +28,7 @@ describe("confession library", () => {
 
   it("has confessions in every category it offers", () => {
     for (const { value } of categories) {
-      expect(getByCategory(value, []).length).toBeGreaterThan(0);
+      expect(getByCategory(value, []).scripture.length).toBeGreaterThan(0);
     }
   });
 });
@@ -60,12 +61,19 @@ describe("browsing", () => {
   const ids = (list: { id: string }[]) => list.map((c) => c.id);
 
   it("lists personal confessions under their category, old labels included", () => {
-    expect(ids(getByCategory("healing", [mine]))).toEqual([
-      "mine",
-      "healing-1",
-      "healing-2",
-      "healing-3",
-    ]);
+    const { own, scripture } = getByCategory("healing", [mine]);
+    expect(ids(own)).toEqual(["mine"]);
+    expect(ids(scripture)).toEqual(["healing-1", "healing-2", "healing-3"]);
+  });
+
+  it("counts their own public posts once", () => {
+    expect(countIn("healing", [mine]).all).toBe(4);
+    expect(countIn("healing", [mine], { posts: 5, mine: 1 })).toEqual({
+      own: 1,
+      scripture: 3,
+      posts: 5,
+      all: 8,
+    });
   });
 
   it("finds confessions by scripture, ignoring case", () => {

@@ -1,10 +1,17 @@
 import { Link, useViewTransitionState } from "react-router-dom";
 import { Mark } from "@/components/Mark";
-import { categories } from "@/lib/data";
+import { useApp } from "@/hooks/use-app";
+import { usePostCounts } from "@/hooks/use-posts";
+import { categories, countIn } from "@/lib/data";
 import type { CategoryOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const CategoryLink = ({ value, label, compact }: CategoryOption & { compact: boolean }) => {
+const CategoryLink = ({
+  value,
+  label,
+  compact,
+  count,
+}: CategoryOption & { compact: boolean; count: number }) => {
   const href = `/explore/${value}`;
   const opening = useViewTransitionState(href);
 
@@ -21,23 +28,42 @@ const CategoryLink = ({ value, label, compact }: CategoryOption & { compact: boo
       >
         <Mark category={value}>{label}</Mark>
       </span>
+      <span
+        className={cn(
+          // Keeps the hidden word inside the strip, or it widens the page.
+          "relative ml-1.5 align-top tabular-nums text-muted-foreground",
+          compact ? "text-sm" : "text-base md:text-lg"
+        )}
+      >
+        {count}
+        <span className="sr-only">{count === 1 ? " confession" : " confessions"}</span>
+      </span>
     </Link>
   );
 };
 
 /** Every category, tried out in its own ink like pens on a test sheet. */
-export const CategoryLinks = ({ compact = false }: { compact?: boolean }) => (
-  <ul
-    className={
-      compact
-        ? "strip gap-x-5 lg:flex-wrap lg:gap-y-1"
-        : "grid gap-x-10 gap-y-5 sm:grid-cols-2 md:gap-y-9 lg:grid-cols-3"
-    }
-  >
-    {categories.map((category) => (
-      <li key={category.value}>
-        <CategoryLink {...category} compact={compact} />
-      </li>
-    ))}
-  </ul>
-);
+export const CategoryLinks = ({ compact = false }: { compact?: boolean }) => {
+  const { own } = useApp();
+  const posts = usePostCounts();
+
+  return (
+    <ul
+      className={
+        compact
+          ? "strip gap-x-5 lg:flex-wrap lg:gap-y-1"
+          : "grid gap-x-10 gap-y-5 sm:grid-cols-2 md:gap-y-9 lg:grid-cols-3"
+      }
+    >
+      {categories.map((category) => (
+        <li key={category.value}>
+          <CategoryLink
+            {...category}
+            compact={compact}
+            count={countIn(category.value, own.confessions, posts[category.value]).all}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+};

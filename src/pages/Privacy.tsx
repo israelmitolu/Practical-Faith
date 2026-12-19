@@ -48,8 +48,9 @@ const Privacy = () => {
             and it's taken down straight away, though someone may already have copied it.
           </p>
           <p>
-            If you report a post or block someone, they aren't told. We read posts that are
-            reported, and people's first ones. The{" "}
+            A heart you give is counted, but nobody is told it was you. If you report a post or
+            block someone, they aren't told. We read posts that are reported, and people's first
+            ones. The{" "}
             <Link to="/guidelines" className={linkClass}>
               guidelines
             </Link>{" "}

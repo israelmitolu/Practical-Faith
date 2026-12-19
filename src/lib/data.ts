@@ -269,17 +269,27 @@ export const getDailyConfession = (date = new Date()): BuiltInConfession => {
 export const getByMood = (mood: Mood): BuiltInConfession[] =>
   confessions.filter((c) => c.moods.includes(mood));
 
-/** The person's own confessions in a category, then the built-in ones. */
-export const getByCategory = (
-  category: Category,
-  own: UserConfession[]
-): Confession[] => [
+/** What's on the device in a category: what someone wrote, and what came with the app. */
+export const getByCategory = (category: Category, own: UserConfession[]) => ({
   // Older entries stored the label ("Healing"), so compare without case.
-  ...own.filter((c) =>
-    c.categories.some((name) => name.toLowerCase() === category)
-  ),
-  ...confessions.filter((c) => c.category === category),
-];
+  own: own.filter((c) => c.categories.some((name) => name.toLowerCase() === category)),
+  scripture: confessions.filter((c) => c.category === category),
+});
+
+/** How much there is in a category. Their own public posts are only counted once. */
+export const countIn = (
+  category: Category,
+  own: UserConfession[],
+  { posts, mine } = { posts: 0, mine: 0 }
+) => {
+  const here = getByCategory(category, own);
+  return {
+    own: here.own.length,
+    scripture: here.scripture.length,
+    posts,
+    all: here.own.length + here.scripture.length + Math.max(0, posts - mine),
+  };
+};
 
 const normalise = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'");
 

@@ -78,6 +78,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `install_dismissed`| Set once the install offer is refused |
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
+| `notes_read`       | When the latest note about their posts that they've read was written |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
 | `synced`           | What device and account last agreed on |
@@ -115,6 +116,13 @@ the rules are, and `supabase/posts.test.ts` tries them out.
 
 - Someone's first post waits for a moderator. After that theirs go straight up. Moderators
   can switch this off on `/review`.
+- People can heart each other's posts. Only the number is given out. The feed stays newest
+  first.
+- Someone's own posts show the words on their device, because the server only has an edit
+  after the next sync.
+- Moderators can send a post back with a note. Its author finds it under the confession in
+  Mine, with a dot on the tab, and can edit and post again. A second try always waits for a
+  moderator.
 - A post that three people report is hidden until a moderator has looked at it.
 - Five new posts a day for each person. Reporting and blocking need an account, reading
   doesn't.

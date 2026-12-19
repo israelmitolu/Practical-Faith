@@ -31,7 +31,7 @@ export const usePostNews = (openProfile: () => void) => {
             return;
           case "waiting":
             toast("Sent for approval", {
-              description: "First posts are checked before they go up.",
+              description: "We read it before it goes up.",
               duration: 8000,
             });
             return;
@@ -45,6 +45,13 @@ export const usePostNews = (openProfile: () => void) => {
             toast("Add your name to post", {
               action: { label: "Add", onClick: () => latest.current.openProfile() },
               duration: 10_000,
+            });
+            return;
+          case "returned":
+            if (location.pathname === "/mine") return;
+            toast("There's a note about your post", {
+              action: { label: "Read", onClick: () => latest.current.navigate("/mine") },
+              duration: 12_000,
             });
             return;
           default:

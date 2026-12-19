@@ -8,14 +8,14 @@ import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
 import { useApp } from "@/hooks/use-app";
-import { useFeed } from "@/hooks/use-posts";
+import { usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
 import { searchConfessions } from "@/lib/data";
 
 const Explore = () => {
   useTitle("Explore");
   const { own } = useApp();
-  const feed = useFeed();
+  const feed = usePosts();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get("q") ?? "";
