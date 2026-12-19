@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Garden } from "@/components/Garden";
@@ -9,6 +10,8 @@ import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { getDailyConfession } from "@/lib/data";
 import { fromDayKey } from "@/lib/date";
+
+const DailyPictures = lazy(() => import("@/components/DailyPictures"));
 
 const RECENT = 4;
 
@@ -55,6 +58,14 @@ const Home = () => {
             Add your name
           </button>
         )}
+      </section>
+
+      <section>
+        <h2 className="heading mb-7">Take it with you</h2>
+        {/* As tall as what's coming, so nothing below it moves. */}
+        <Suspense fallback={<div className="h-[23.9rem] md:h-[27.6rem]" />}>
+          <DailyPictures key={today} today={today} />
+        </Suspense>
       </section>
 
       <Garden />

@@ -1,0 +1,252 @@
+import "./fonts.css";
+import { LOGO } from "@/components/Logo";
+import { HOME } from "@/lib/address";
+import { categoriesOf } from "@/lib/data";
+import { fitText } from "@/lib/fit-text";
+import { seedFrom, strokePath } from "@/lib/marker";
+import { plain } from "@/lib/rich-text";
+import { isBuiltIn, type Confession } from "@/lib/types";
+import { shadeNeeded, shadeOf, type Rgb } from "./contrast";
+import { FONTS, INKS, SHAPES, SIZE, type Design, type Font, type Shape } from "./design";
+import { pictureUrl } from "./pictures";
+
+/*
+ * Draws a confession on a picture. The small ones on the home page, the preview and the
+ * file that's shared all come from here, so they're always the same.
+ */
+
+const SMALL = '"Figtree Variable"';
+const FOOT = 46;
+
+const loaded = new Map<string, Promise<HTMLImageElement>>();
+const loadImage = (url: string) => {
+  let image = loaded.get(url);
+  if (!image) {
+    const element = new Image();
+    element.src = url;
+    image = element.decode().then(() => element);
+    image.catch(() => loaded.delete(url));
+    loaded.set(url, image);
+  }
+  return image;
+};
+
+interface Options {
+  confession: Confession;
+  design: Design;
+  shape: Shape;
+  /** Their own photo, when that's the background. */
+  photo?: ImageBitmap | null;
+  /** How wide to draw it, in pixels. */
+  width?: number;
+}
+
+const css = (rgb: Rgb, alpha = 1) => `rgb(${rgb.join(" ")} / ${alpha})`;
+
+/** Fills the canvas with the middle of a picture. */
+const cover = (
+  ctx: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  from: { width: number; height: number },
+  to: { width: number; height: number }
+) => {
+  const scale = Math.max(to.width / from.width, to.height / from.height);
+  const [width, height] = [from.width * scale, from.height * scale];
+  ctx.drawImage(image, (to.width - width) / 2, (to.height - height) / 2, width, height);
+};
+
+/** Fine enough to notice a branch behind the words. */
+const GRID = 48;
+
+/** Some pixels from part of what's drawn so far. */
+const sample = (
+  canvas: HTMLCanvasElement,
+  scale: number,
+  box: { x: number; y: number; width: number; height: number }
+) => {
+  const small = document.createElement("canvas");
+  small.width = small.height = GRID;
+  const ctx = small.getContext("2d", { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(
+    canvas,
+    box.x * scale,
+    box.y * scale,
+    box.width * scale,
+    box.height * scale,
+    0,
+    0,
+    GRID,
+    GRID
+  );
+  const { data } = ctx.getImageData(0, 0, GRID, GRID);
+  const pixels: Rgb[] = [];
+  for (let i = 0; i < data.length; i += 4) pixels.push([data[i], data[i + 1], data[i + 2]]);
+  return pixels;
+};
+
+/** Resolves to a finished canvas. Without its picture, offline, it falls back to paper. */
+export const drawPicture = async ({
+  confession,
+  design,
+  shape,
+  photo,
+  width: outputWidth = SHAPES[shape].width,
+}: Options) => {
+  const { width, height, margin, top } = SHAPES[shape];
+  const font: Font = FONTS[design.font];
+  const fontAt = (size: number) => `${font.style} ${size}px "${font.family}"`.trim();
+  const words = plain(confession.text).replace(/\s*\n\s*/g, "\n").trim();
+  const text = font.capitals ? words.toLocaleUpperCase() : words;
+
+  const url = pictureUrl(design.background, outputWidth);
+  // A canvas doesn't wait for fonts, or fetch the letters a name like Ọláṣadé needs.
+  const [image] = await Promise.all([
+    url ? loadImage(url).catch(() => null) : null,
+    document.fonts.load(fontAt(40), `${text}…`).catch(() => {}),
+    document.fonts.load(`40px ${SMALL}`).catch(() => {}),
+  ]);
+
+  const canvas = document.createElement("canvas");
+  const scale = outputWidth / width;
+  canvas.width = Math.round(outputWidth);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.scale(scale, scale);
+
+  const scripture = isBuiltIn(confession) ? confession.scripture : "";
+  const foot = height - top;
+  const below = scripture ? 92 : 0;
+  const space = foot - top - FOOT - 70 - below;
+  const fit = (max: number, min: number) =>
+    fitText({
+      text,
+      width: width - margin * 2,
+      height: space,
+      max,
+      min,
+      leading: font.leading,
+      measure: (line, at) => {
+        ctx.font = fontAt(at);
+        return ctx.measureText(line).width;
+      },
+    });
+  const largest = fit(font.max, 32);
+  const chosen = Math.max(28, Math.round(largest.size * design.size));
+  const { size, lines } = design.size === SIZE.max ? largest : fit(chosen, chosen);
+
+  const step = size * font.leading;
+  const tall = lines.length * step;
+  const start = top + (space - tall) * { top: 0, middle: 0.5, bottom: 1 }[design.place];
+  const centred = design.align === "center";
+  const x = centred ? width / 2 : margin;
+  const baseline = (line: number) => start + (line + 0.5) * step + size * font.drop;
+
+  const background = design.background === "own" ? photo : image;
+  let ink: string;
+  let quiet: string;
+  let logo: string;
+
+  if (background) {
+    cover(
+      ctx,
+      background,
+      background instanceof HTMLImageElement
+        ? { width: background.naturalWidth, height: background.naturalHeight }
+        : background,
+      { width, height }
+    );
+    const { rgb, on } = INKS[design.ink];
+    const look = (y: number, tallness: number) =>
+      sample(canvas, scale, { x: margin, y, width: width - margin * 2, height: tallness });
+    const wordsOn = look(start, tall + below);
+    const shade = shadeOf(wordsOn, on);
+    const behindWords = shadeNeeded(wordsOn, rgb, shade);
+    const behindFoot = shadeNeeded(look(foot - FOOT, FOOT), rgb, shade);
+    const edge = behindWords * 0.4;
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    const stop = (y: number, amount: number) =>
+      gradient.addColorStop(Math.min(1, Math.max(0, y / height)), css(shade, amount));
+    stop(0, edge);
+    stop(start - 170, edge);
+    stop(start - 10, behindWords);
+    stop(start + tall + below, behindWords);
+    const gap = foot - FOOT - 10;
+    if (gap > start + tall + below + 170) stop(start + tall + below + 170, edge);
+    stop(Math.max(gap, start + tall + below), behindFoot);
+    stop(height, behindFoot);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    ink = quiet = logo = css(rgb);
+  } else {
+    const style = getComputedStyle(document.documentElement);
+    const colour = (name: string) => `rgb(${style.getPropertyValue(`--${name}`).trim()})`;
+    const [category] = categoriesOf(confession);
+    const seed = seedFrom(confession.text);
+    ctx.fillStyle = colour("background");
+    ctx.fillRect(0, 0, width, height);
+    ctx.font = fontAt(size);
+    lines.forEach((line, i) => {
+      const y = start + (i + 0.5) * step;
+      const long = ctx.measureText(line).width;
+      const left = centred ? (width - long) / 2 : margin;
+      const stroke = {
+        from: left - size * 0.14,
+        to: left + long + size * 0.14,
+        seed: seed + i,
+      };
+      ctx.fillStyle = style.getPropertyValue(`--mark-${category?.value ?? "faith"}`);
+      ctx.fill(new Path2D(strokePath({ ...stroke, y, height: Math.min(size * 0.98, step * 0.94) })));
+    });
+    ink = colour("foreground");
+    quiet = colour("muted-foreground");
+    logo = colour("primary");
+  }
+
+  ctx.textAlign = centred ? "center" : "left";
+  ctx.font = fontAt(size);
+  ctx.fillStyle = ink;
+  if (background && INKS[design.ink].on === "dark") {
+    ctx.shadowColor = "rgb(0 0 0 / 0.35)";
+    ctx.shadowBlur = size * 0.35 * scale;
+  }
+  lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
+
+  ctx.font = `500 36px ${SMALL}`;
+  ctx.fillStyle = quiet;
+  if (scripture) ctx.fillText(scripture, x, start + tall + 74, width - margin * 2);
+
+  const host = new URL(HOME).host;
+  ctx.font = `500 32px ${SMALL}`;
+  ctx.textAlign = "left";
+  const long = ctx.measureText(host).width;
+  const left = centred ? (width - long - 58) / 2 : margin;
+  ctx.fillText(host, left + 58, foot - 10);
+  ctx.save();
+  ctx.translate(left, foot - 42);
+  ctx.scale(0.96, 0.96);
+  ctx.translate(-7, -12);
+  ctx.fillStyle = logo;
+  ctx.fill(new Path2D(LOGO));
+  ctx.restore();
+
+  return canvas;
+};
+
+/** The canvas as a file. Photographs are far smaller as JPEG. */
+export const toFile = (canvas: HTMLCanvasElement, background: string) =>
+  new Promise<File>((resolve, reject) => {
+    const [type, extension] =
+      background === "paper" ? ["image/png", "png"] : ["image/jpeg", "jpg"];
+    canvas.toBlob(
+      (blob) =>
+        blob
+          ? resolve(new File([blob], `practical-faith.${extension}`, { type: blob.type }))
+          : reject(new Error("No image")),
+      type,
+      0.92
+    );
+  });

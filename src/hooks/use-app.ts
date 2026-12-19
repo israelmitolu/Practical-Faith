@@ -1,12 +1,14 @@
 import { useOutletContext } from "react-router-dom";
 import type { Profile } from "./use-profile";
 import type { useUserConfessions } from "./use-user-confessions";
+import type { UserConfession } from "@/lib/types";
 
 export interface AppContext {
   own: ReturnType<typeof useUserConfessions>;
   profile: Profile;
   openProfile: () => void;
-  openAdd: () => void;
+  /** Opens the editor, on something they wrote or on a clean page. */
+  openWrite: (confession?: UserConfession) => void;
   openSignIn: () => void;
   /** Whether a daily reminder was added from this device. */
   hasReminder: boolean;

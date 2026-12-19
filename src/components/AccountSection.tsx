@@ -4,6 +4,7 @@ import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
+import { useOwnPosts } from "@/hooks/use-posts";
 import { deleteAccount, explain, signOut } from "@/lib/account";
 
 const linkClass =
@@ -11,6 +12,7 @@ const linkClass =
 
 const SignedIn = ({ onDone }: { onDone: () => void }) => {
   const { email, sync } = useAccount();
+  const { moderator } = useOwnPosts();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -91,6 +93,11 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
         <Link to="/privacy" onClick={onDone} className={linkClass}>
           Privacy
         </Link>
+        {moderator && (
+          <Link to="/review" onClick={onDone} className={linkClass}>
+            Review posts
+          </Link>
+        )}
       </div>
     </div>
   );

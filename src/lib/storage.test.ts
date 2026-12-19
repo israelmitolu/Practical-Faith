@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  isSavedIntact,
   readConfessedDays,
   readConfessions,
   writeConfessedDays,
@@ -70,5 +71,26 @@ describe("confessed days", () => {
     expect(readConfessedDays()).toEqual(["2026-12-18"]);
     store.set("confessed_days", "{oops");
     expect(readConfessedDays()).toEqual([]);
+  });
+});
+
+describe("telling lost from deleted", () => {
+  const last = { confessions: [saved], days: ["2026-12-18"], name: "", avatar: "" };
+
+  it("notices a list that has gone or can't be read", () => {
+    expect(isSavedIntact(last)).toBe(false);
+    writeConfessions([]);
+    expect(isSavedIntact(last)).toBe(false);
+    writeConfessedDays([]);
+    expect(isSavedIntact(last)).toBe(true);
+    store.set("confessions", "{oops");
+    expect(isSavedIntact(last)).toBe(false);
+  });
+
+  it("doesn't miss what was never there", () => {
+    writeConfessions([saved]);
+    expect(isSavedIntact({ ...last, days: [] })).toBe(true);
+    store.set("confessed_days", "{oops");
+    expect(isSavedIntact({ ...last, days: [] })).toBe(false);
   });
 });

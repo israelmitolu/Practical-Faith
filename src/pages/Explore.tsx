@@ -3,16 +3,19 @@ import { Search } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { CategoryLinks } from "@/components/CategoryLinks";
 import { ConfessionList } from "@/components/ConfessionList";
+import { Feed } from "@/components/Feed";
 import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
 import { useApp } from "@/hooks/use-app";
+import { useFeed } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
 import { searchConfessions } from "@/lib/data";
 
 const Explore = () => {
   useTitle("Explore");
   const { own } = useApp();
+  const feed = useFeed();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get("q") ?? "";
@@ -40,7 +43,7 @@ const Explore = () => {
     <>
       <PageHeader title="Explore" />
 
-      <search className="relative mb-12 block max-w-xl">
+      <search className="relative mb-9 block max-w-xl">
         <Search
           className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -68,7 +71,7 @@ const Explore = () => {
           confessions={results}
           emptyMessage={`No results for “${query.trim()}”`}
         />
-      ) : (
+      ) : feed.state === "off" ? (
         <div className="space-y-20">
           <section>
             <h2 className="heading mb-7">By how you feel</h2>
@@ -78,6 +81,21 @@ const Explore = () => {
           <section>
             <h2 className="heading mb-7">By what you're facing</h2>
             <CategoryLinks />
+          </section>
+        </div>
+      ) : (
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="min-w-0 space-y-5 lg:order-2 lg:space-y-10">
+            <section aria-label="By how you feel">
+              <MoodLinks compact />
+            </section>
+            <section aria-label="By what you're facing">
+              <CategoryLinks compact />
+            </section>
+          </div>
+          <section className="min-w-0 max-w-2xl">
+            <h2 className="heading mb-6">Latest</h2>
+            <Feed {...feed} />
           </section>
         </div>
       )}

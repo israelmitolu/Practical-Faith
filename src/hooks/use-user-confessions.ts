@@ -8,7 +8,8 @@ import type { UserConfession } from "@/lib/types";
 
 /**
  * The confessions someone has written. Components go through this hook and never
- * touch storage themselves. Sync with an account happens behind it. Each action returns false if it could not be saved.
+ * touch storage themselves. Sync with an account happens behind it. Each action returns
+ * false if it could not be saved.
  */
 export const useUserConfessions = () => {
   const [confessions, setConfessions] = useState(readConfessions);
@@ -26,27 +27,30 @@ export const useUserConfessions = () => {
     []
   );
 
+  /** Returns the new confession's id, or null if it could not be saved. */
   const add = useCallback(
     (text: string, categories: string[]) => {
+      const id = crypto.randomUUID();
       // Asks the browser not to clear this data when the device runs low on space.
       void navigator.storage?.persist?.();
-      return change((current) => [
+      const added = change((current) => [
         ...current,
         {
-          id: crypto.randomUUID(),
+          id,
           text: text.trim(),
           categories,
           createdAt: new Date().toISOString(),
         },
       ]);
+      return added ? id : null;
     },
     [change]
   );
 
   const update = useCallback(
-    (id: string, text: string) =>
+    (id: string, text: string, categories: string[]) =>
       change((current) =>
-        current.map((c) => (c.id === id ? { ...c, text: text.trim() } : c))
+        current.map((c) => (c.id === id ? { ...c, text: text.trim(), categories } : c))
       ),
     [change]
   );

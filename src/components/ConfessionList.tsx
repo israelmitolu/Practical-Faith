@@ -1,6 +1,7 @@
 import { ConfessionItem } from "@/components/ConfessionItem";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
+import { isPublic, ownPosts, setPublic } from "@/lib/posts";
 import type { Category, Confession, UserConfession } from "@/lib/types";
 
 interface ConfessionListProps {
@@ -15,15 +16,21 @@ export const ConfessionList = ({
   category,
   emptyMessage = "Nothing here yet.",
 }: ConfessionListProps) => {
-  const { own } = useApp();
+  const { own, openWrite } = useApp();
 
   const handleDelete = (confession: UserConfession) => {
+    const wasPublic = isPublic(ownPosts.get(), confession.id);
     if (!own.remove(confession.id)) {
       toast.error("Couldn't delete that. Please try again.");
       return;
     }
     toast("Deleted", {
-      action: { label: "Undo", onClick: () => own.restore(confession) },
+      action: {
+        label: "Undo",
+        onClick: () => {
+          if (own.restore(confession) && wasPublic) setPublic(confession.id, true);
+        },
+      },
     });
   };
 
@@ -42,7 +49,7 @@ export const ConfessionList = ({
           <ConfessionItem
             confession={confession}
             within={category}
-            onUpdate={own.update}
+            onEdit={openWrite}
             onDelete={handleDelete}
           />
         </li>

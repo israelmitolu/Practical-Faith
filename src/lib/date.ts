@@ -24,3 +24,24 @@ export const weekOf = (key: string) => {
       )
   );
 };
+
+const ago = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const STEPS = [
+  ["minute", 60],
+  ["hour", 24],
+  ["day", 7],
+  ["week", 4.35],
+  ["month", 12],
+  ["year", Infinity],
+] as const;
+
+/** How long ago something was, such as "2 hours ago" or "yesterday". */
+export const timeAgo = (date: Date, now = new Date()) => {
+  let amount = (now.getTime() - date.getTime()) / 60_000;
+  if (amount < 1) return "just now";
+  for (const [unit, size] of STEPS) {
+    if (amount < size) return ago.format(-Math.floor(amount), unit);
+    amount /= size;
+  }
+  return "";
+};

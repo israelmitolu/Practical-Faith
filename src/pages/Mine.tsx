@@ -21,7 +21,7 @@ const SignInOffer = ({ onSignIn }: { onSignIn: () => void }) => {
 
 const Mine = () => {
   useTitle("Your confessions");
-  const { own, openAdd, openSignIn } = useApp();
+  const { own, openWrite, openSignIn } = useApp();
   const { email } = useAccount();
   const empty = own.confessions.length === 0;
 
@@ -34,7 +34,7 @@ const Mine = () => {
         emptyMessage="What has God said about you?"
       />
       {empty && (
-        <Button size="lg" className="mt-6" onClick={openAdd}>
+        <Button size="lg" className="mt-6" onClick={() => openWrite()}>
           Write a confession
         </Button>
       )}

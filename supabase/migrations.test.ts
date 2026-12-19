@@ -30,6 +30,7 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('test.user', true), '')::uuid $$;
     alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant all on functions to anon, authenticated;
     insert into auth.users values ('${ADA}'), ('${TOBI}');
   `);
   for (const file of readdirSync(folder).sort()) {
