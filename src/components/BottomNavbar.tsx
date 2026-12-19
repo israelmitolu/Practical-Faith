@@ -3,7 +3,7 @@ import { Home, PlusCircle, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Category } from "@/lib/types";
+import type { CategoryFilter } from "@/lib/types";
 import { CategoriesDrawer } from "@/components/CategoriesDrawer";
 import { saveConfession } from "@/lib/utils";
 
@@ -13,8 +13,8 @@ type NewConfessionFormData = {
 };
 
 interface BottomNavbarProps {
-  onSelectCategory: (category: Category) => void;
-  selectedCategory: Category | null;
+  onSelectCategory: (category: CategoryFilter | null) => void;
+  selectedCategory: CategoryFilter | null;
   onConfessionAdded?: () => void;
 }
 
@@ -51,7 +51,7 @@ export const BottomNavbar = ({
       id: Date.now().toString(), // Simple unique ID
       text: formData.text,
       categories: formData.categories,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     };
 
     // Save to localStorage

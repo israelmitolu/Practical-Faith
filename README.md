@@ -4,12 +4,7 @@
   <p>A modern web app for daily biblical confessions and affirmations to strengthen your faith journey.</p>
 </div>
 
-<div align="center">
-  <img src="https://img.shields.io/badge/React-18.3.1-blue" alt="React Version" />
-  <img src="https://img.shields.io/badge/TypeScript-5.5.3-blue" alt="TypeScript Version" />
-  <img src="https://img.shields.io/badge/Vite-5.4.1-purple" alt="Vite Version" />
-  <img src="https://img.shields.io/badge/Tailwind-3.4.11-teal" alt="Tailwind Version" />
-</div>
+[![CI](https://github.com/israelmitolu/Practical-Faith/actions/workflows/ci.yml/badge.svg)](https://github.com/israelmitolu/Practical-Faith/actions/workflows/ci.yml)
 
 ## 🌟 About
 
@@ -37,8 +32,8 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
-- npm or yarn
+- Node.js 22.12 or higher
+- npm
 
 ### Installation
 
@@ -111,8 +106,8 @@ Please read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct]
 - **Styling**: Tailwind CSS
 - **Build Tool**: Vite
 - **UI Components**: Shadcn UI
-- **State Management**: React Query
 - **Routing**: React Router
+- **Tests**: Vitest
 
 ## 🗨️ Contact
 

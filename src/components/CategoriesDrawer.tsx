@@ -1,11 +1,11 @@
 import { Drawer } from "vaul";
 import { CategorySelector } from "@/components/CategorySelector";
-import { Category } from "@/lib/types";
+import type { CategoryFilter } from "@/lib/types";
 import { Bookmark } from "lucide-react";
 
 interface CategoriesDrawerProps {
-  onSelectCategory: (category: Category) => void;
-  selectedCategory: Category | null;
+  onSelectCategory: (category: CategoryFilter) => void;
+  selectedCategory: CategoryFilter | null;
 }
 
 export const CategoriesDrawer = ({

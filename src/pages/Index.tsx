@@ -12,22 +12,28 @@ import {
   getConfessionsByCategory,
   getDailyConfession,
 } from "@/lib/data";
-import { Category, Confession, Mood } from "@/lib/types";
+import type {
+  BuiltInConfession,
+  CategoryFilter,
+  Confession,
+  Mood,
+  UserConfession,
+} from "@/lib/types";
 import { Toaster } from "@/components/ui/sonner";
 import { getStoredConfessions } from "@/lib/utils";
 
 const Index = () => {
   const [selectedMood, setSelectedMood] = useState<Mood | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter | null>(
     null
   );
   const [displayedConfessions, setDisplayedConfessions] = useState<
     Confession[]
   >([]);
-  const [dailyConfession, setDailyConfession] = useState<Confession | null>(
+  const [dailyConfession, setDailyConfession] = useState<BuiltInConfession | null>(
     null
   );
-  const [userConfessions, setUserConfessions] = useState<Confession[]>([]);
+  const [userConfessions, setUserConfessions] = useState<UserConfession[]>([]);
   const [isPreloaderComplete, setIsPreloaderComplete] = useState(false);
 
   useEffect(() => {
@@ -65,7 +71,7 @@ const Index = () => {
     setSelectedMood(mood);
   };
 
-  const handleSelectCategory = (category: Category) => {
+  const handleSelectCategory = (category: CategoryFilter | null) => {
     setSelectedCategory(category);
     setSelectedMood(null);
   };

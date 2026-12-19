@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { createAvatar } from "@dicebear/core";
-import { micah } from "@dicebear/collection";
-import { Button } from "@/components/ui/button";
+import * as micah from "@dicebear/micah";
 import {
   Dialog,
   DialogContent,

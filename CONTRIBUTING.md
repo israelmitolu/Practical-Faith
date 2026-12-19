@@ -57,7 +57,7 @@ By participating in this project, you agree to abide by our Code of Conduct. Ple
 - Keep functions small and focused
 - Add appropriate comments and documentation
 - Follow the existing code style in the project
-- Use ESLint and Prettier for code formatting
+- Run `npm run lint` before you push
 
 ### TypeScript Guidelines
 
@@ -116,7 +116,7 @@ Types:
 - Write tests for new features
 - Ensure existing tests pass
 - Follow the testing guidelines in the project
-- Use appropriate testing tools (Jest, React Testing Library)
+- Use Vitest, and put tests next to the code they cover (`data.test.ts`)
 
 ## Questions and Support
 
