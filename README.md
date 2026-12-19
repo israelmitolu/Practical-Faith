@@ -26,7 +26,7 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
 - **Daily Reminder**: Pick a time and add it to your calendar
 - **Optional Account**: Sign in to keep your confessions on every device
 - **Installable**: Add it to your home screen and use it without internet
-- **Pictures**: Every day's confession on a new photo or painting, to share or make your own
+- **Daily Image**: Each day's confession on a new photo or painting, to read, share or make your own
 - **Public Posts**: Share a confession to encourage others, or keep it private
 - **Share the Word**: Share on WhatsApp, with any app, or copy it
 - **Beautiful UI**: Aesthetically pleasing design that enhances the app experience

@@ -7,12 +7,21 @@ import { seedFrom, strokePath } from "@/lib/marker";
 import { plain } from "@/lib/rich-text";
 import { isBuiltIn, type Confession } from "@/lib/types";
 import { shadeNeeded, shadeOf, type Rgb } from "./contrast";
-import { FONTS, INKS, SHAPES, SIZE, type Design, type Font, type Shape } from "./design";
+import {
+  FONTS,
+  INKS,
+  SHAPES,
+  SIZE,
+  type Align,
+  type Design,
+  type Font,
+  type Shape,
+} from "./design";
 import { pictureUrl } from "./pictures";
 
 /*
- * Draws a confession on a picture. The small ones on the home page, the preview and the
- * file that's shared all come from here, so they're always the same.
+ * Draws a confession on a picture. The cards on the home page, the preview and the file
+ * that's shared all come from here, so they're always the same.
  */
 
 const SMALL = '"Figtree Variable"';
@@ -39,6 +48,21 @@ interface Options {
   photo?: ImageBitmap | null;
   /** How wide to draw it, in pixels. */
   width?: number;
+  /** Leave the words out, for a page that lays its own over the picture. */
+  wordless?: boolean;
+}
+
+/** Where the words go, in the units of SHAPES. */
+export interface Words {
+  lines: string[];
+  font: Font;
+  size: number;
+  top: number;
+  margin: number;
+  align: Align;
+  colour: string;
+  /** What they're on. Undefined when that's plain paper. */
+  on?: "dark" | "light";
 }
 
 const css = (rgb: Rgb, alpha = 1) => `rgb(${rgb.join(" ")} / ${alpha})`;
@@ -92,12 +116,13 @@ export const drawPicture = async ({
   shape,
   photo,
   width: outputWidth = SHAPES[shape].width,
-}: Options) => {
+  wordless = false,
+}: Options): Promise<{ canvas: HTMLCanvasElement; words: Words }> => {
   const { width, height, margin, top } = SHAPES[shape];
   const font: Font = FONTS[design.font];
   const fontAt = (size: number) => `${font.style} ${size}px "${font.family}"`.trim();
-  const words = plain(confession.text).replace(/\s*\n\s*/g, "\n").trim();
-  const text = font.capitals ? words.toLocaleUpperCase() : words;
+  const typed = plain(confession.text).replace(/\s*\n\s*/g, "\n").trim();
+  const text = font.capitals ? typed.toLocaleUpperCase() : typed;
 
   const url = pictureUrl(design.background, outputWidth);
   // A canvas doesn't wait for fonts, or fetch the letters a name like Ọláṣadé needs.
@@ -189,7 +214,7 @@ export const drawPicture = async ({
     ctx.fillStyle = colour("background");
     ctx.fillRect(0, 0, width, height);
     ctx.font = fontAt(size);
-    lines.forEach((line, i) => {
+    if (!wordless) lines.forEach((line, i) => {
       const y = start + (i + 0.5) * step;
       const long = ctx.measureText(line).width;
       const left = centred ? (width - long) / 2 : margin;
@@ -213,7 +238,7 @@ export const drawPicture = async ({
     ctx.shadowColor = "rgb(0 0 0 / 0.35)";
     ctx.shadowBlur = size * 0.35 * scale;
   }
-  lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
+  if (!wordless) lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
 
   ctx.font = `500 36px ${SMALL}`;
   ctx.fillStyle = quiet;
@@ -233,7 +258,17 @@ export const drawPicture = async ({
   ctx.fill(new Path2D(LOGO));
   ctx.restore();
 
-  return canvas;
+  const words: Words = {
+    lines,
+    font,
+    size,
+    top: start,
+    margin,
+    align: design.align,
+    colour: ink,
+    on: background ? INKS[design.ink].on : undefined,
+  };
+  return { canvas, words };
 };
 
 /** The canvas as a file. Photographs are far smaller as JPEG. */

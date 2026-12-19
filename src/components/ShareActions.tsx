@@ -9,27 +9,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
-import { getShareText } from "@/lib/share";
+import { useCopy } from "@/hooks/use-copy";
+import { getShareText, SHARE_TO } from "@/lib/share";
 import type { Confession } from "@/lib/types";
 
 export const ShareActions = ({ confession }: { confession: Confession }) => {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy(confession);
   const [imageOpen, setImageOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(getShareText(confession));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Couldn't copy. Please try again.");
-    }
-  };
-
   const shareToWhatsApp = () => {
-    const text = encodeURIComponent(getShareText(confession));
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
+    window.open(SHARE_TO[0].address(getShareText(confession)), "_blank", "noopener");
   };
 
   const shareWithDevice = async () => {
@@ -57,7 +47,7 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setImageOpen(true)}>Picture</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setImageOpen(true)}>Image</DropdownMenuItem>
           <DropdownMenuItem onClick={shareToWhatsApp}>WhatsApp</DropdownMenuItem>
           {"share" in navigator && (
             <DropdownMenuItem onClick={shareWithDevice}>

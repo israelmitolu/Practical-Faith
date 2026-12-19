@@ -32,7 +32,7 @@ const Picture = ({
           SHAPES[shape].width,
           Math.round(element.clientWidth * Math.min(devicePixelRatio, 3))
         );
-        const canvas = await drawPicture({ confession, design, shape, width });
+        const { canvas } = await drawPicture({ confession, design, shape, width });
         if (left) return;
         canvas.className = "h-full w-full";
         canvas.setAttribute("aria-hidden", "true");

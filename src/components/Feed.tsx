@@ -45,7 +45,7 @@ export const Feed = ({ state, posts, done }: ReturnType<typeof feed.get>) => {
   if (posts.length === 0) {
     return (
       <div>
-        <p className="font-hand text-2xl leading-snug md:text-[1.75rem]">
+        <p className="font-hand text-xl leading-snug md:text-[1.75rem]">
           Who could you encourage today?
         </p>
         <Button size="lg" className="mt-5" onClick={() => openWrite()}>

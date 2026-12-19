@@ -10,3 +10,21 @@ export const getShareText = (confession: Confession): string => {
     : quote;
   return `${body}\n\n${HOME}`;
 };
+
+/** Where the words can go from a browser that has no share sheet of its own. */
+export const SHARE_TO = [
+  {
+    label: "WhatsApp",
+    address: (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`,
+  },
+  {
+    label: "Telegram",
+    // It puts the link first, so it isn't needed in the words as well.
+    address: (text: string) =>
+      `https://t.me/share/url?url=${encodeURIComponent(HOME)}&text=${encodeURIComponent(text.replace(HOME, "").trim())}`,
+  },
+  {
+    label: "X",
+    address: (text: string) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`,
+  },
+];

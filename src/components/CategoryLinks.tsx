@@ -15,7 +15,7 @@ const CategoryLink = ({ value, label, compact }: CategoryOption & { compact: boo
           "inline-block font-confession",
           compact
             ? "text-2xl"
-            : "text-[2.5rem] leading-tight md:text-5xl md:leading-tight"
+            : "text-[2rem] leading-tight md:text-5xl md:leading-tight"
         )}
         style={opening ? { viewTransitionName: "page-mark" } : undefined}
       >

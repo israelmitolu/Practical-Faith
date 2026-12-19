@@ -23,16 +23,6 @@
     --ring: 23 73 58;
     --destructive: 170 36 28;
     --radius: 0.75rem;
-
-    --mark-faith: #ffdd57;
-    --mark-peace: #a9dbf7;
-    --mark-healing: #a8e3a1;
-    --mark-protection: #b9c4ff;
-    --mark-prosperity: #ffc278;
-    --mark-wisdom: #ddbdf5;
-    --mark-strength: #ffafa0;
-    --mark-identity: #ffb3d4;
-    --mark-daily: #93e3d5;
     --water: #4c9fcf;
 
     --glass: 244 248 244;
@@ -58,16 +48,6 @@
     --input: 112 137 126;
     --ring: 205 233 220;
     --destructive: 255 160 147;
-
-    --mark-faith: #6b5600;
-    --mark-peace: #17506e;
-    --mark-healing: #245c2b;
-    --mark-protection: #3a4690;
-    --mark-prosperity: #75460f;
-    --mark-wisdom: #5c3a7d;
-    --mark-strength: #853428;
-    --mark-identity: #7d2c55;
-    --mark-daily: #0a6b6e;
     --water: #6fb6dd;
 
     --glass: 30 50 44;
@@ -77,6 +57,33 @@
     --rim: 0.22;
     --shade: 0.1;
     --tint: 0.7;
+  }
+
+  /* The classes are for ink on a picture, which is light or dark whatever the theme. */
+  :root,
+  .ink-light {
+    --mark-faith: #ffdd57;
+    --mark-peace: #a9dbf7;
+    --mark-healing: #a8e3a1;
+    --mark-protection: #b9c4ff;
+    --mark-prosperity: #ffc278;
+    --mark-wisdom: #ddbdf5;
+    --mark-strength: #ffafa0;
+    --mark-identity: #ffb3d4;
+    --mark-daily: #93e3d5;
+  }
+
+  .dark,
+  .ink-dark {
+    --mark-faith: #6b5600;
+    --mark-peace: #17506e;
+    --mark-healing: #245c2b;
+    --mark-protection: #3a4690;
+    --mark-prosperity: #75460f;
+    --mark-wisdom: #5c3a7d;
+    --mark-strength: #853428;
+    --mark-identity: #7d2c55;
+    --mark-daily: #0a6b6e;
   }
 
   :root,
@@ -111,7 +118,7 @@
 
 @layer components {
   .heading {
-    @apply font-confession text-3xl leading-tight md:text-4xl md:leading-tight;
+    @apply font-confession text-2xl leading-tight md:text-4xl md:leading-tight;
   }
 
   /*

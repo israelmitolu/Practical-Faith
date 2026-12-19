@@ -18,7 +18,7 @@ const Guidelines = () => {
           <h2 className="heading mb-3">Please don't post</h2>
           <ul className="list-disc space-y-2 pl-6">
             <li>Insults, threats, or anything against a person or a group of people</li>
-            <li>Sexual or violent content</li>
+            <li>Sexual or violent content, in words or as your photo</li>
             <li>Adverts, or requests for money</li>
             <li>Someone else's private details, or your own phone number or address</li>
             <li>Advice to stop medicine or treatment</li>

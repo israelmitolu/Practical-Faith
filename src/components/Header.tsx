@@ -1,11 +1,10 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { Avatar } from "@/components/Avatar";
 import { Glass } from "@/components/Glass";
 import { Logo } from "@/components/Logo";
 import { MainNav } from "@/components/MainNav";
 import { ThemeMenu } from "@/components/ThemeMenu";
 import { useScrollState } from "@/hooks/use-scroll-state";
-import { avatarSvg } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
@@ -15,7 +14,6 @@ interface HeaderProps {
 }
 
 export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
-  const svg = useMemo(() => avatarSvg(avatar), [avatar]);
   const { scrolled, down } = useScrollState();
 
   return (
@@ -42,9 +40,10 @@ export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
             type="button"
             aria-label="Your profile"
             onClick={onOpenProfile}
-            className="h-10 w-10 overflow-hidden rounded-full bg-accent"
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
+            className="rounded-full"
+          >
+            <Avatar avatar={avatar} />
+          </button>
         </div>
       </div>
     </header>

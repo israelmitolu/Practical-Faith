@@ -41,6 +41,27 @@ beforeAll(async () => {
   await as(ADA, "insert into profiles (name) values ('Ada')");
 }, 30_000);
 
+describe("an avatar", () => {
+  const save = (avatar: string) => as(ADA, `update profiles set avatar = '${avatar}'`);
+
+  it("can be a seed or a small photo", async () => {
+    await save("2:ab12cd34");
+    await save(`data:image/jpeg;base64,${"A".repeat(15_000)}==`);
+    expect(await as(ADA, "select left(avatar, 5) as a from profiles")).toEqual([{ a: "data:" }]);
+  });
+
+  it("can't be anything else", async () => {
+    for (const bad of [
+      "x".repeat(201),
+      `data:image/jpeg;base64,${"A".repeat(20_000)}`,
+      "data:image/svg+xml;base64,PHN2Zz4=",
+      'data:image/jpeg;base64,AA" onerror="x',
+    ]) {
+      await expect(save(bad)).rejects.toThrow(/profiles_avatar_check/);
+    }
+  });
+});
+
 describe.each(["confessions", "confessed_days", "profiles"])("%s", (table) => {
   it("shows people only their own rows", async () => {
     expect(await as(ADA, `select * from ${table}`)).toHaveLength(1);

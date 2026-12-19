@@ -122,7 +122,7 @@ const Review = () => {
         Check each person's first post
       </label>
       {items?.length === 0 && (
-        <p className="font-hand text-2xl leading-snug md:text-[1.75rem]">All caught up.</p>
+        <p className="font-hand text-xl leading-snug md:text-[1.75rem]">All caught up.</p>
       )}
       <ul className="space-y-12">
         {items?.map((item) => (
