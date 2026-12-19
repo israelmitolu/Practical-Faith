@@ -2,15 +2,19 @@ import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Mark } from "@/components/Mark";
+import { Rule } from "@/components/Rule";
 import { ShareActions } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { categories } from "@/lib/data";
-import { isBuiltIn, type Confession, type UserConfession } from "@/lib/types";
+import { seedFrom } from "@/lib/marker";
+import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
 
 interface ConfessionItemProps {
   confession: Confession;
+  /** A category not worth naming, because the whole page is about it. */
+  within?: Category;
   onUpdate: (id: string, text: string) => boolean;
   onDelete: (confession: UserConfession) => void;
 }
@@ -24,6 +28,7 @@ const categoriesOf = (confession: Confession) => {
 
 export const ConfessionItem = ({
   confession,
+  within,
   onUpdate,
   onDelete,
 }: ConfessionItemProps) => {
@@ -41,13 +46,13 @@ export const ConfessionItem = ({
 
   if (draft !== null) {
     return (
-      <div className="space-y-3 border-t pt-6">
+      <div className="space-y-3 pt-6">
         <Textarea
           autoFocus
           aria-label="Confession text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          className="min-h-32 font-confession text-2xl leading-snug"
+          className="lined-paper min-h-32"
         />
         <div className="flex gap-2">
           <Button disabled={!draft.trim()} onClick={handleSave}>
@@ -62,8 +67,9 @@ export const ConfessionItem = ({
   }
 
   return (
-    <article className="flex h-full flex-col border-t pt-6">
-      <p className="mb-4 whitespace-pre-line text-pretty break-words font-confession text-2xl leading-snug">
+    <article className="flex h-full flex-col">
+      <Rule seed={seedFrom(confession.id)} />
+      <p className="mb-4 mt-6 whitespace-pre-line text-pretty break-words font-confession text-2xl leading-snug">
         {confession.text}
       </p>
       <div className="mt-auto flex items-end justify-between gap-4">
@@ -71,12 +77,12 @@ export const ConfessionItem = ({
           {isBuiltIn(confession) && (
             <p className="text-muted-foreground">{confession.scripture}</p>
           )}
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 pl-0.5">
-            {categoriesOf(confession).map(({ value, label }) => (
+          <ul className="-ml-1 flex flex-wrap gap-x-3 gap-y-1">
+            {categoriesOf(confession).filter((c) => c.value !== within).map(({ value, label }) => (
               <li key={value}>
                 <Link
                   to={`/explore/${value}`}
-                  className="inline-block rounded-sm py-1 underline-offset-4 hover:underline"
+                  className="group inline-block rounded-sm py-1"
                 >
                   <Mark category={value}>{label}</Mark>
                 </Link>

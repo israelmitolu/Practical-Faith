@@ -29,8 +29,10 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        // Gentium is for the words people say. Everything else is Figtree.
+        // Gentium is the printed page: confessions and headings. Mynerve is what
+        // someone wrote in the margin. Figtree is for everything you press or read.
         sans: ["Figtree Variable", "system-ui", "sans-serif"],
+        hand: ["Mynerve", "Gentium Book Plus", "cursive"],
         confession: ["Gentium Book Plus", "Georgia", "serif"],
       },
     },

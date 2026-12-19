@@ -1,11 +1,12 @@
 import { ConfessionList } from "@/components/ConfessionList";
 import { PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
 import { useApp } from "@/hooks/use-app";
 import { useTitle } from "@/hooks/use-title";
 
 const Mine = () => {
   useTitle("Your confessions");
-  const { own } = useApp();
+  const { own, openAdd } = useApp();
 
   return (
     <>
@@ -15,8 +16,13 @@ const Mine = () => {
       />
       <ConfessionList
         confessions={own.confessions}
-        emptyMessage="You haven't written a confession yet. Tap Add to write your first one."
+        emptyMessage="This page is yours. What has God said about you?"
       />
+      {own.confessions.length === 0 && (
+        <Button size="lg" className="mt-6" onClick={openAdd}>
+          Write your first one
+        </Button>
+      )}
     </>
   );
 };

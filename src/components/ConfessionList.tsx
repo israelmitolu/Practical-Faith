@@ -1,15 +1,18 @@
 import { ConfessionItem } from "@/components/ConfessionItem";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
-import type { Confession, UserConfession } from "@/lib/types";
+import type { Category, Confession, UserConfession } from "@/lib/types";
 
 interface ConfessionListProps {
   confessions: Confession[];
+  /** The category the list is about, so its items needn't repeat it. */
+  category?: Category;
   emptyMessage?: string;
 }
 
 export const ConfessionList = ({
   confessions,
+  category,
   emptyMessage = "Nothing here yet.",
 }: ConfessionListProps) => {
   const { own } = useApp();
@@ -26,7 +29,7 @@ export const ConfessionList = ({
 
   if (confessions.length === 0) {
     return (
-      <p className="max-w-prose border-t pt-6 text-lg text-muted-foreground">
+      <p className="max-w-prose font-hand text-2xl leading-snug md:text-[1.75rem]">
         {emptyMessage}
       </p>
     );
@@ -38,6 +41,7 @@ export const ConfessionList = ({
         <li key={confession.id}>
           <ConfessionItem
             confession={confession}
+            within={category}
             onUpdate={own.update}
             onDelete={handleDelete}
           />

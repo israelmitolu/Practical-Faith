@@ -52,5 +52,4 @@ export interface CategoryOption {
 export interface MoodOption {
   value: Mood;
   label: string;
-  emoji: string;
 }

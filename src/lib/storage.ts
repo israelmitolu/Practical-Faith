@@ -8,6 +8,8 @@ const UNREADABLE_KEY = "confessions:unreadable";
 const SETTINGS = {
   name: "userName",
   avatar: "user_avatar_seed",
+  confessedDays: "confessed_days",
+  /** Only the latest day. Replaced by confessedDays, and still read once. */
   confessedOn: "confessed_on",
   installDismissed: "install_dismissed",
 };
@@ -29,6 +31,29 @@ export const writeSetting = (setting: Setting, value: string) => {
   } catch {
     // Storage blocked: the choice lasts until the page is closed.
   }
+};
+
+const isDay = (value: unknown): value is string =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+/** Every day the daily confession was said, oldest first. */
+export const readConfessedDays = (): string[] => {
+  let saved: unknown = [];
+  try {
+    saved = JSON.parse(readSetting("confessedDays") || "[]");
+  } catch {
+    // Unreadable: start again. Nothing someone wrote is lost.
+  }
+  const days = [
+    ...(Array.isArray(saved) ? saved : []),
+    readSetting("confessedOn"),
+  ].filter(isDay);
+  return [...new Set(days)].sort();
+};
+
+export const writeConfessedDays = (days: string[]) => {
+  writeSetting("confessedDays", JSON.stringify(days));
+  writeSetting("confessedOn", "");
 };
 
 const isUserConfession = (value: unknown): value is UserConfession => {

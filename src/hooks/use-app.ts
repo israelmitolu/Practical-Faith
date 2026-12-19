@@ -6,6 +6,7 @@ export interface AppContext {
   own: ReturnType<typeof useUserConfessions>;
   profile: Profile;
   openProfile: () => void;
+  openAdd: () => void;
 }
 
 /** What the layout shares with every page. */

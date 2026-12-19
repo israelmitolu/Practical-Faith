@@ -18,8 +18,10 @@ person saves stays in their browser's `localStorage`.
 src/
 ├── components/      # App components
 │   └── ui/          # shadcn/ui primitives, only the ones in use
-├── hooks/           # useUserConfessions: a person's own confessions
+├── hooks/           # useUserConfessions, useConfessedDays: what a person saved
 ├── lib/
+│   ├── marker.ts    # Draws the highlighter strokes, circles and ruled lines
+│   ├── celebrate.ts # The drawings thrown up after confessing
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── share.ts     # Text used when copying or sharing
 │   ├── storage.ts   # Reading and writing localStorage safely
@@ -55,7 +57,8 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `userName`         | Name used in the greeting         |
 | `user_avatar_seed` | Seed the avatar is generated from |
 | `confessions`      | JSON array of user confessions    |
-| `confessed_on`     | Day the daily confession was said |
+| `confessed_days`   | JSON array of days the daily confession was said |
+| `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
 | `install_dismissed`| Set once the install offer is refused |
 | `theme`            | `light`, `dark` or `system`       |
 
@@ -65,6 +68,17 @@ so accounts and sync can be added behind it. Data that can't be read is copied t
 
 People already have data under these keys. Changing a key or its shape needs a
 migration, not just a rename.
+
+## Design
+
+A marked-up Bible: quiet paper, one highlighter colour per category, and notes in
+the margin. Three typefaces, each with one job: Gentium for confessions and headings,
+Mynerve for what is handwritten, Figtree for everything pressed or read.
+
+Nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a word
+always gets the same one. `MarkedPassage` lets someone mark today's words with a finger
+or mouse; the button beside it does the same, and is the way in for keyboards and
+screen readers. All motion stops when the device asks for reduced motion.
 
 ## Installing and offline use
 
