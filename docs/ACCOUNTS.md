@@ -7,7 +7,9 @@ switched on. These steps set up a Supabase project for it.
 
 In the Supabase dashboard, open **SQL Editor**, paste the whole of
 [`supabase/migrations/20261219120000_accounts.sql`](../supabase/migrations/20261219120000_accounts.sql)
-and run it once.
+and run it once. Then do the same with
+[`supabase/migrations/20261219220000_photos.sql`](../supabase/migrations/20261219220000_photos.sql),
+which lets people use a photo as their avatar.
 
 For public posts, do the same with
 [`supabase/migrations/20261219200000_posts.sql`](../supabase/migrations/20261219200000_posts.sql).

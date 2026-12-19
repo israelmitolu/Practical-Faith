@@ -21,8 +21,8 @@ const Privacy = () => {
       <div className="space-y-12">
         <Section title="Without an account">
           <p>
-            Your name, avatar, confessions and the days you've confessed stay on your
-            device. They are never sent to us. Clearing your browser's data deletes them.
+            Your name, avatar or photo, confessions and the days you've confessed stay on
+            your device. They are never sent to us. Clearing your browser's data deletes them.
           </p>
         </Section>
 
@@ -43,8 +43,8 @@ const Privacy = () => {
 
         <Section title="Public posts">
           <p>
-            Anyone can read what you post as Public, with your name, avatar and when you
-            posted it. Your email address is never shown. Make a post private or delete it,
+            Anyone can read what you post as Public, with your name, avatar or photo, and when
+            you posted it. Your email address is never shown. Make a post private or delete it,
             and it's taken down straight away, though someone may already have copied it.
           </p>
           <p>
@@ -58,7 +58,10 @@ const Privacy = () => {
         </Section>
 
         <Section title="Images">
-          <p>A photo you use as a background stays on your device.</p>
+          <p>
+            A photo you use as a background stays on your device. One you use as your avatar is
+            made small first, and where it was taken is left out.
+          </p>
         </Section>
 
         <Section title="Who helps us run it">

@@ -7,6 +7,7 @@ import { useApp } from "@/hooks/use-app";
 import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { fromDayKey } from "@/lib/date";
+import { cn } from "@/lib/utils";
 
 const RECENT = 4;
 
@@ -32,13 +33,13 @@ const Home = () => {
   const { own, profile } = useApp();
 
   return (
-    <div className="space-y-16 md:space-y-24">
+    <div className="space-y-12 md:space-y-20">
       <TodaysConfession
         key={today}
         today={today}
         greeting={
           <>
-            <h1 className="font-hand text-[1.625rem] leading-tight md:text-4xl">
+            <h1 className="font-hand text-[1.625rem] leading-tight md:text-4xl lg:text-5xl">
               {greeting()}
               {profile.name && `, ${profile.name}`}
             </h1>
@@ -50,11 +51,13 @@ const Home = () => {
       />
 
       <section>
-        <h2 className="heading mb-5 md:mb-7">How do you feel today?</h2>
+        <div className="mb-3 flex items-center justify-between gap-4 md:mb-6">
+          <h2 className="heading">How do you feel today?</h2>
+          <Link to="/explore" className={cn(linkClass, "shrink-0")}>
+            Explore all
+          </Link>
+        </div>
         <MoodLinks />
-        <Link to="/explore" className={`mt-6 ${linkClass}`}>
-          Explore all
-        </Link>
       </section>
 
       {own.confessions.length > 0 && (

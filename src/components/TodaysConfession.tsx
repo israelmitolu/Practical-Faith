@@ -57,10 +57,11 @@ export const TodaysConfession = ({
   const { copied, copy } = useCopy(shown.confession);
 
   return (
-    <section className="grid gap-y-5 md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-14 lg:gap-x-20">
-      <div className="md:col-start-2 md:row-start-2">{greeting}</div>
+    <section className="grid gap-y-5 md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-12 md:rounded-[2.5rem] md:bg-accent/60 md:p-10 lg:gap-x-16 lg:p-14">
+      <div className="md:col-start-1 md:row-start-2">{greeting}</div>
 
-      <div className="relative z-10 mr-6 md:col-start-1 md:row-span-4 md:row-start-1 md:w-[min(29rem,42vw,max(18rem,(100dvh-13.5rem)*0.8))]">
+      {/* Room on the right for the cards underneath. */}
+      <div className="relative z-10 w-[calc(min(78vw,18.5rem)+2rem)] pr-8 md:col-start-2 md:row-span-4 md:row-start-1 md:w-[calc(min(22rem,36vw,max(16rem,(100dvh-19rem)*0.8))+2rem)]">
         <ul className="relative cursor-grab touch-pan-y select-none active:cursor-grabbing" {...handlers}>
           {cards.slice(0, reached + SHOWN).map(({ label, confession, design }, i) => (
             <li
@@ -138,7 +139,7 @@ export const TodaysConfession = ({
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 md:col-start-2 md:row-start-3 md:mt-5 md:gap-7">
+      <div className="flex flex-col gap-5 md:col-start-1 md:row-start-3 md:mt-5 md:gap-7">
         <p
           role="status"
           className="-rotate-1 text-balance font-hand text-xl leading-[1.2] md:text-[1.75rem]"

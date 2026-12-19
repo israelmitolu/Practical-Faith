@@ -5,14 +5,19 @@ import {
   AlignVerticalJustifyCenter,
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
-  Check,
-  Copy,
   Download,
   ImagePlus,
   Pencil,
   Shuffle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
 import { HOME } from "@/lib/address";
 import { seedFrom } from "@/lib/marker";
@@ -32,7 +37,9 @@ import {
 } from "@/lib/picture/design";
 import { drawPicture, toFile } from "@/lib/picture/draw";
 import { pictures, pictureUrl } from "@/lib/picture/pictures";
+import { openPhoto } from "@/lib/photo";
 import { plain } from "@/lib/rich-text";
+import { getShareText, SHARE_TO } from "@/lib/share";
 import type { Confession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +108,6 @@ const PictureEditor = ({
   const [shape, setShape] = useState<Shape>("post");
   const [tab, setTab] = useState<"background" | "words">("background");
   const [editing, setEditing] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [canShare] = useState(canShareImages);
   const [canCopy] = useState(canCopyImages);
   const [photo, setPhoto] = useState<ImageBitmap | null>(null);
@@ -153,17 +159,7 @@ const PictureEditor = ({
   const handlePhoto = async (file?: File) => {
     if (!file) return;
     try {
-      const whole = await createImageBitmap(file);
-      const scale = Math.min(1, 2400 / Math.max(whole.width, whole.height));
-      const bitmap =
-        scale === 1
-          ? whole
-          : await createImageBitmap(whole, {
-              resizeWidth: Math.round(whole.width * scale),
-              resizeHeight: Math.round(whole.height * scale),
-              resizeQuality: "high",
-            });
-      setPhoto(bitmap);
+      setPhoto(await openPhoto(file, 2400));
       change({ background: "own" });
     } catch {
       toast.error("That photo can't be opened. Please try another.");
@@ -189,20 +185,30 @@ const PictureEditor = ({
     }
   };
 
-  /** For computers with nothing to share to. An image pastes straight into a chat. */
+  /* Browsers that can't hand a file to an app. An image pastes straight into a chat. */
   const copy = async () => {
     const canvas = preview.current?.querySelector("canvas");
-    if (!canvas) return;
+    if (!canvas || !canCopy) return false;
     try {
       const png = new Promise<Blob>((resolve, reject) =>
         canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No image"))))
       );
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      return true;
     } catch {
-      toast.error("Couldn't copy. Please try downloading it instead.");
+      return false;
     }
+  };
+
+  const copyOnly = async () => {
+    if (await copy()) toast("Image copied");
+    else toast.error("Couldn't copy. Please try downloading it instead.");
+  };
+
+  /** Copied first: once the other tab opens, this one isn't allowed to. */
+  const shareTo = async (address: (text: string) => string) => {
+    await copy();
+    window.open(address(getShareText(confession)), "_blank", "noopener");
   };
 
   const { width, height } = SHAPES[shape];
@@ -405,12 +411,29 @@ const PictureEditor = ({
             Share
           </Button>
         ) : (
-          canCopy && (
-            <Button size="lg" className="flex-1" disabled={!ready} onClick={copy}>
-              {copied ? <Check /> : <Copy />}
-              {copied ? "Copied" : "Copy image"}
-            </Button>
-          )
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="lg" className="flex-1" disabled={!ready}>
+                Share
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" side="top" className="glass-thick w-64">
+              {SHARE_TO.map(({ label, address }) => (
+                <DropdownMenuItem key={label} onClick={() => shareTo(address)}>
+                  {label}
+                </DropdownMenuItem>
+              ))}
+              {canCopy && (
+                <>
+                  <DropdownMenuItem onClick={copyOnly}>Copy image</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <p className="px-3.5 py-2 text-sm text-muted-foreground">
+                    The image is copied too. Paste it into the chat.
+                  </p>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
         <button
           type="button"

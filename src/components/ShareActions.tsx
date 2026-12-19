@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
 import { useCopy } from "@/hooks/use-copy";
-import { getShareText } from "@/lib/share";
+import { getShareText, SHARE_TO } from "@/lib/share";
 import type { Confession } from "@/lib/types";
 
 export const ShareActions = ({ confession }: { confession: Confession }) => {
@@ -19,8 +19,7 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
   const trigger = useRef<HTMLButtonElement>(null);
 
   const shareToWhatsApp = () => {
-    const text = encodeURIComponent(getShareText(confession));
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
+    window.open(SHARE_TO[0].address(getShareText(confession)), "_blank", "noopener");
   };
 
   const shareWithDevice = async () => {

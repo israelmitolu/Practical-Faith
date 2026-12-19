@@ -70,7 +70,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `localStorage` key | Contents                          |
 | ------------------ | --------------------------------- |
 | `userName`         | Name used in the greeting         |
-| `user_avatar_seed` | Seed the avatar is generated from |
+| `user_avatar_seed` | Seed the avatar is drawn from, or a small photo as a `data:` address |
 | `confessions`      | JSON array of user confessions    |
 | `confessed_days`   | JSON array of days the daily confession was said |
 | `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
@@ -136,7 +136,8 @@ On home they're a stack of cards, moved by `useDeck`: one number says which card
 front and how far it has got. Today's is special. `TodaysCard` draws the picture without its
 words and lays real text in the same place, so that it can be marked.
 
-Sharing hands the image to the device's share sheet. Computers without one get Copy instead.
+Sharing hands the image to the device's share sheet. Browsers that can't
+share a file get a menu of their own, which copies the image and opens the chat with the words.
 
 ## Changing address
 

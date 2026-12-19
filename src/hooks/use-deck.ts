@@ -22,8 +22,8 @@ const place = (card: HTMLElement, position: number) => {
     position === 0
       ? "none"
       : position < 0
-        ? `translateX(${position * 108}%) rotate(${position * 8}deg)`
-        : `translateX(${position * 0.8}rem) rotate(${position * 1.4}deg) scale(${1 - position * 0.05})`;
+        ? `translateX(${position * 80}%) rotate(${position * 7}deg)`
+        : `translateX(${position}rem) rotate(${position * 1.8}deg) scale(${1 - position * 0.05})`;
 };
 
 /**

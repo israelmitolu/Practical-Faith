@@ -62,7 +62,7 @@ export const PostBody = ({
     <article>
       <Rule seed={seedFrom(post.id)} />
       <div className="mt-5 flex items-center gap-3">
-        <Avatar seed={post.avatar || post.name} />
+        <Avatar avatar={post.avatar || post.name} />
         <div className="min-w-0 leading-tight">
           <p className="truncate font-medium">{post.name}</p>
           <time dateTime={post.created_at} className="text-sm text-muted-foreground">
