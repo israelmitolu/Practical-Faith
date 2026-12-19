@@ -39,7 +39,8 @@ which a public repository does, so please don't add pictures from there.
 
 1. Check that it's CC0 or in the public domain, and that no one in it can be recognised.
 2. Crop it to 1080×1920 and save it as `src/assets/pictures/<id>.webp`, under about 250 KB.
-   Posts use the middle 1080×1350. Save a 450×800 copy as `<id>.small.webp`.
+   Posts use the middle 1080×1350. Save a 450×800 copy as `<id>.small.webp`,
+   and a 216×384 one as `<id>.thumb.webp`, under about 20 KB.
 3. Add it to `src/lib/picture/pictures.ts` and to the table above.
 
 The fonts on them are open too (SIL Open Font License), from Fontsource.

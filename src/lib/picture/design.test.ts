@@ -2,12 +2,12 @@ import { expect, it } from "vitest";
 import { dayNumber, designFor } from "./design";
 import { pictures, pictureUrl } from "./pictures";
 
-it("has both sizes of every picture", () => {
+it("has every size of every picture", () => {
   expect(new Set(pictures.map((p) => p.id)).size).toBe(pictures.length);
   for (const { id } of pictures) {
-    expect(pictureUrl(id, 400)).toBeTruthy();
-    expect(pictureUrl(id, 1080)).toBeTruthy();
-    expect(pictureUrl(id, 400)).not.toBe(pictureUrl(id, 1080));
+    const sizes = [216, 450, 1080].map((width) => pictureUrl(id, width));
+    expect(sizes.every(Boolean)).toBe(true);
+    expect(new Set(sizes).size).toBe(sizes.length);
   }
   expect(pictureUrl("paper", 1080)).toBeUndefined();
 });

@@ -318,7 +318,7 @@ const PictureEditor = ({
                         className={thumb}
                       >
                         <img
-                          src={pictureUrl(id, 70)}
+                          src={pictureUrl(id, 216)}
                           alt=""
                           loading="lazy"
                           decoding="async"
