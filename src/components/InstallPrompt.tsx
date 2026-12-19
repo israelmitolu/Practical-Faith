@@ -26,12 +26,13 @@ export const InstallPrompt = () => {
   return (
     <section className="rounded-2xl bg-accent p-6 md:p-8">
       <h2 className="heading">
-        Put it on your home screen
+        Add to your home screen
       </h2>
-      <p className="mt-2 max-w-prose text-lg text-muted-foreground">
-        Open today's confession in one tap, even without internet.
-        {manual && " Tap the share button, then “Add to Home Screen”."}
-      </p>
+      {manual && (
+        <p className="mt-2 text-lg text-muted-foreground">
+          Tap Share, then “Add to Home Screen”.
+        </p>
+      )}
       <div className="mt-5 flex gap-2">
         {installable && (
           <Button size="lg" onClick={install}>

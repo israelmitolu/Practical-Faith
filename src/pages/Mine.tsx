@@ -14,7 +14,7 @@ const SignInOffer = ({ onSignIn }: { onSignIn: () => void }) => {
       onClick={onSignIn}
       className="-mt-9 mb-9 flex min-h-11 items-center rounded-md text-left font-medium underline underline-offset-4 decoration-input hover:decoration-foreground"
     >
-      Sign in to keep them if you change phones
+      Sign in to sync
     </button>
   );
 };
@@ -27,22 +27,15 @@ const Mine = () => {
 
   return (
     <>
-      <PageHeader
-        title="Your confessions"
-        description={
-          email
-            ? "Saved to your account. Other people can't see them."
-            : "Saved on this device. Only you can see them."
-        }
-      />
+      <PageHeader title="Your confessions" />
       {!email && !empty && <SignInOffer onSignIn={openSignIn} />}
       <ConfessionList
         confessions={own.confessions}
-        emptyMessage="This page is yours. What has God said about you?"
+        emptyMessage="What has God said about you?"
       />
       {empty && (
         <Button size="lg" className="mt-6" onClick={openAdd}>
-          Write your first one
+          Write a confession
         </Button>
       )}
     </>

@@ -58,7 +58,6 @@ const CodeForm = ({
     setProblem("");
     try {
       await signInWithCode(email, code);
-      toast.success("You're signed in");
       onDone();
     } catch (error) {
       setProblem(explain(error));
@@ -71,7 +70,7 @@ const CodeForm = ({
     setWait(RESEND_AFTER);
     try {
       await sendCode(email);
-      toast.success("Another code is on its way");
+      toast.success("Code sent");
     } catch (error) {
       setProblem(explain(error));
     }
@@ -101,11 +100,11 @@ const CodeForm = ({
         disabled={busy || code.length < 6}
         className="w-full"
       >
-        {busy ? "Checking…" : "Sign in"}
+        Sign in
       </Button>
       <div className="flex flex-wrap justify-between gap-2">
         <Button type="button" variant="ghost" className="-ml-3 px-3" onClick={onBack}>
-          Use another email
+          Change email
         </Button>
         <Button
           type="button"
@@ -114,7 +113,7 @@ const CodeForm = ({
           disabled={wait > 0}
           onClick={handleResend}
         >
-          {wait > 0 ? `Send again in ${wait}s` : "Send again"}
+          {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
         </Button>
       </div>
     </form>
@@ -185,7 +184,7 @@ const SignInForm = ({ onSent }: { onSent: (email: string) => void }) => {
             disabled={busy || !email.trim()}
             className="w-full"
           >
-            {busy ? "One moment…" : "Email me a code"}
+            Email me a code
           </Button>
         </form>
       )}
@@ -211,16 +210,15 @@ export const SignInDialog = ({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{sentTo ? "Check your email" : "Keep your words safe"}</DialogTitle>
+          <DialogTitle>{sentTo ? "Check your email" : "Sign in"}</DialogTitle>
           <DialogDescription>
             {sentTo ? (
               <>
-                We sent a code to{" "}
+                Enter the code sent to{" "}
                 <span className="break-words font-medium text-foreground">{sentTo}</span>.
-                It can take a minute.
               </>
             ) : (
-              "Sign in, and what you write will be there on your next phone or computer."
+              "Sync your confessions across your devices."
             )}
           </DialogDescription>
         </DialogHeader>
@@ -229,16 +227,13 @@ export const SignInDialog = ({
         ) : (
           <>
             <SignInForm onSent={setSentTo} />
-            <p className="text-sm text-muted-foreground">
-              No password needed.{" "}
-              <Link
-                to="/privacy"
-                onClick={close}
-                className="rounded-sm underline underline-offset-4"
-              >
-                What we keep, and who can see it
-              </Link>
-            </p>
+            <Link
+              to="/privacy"
+              onClick={close}
+              className="justify-self-center rounded-sm text-sm text-muted-foreground underline underline-offset-4"
+            >
+              Privacy
+            </Link>
           </>
         )}
       </DialogContent>

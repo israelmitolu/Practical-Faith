@@ -5,14 +5,12 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
-import { useAccount } from "@/hooks/use-account";
 import { userCategories } from "@/lib/data";
 import type { Category } from "@/lib/types";
 
@@ -27,7 +25,6 @@ export const AddConfessionDialog = ({
   onOpenChange,
   onAdd,
 }: AddConfessionDialogProps) => {
-  const { email } = useAccount();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [text, setText] = useState("");
@@ -50,29 +47,24 @@ export const AddConfessionDialog = ({
     setText("");
     setCategories([]);
     onOpenChange(false);
-    toast.success("Confession saved", {
-      action:
-        pathname === "/mine"
-          ? undefined
-          : { label: "View", onClick: () => navigate("/mine") },
-    });
+    // On the Mine page it appears in front of them.
+    if (pathname !== "/mine") {
+      toast("Saved", {
+        action: { label: "View", onClick: () => navigate("/mine") },
+      });
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Write a confession</DialogTitle>
-          <DialogDescription>
-            {email
-              ? "It's saved to your account. Other people can't see it."
-              : "It stays on this device. Only you can see it."}
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <Label htmlFor="confession" className="mb-2 block">
+            <Label htmlFor="confession" className="sr-only">
               Your confession
             </Label>
             <Textarea
@@ -89,7 +81,7 @@ export const AddConfessionDialog = ({
 
           <fieldset>
             <legend className="mb-2 text-sm font-medium">
-              Categories (choose any that fit)
+              Categories
             </legend>
             <div className="-mx-1.5 flex flex-wrap gap-x-1">
               {userCategories.map(({ value: category, label }) => {
@@ -121,7 +113,7 @@ export const AddConfessionDialog = ({
             disabled={!text.trim()}
             className="w-full"
           >
-            Save confession
+            Save
           </Button>
         </form>
       </DialogContent>

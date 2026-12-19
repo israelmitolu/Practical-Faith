@@ -16,10 +16,7 @@ const Privacy = () => {
 
   return (
     <div className="max-w-2xl">
-      <PageHeader
-        title="Privacy"
-        description="What Practical Faith keeps, and who can see it."
-      />
+      <PageHeader title="Privacy" />
       <div className="space-y-12">
         <Section title="Without an account">
           <p>

@@ -46,7 +46,6 @@ export const isBuiltIn = (
 export interface CategoryOption {
   value: Category;
   label: string;
-  description: string;
 }
 
 export interface MoodOption {

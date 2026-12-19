@@ -231,15 +231,15 @@ export const moodOptions: MoodOption[] = [
 ];
 
 export const categories: CategoryOption[] = [
-  { value: "faith", label: "Faith", description: "Trusting what God has said" },
-  { value: "peace", label: "Peace", description: "For a troubled heart or mind" },
-  { value: "healing", label: "Healing", description: "For your body and soul" },
-  { value: "protection", label: "Protection", description: "God as refuge and shield" },
-  { value: "prosperity", label: "Prosperity", description: "Provision, work and blessing" },
-  { value: "wisdom", label: "Wisdom", description: "For decisions and direction" },
-  { value: "strength", label: "Strength", description: "When you're running low" },
-  { value: "identity", label: "Identity", description: "Who you are in Christ" },
-  { value: "daily", label: "Daily", description: "To start any day with" },
+  { value: "faith", label: "Faith" },
+  { value: "peace", label: "Peace" },
+  { value: "healing", label: "Healing" },
+  { value: "protection", label: "Protection" },
+  { value: "prosperity", label: "Prosperity" },
+  { value: "wisdom", label: "Wisdom" },
+  { value: "strength", label: "Strength" },
+  { value: "identity", label: "Identity" },
+  { value: "daily", label: "Daily" },
 ];
 
 /** Categories someone can file their own confession under. */

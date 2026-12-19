@@ -6,10 +6,7 @@ const NotFound = () => {
 
   return (
     <div className="py-8">
-      <h1 className="mb-3 font-confession text-5xl leading-tight">Page not found</h1>
-      <p className="mb-6 text-lg text-muted-foreground">
-        That link doesn't lead anywhere. It may have moved.
-      </p>
+      <h1 className="mb-6 font-confession text-5xl leading-tight">Page not found</h1>
       <Link to="/explore" className="rounded-md font-medium underline underline-offset-4">
         Explore confessions
       </Link>

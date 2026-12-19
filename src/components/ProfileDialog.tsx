@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -96,12 +95,9 @@ export const ProfileDialog = ({
   onSignIn,
 }: ProfileDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="sm:max-w-md">
+    <DialogContent aria-describedby={undefined} className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Your profile</DialogTitle>
-        <DialogDescription>
-          This is how the app greets you. Other people can't see it.
-        </DialogDescription>
+        <DialogTitle>Profile</DialogTitle>
       </DialogHeader>
       <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
       <AccountSection onSignIn={onSignIn} onDone={() => onOpenChange(false)} />

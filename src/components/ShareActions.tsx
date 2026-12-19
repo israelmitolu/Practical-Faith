@@ -18,7 +18,6 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
     try {
       await navigator.clipboard.writeText(getShareText(confession));
       setCopied(true);
-      toast.success("Copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Couldn't copy. Please try again.");
@@ -45,7 +44,7 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
 
   return (
     <>
-      <Button variant="ghost" size="icon" aria-label="Copy" onClick={copy}>
+      <Button variant="ghost" size="icon" aria-label={copied ? "Copied" : "Copy"} onClick={copy}>
         {copied ? <Check /> : <Copy />}
       </Button>
       <DropdownMenu>

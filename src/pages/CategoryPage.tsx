@@ -23,7 +23,6 @@ const CategoryPage = () => {
             {match.label}
           </Mark>
         }
-        description={match.description}
         backTo={{ href: "/explore", label: "Explore" }}
       />
       <ConfessionList

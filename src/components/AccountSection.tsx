@@ -6,12 +6,6 @@ import { toast } from "@/components/ui/sonner";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { deleteAccount, explain, signOut } from "@/lib/account";
 
-const STATUS = {
-  saved: "Everything is saved to your account.",
-  saving: "Saving to your account…",
-  waiting: "Some changes aren't saved to your account yet. We'll keep trying.",
-};
-
 const linkClass =
   "rounded-sm underline underline-offset-4 decoration-input hover:decoration-foreground disabled:opacity-50";
 
@@ -24,11 +18,9 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
     setBusy(true);
     try {
       const cleared = await signOut();
-      if (cleared) toast.success("Signed out");
-      else {
+      if (!cleared) {
         toast("Signed out", {
-          description:
-            "Your latest changes couldn't reach your account, so they're still on this device.",
+          description: "Some changes hadn't synced. They're still on this device.",
           duration: 10_000,
         });
       }
@@ -58,7 +50,7 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
       <div>
         <p className="font-medium">Delete your account?</p>
         <p className="mt-1 text-muted-foreground">
-          This removes everything saved in it, for good. What's on this device stays.
+          Everything in it will be permanently deleted.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
@@ -69,7 +61,7 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
             Delete account
           </Button>
           <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
-            Keep it
+            Cancel
           </Button>
         </div>
       </div>
@@ -79,12 +71,14 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
   return (
     <div>
       <p className="break-words font-medium">{email}</p>
-      <p role="status" className="mt-1 text-muted-foreground">
-        {STATUS[sync]}
-      </p>
+      {sync === "waiting" && (
+        <p role="status" className="mt-1 text-muted-foreground">
+          Not synced yet
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         <Button variant="outline" disabled={busy} onClick={handleSignOut}>
-          {busy ? "Signing out…" : "Sign out"}
+          Sign out
         </Button>
         <button
           type="button"
@@ -109,11 +103,9 @@ const SignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
   return (
     <>
       <Rule seed={6} />
-      <div>
-        <p className="-rotate-1 font-hand text-2xl leading-tight">
-          New phone? Take your words with you.
-        </p>
-        <Button variant="outline" className="mt-4" onClick={onSignIn}>
+      <div className="flex items-center justify-between gap-4">
+        <p>Sync across your devices</p>
+        <Button variant="outline" onClick={onSignIn}>
           Sign in
         </Button>
       </div>

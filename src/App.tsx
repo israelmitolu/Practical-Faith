@@ -33,19 +33,17 @@ const router = createBrowserRouter([
 const App = ({ moved }: { moved: boolean }) => {
   useEffect(() => {
     if (moved) {
-      toast("Practical Faith has a new address", {
-        description: "Everything you saved came with you. If you installed the app, install it again from here.",
+      toast("We've moved to faith.mitolu.dev", {
+        description: "If you installed the app, install it again from here.",
         duration: 12_000,
       });
     }
   }, [moved]);
 
   useEffect(() => {
-    startAccount((signedIn) =>
-      signedIn
-        ? toast.success("You're signed in")
-        : toast.error("Couldn't sign you in. Please try again.")
-    );
+    startAccount((signedIn) => {
+      if (!signedIn) toast.error("Couldn't sign you in. Please try again.");
+    });
   }, []);
 
   return (

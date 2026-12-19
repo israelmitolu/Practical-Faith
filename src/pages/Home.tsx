@@ -60,7 +60,7 @@ const Home = () => {
         <h2 className="heading mb-7">How do you feel today?</h2>
         <MoodLinks />
         <Link to="/explore" className={`mt-6 ${linkClass}`}>
-          Explore every confession
+          Explore all
         </Link>
       </section>
 

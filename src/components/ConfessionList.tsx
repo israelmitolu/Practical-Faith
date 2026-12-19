@@ -22,7 +22,7 @@ export const ConfessionList = ({
       toast.error("Couldn't delete that. Please try again.");
       return;
     }
-    toast("Confession deleted", {
+    toast("Deleted", {
       action: { label: "Undo", onClick: () => own.restore(confession) },
     });
   };

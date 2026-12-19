@@ -49,7 +49,10 @@ export const TodaysConfession = ({
         >
           {confessed
             ? "Gloryyy! You've confessed God's word today."
-            : "Say it out loud, and mark the words as you go."}
+            : // How to mark it only needs saying until they've done it once.
+              days.length > 0
+              ? "Say it out loud."
+              : "Say it out loud, and mark the words as you go."}
         </p>
 
         <div className="flex items-center justify-between gap-2">
