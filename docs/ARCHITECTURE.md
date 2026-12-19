@@ -24,6 +24,7 @@ src/
 ├── lib/
 │   ├── marker.ts    # Draws the highlighter strokes, circles and ruled lines
 │   ├── celebrate.ts # The drawings thrown up after confessing
+│   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── share.ts     # Text used when copying or sharing
 │   ├── storage.ts   # Reading and writing localStorage safely
@@ -64,6 +65,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `confessions`      | JSON array of user confessions    |
 | `confessed_days`   | JSON array of days the daily confession was said |
 | `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
+| `garden`           | How far each flower has grown, from 0 to 1, by day. Not synced |
 | `install_dismissed`| Set once the install offer is refused |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
@@ -111,6 +113,10 @@ Nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a 
 always gets the same one. `MarkedPassage` lets someone mark today's words with a finger
 or mouse; the button beside it does the same, and is the way in for keyboards and
 screen readers. All motion stops when the device asks for reduced motion.
+
+Under today's words is a garden on a canvas, with a flower for each confessed day in that
+day's colour. Water makes them grow and nothing undoes it: nobody should feel they've let
+it down. The watering can is a real button, so pressing it waters everything.
 
 ## Installing and offline use
 

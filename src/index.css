@@ -33,6 +33,7 @@
     --mark-strength: #ffafa0;
     --mark-identity: #ffb3d4;
     --mark-daily: #93e3d5;
+    --water: #4c9fcf;
   }
 
   .dark {
@@ -59,6 +60,7 @@
     --mark-strength: #853428;
     --mark-identity: #7d2c55;
     --mark-daily: #0a6b6e;
+    --water: #6fb6dd;
   }
 
   * {

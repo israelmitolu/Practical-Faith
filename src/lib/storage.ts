@@ -9,6 +9,8 @@ const UNREADABLE_KEY = "confessions:unreadable";
 const SETTINGS = {
   name: "userName",
   avatar: "user_avatar_seed",
+  /** How much each flower has been watered. Kept on this device only. */
+  garden: "garden",
   confessedDays: "confessed_days",
   /** Only the latest day. Replaced by confessedDays, and still read once. */
   confessedOn: "confessed_on",
@@ -152,7 +154,7 @@ export const writeSaved = ({ confessions, days, name, avatar }: Saved) => {
 /** Takes someone's things off this device. The avatar is replaced when next read. */
 export const clearSaved = () => {
   try {
-    [...PERSONAL, SETTINGS.confessedOn].forEach((key) => localStorage.removeItem(key));
+    [...PERSONAL, SETTINGS.confessedOn, SETTINGS.garden].forEach((key) => localStorage.removeItem(key));
   } catch {
     return;
   }
