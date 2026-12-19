@@ -266,23 +266,43 @@ export const getDailyConfession = (date = new Date()): BuiltInConfession => {
   return confessions[index];
 };
 
-export const getByMood = (mood: Mood): BuiltInConfession[] =>
-  confessions.filter((c) => c.moods.includes(mood));
+/** One from each category in turn, so that a long list doesn't start with fifty alike. */
+const takeTurns = (list: BuiltInConfession[]) => {
+  const turns = new Map<Category, number>();
+  return list
+    .map((item) => {
+      const turn = turns.get(item.category) ?? 0;
+      turns.set(item.category, turn + 1);
+      return { item, turn };
+    })
+    .sort((a, b) => a.turn - b.turn)
+    .map(({ item }) => item);
+};
+
+export const getByMood = (mood: Mood, verses: BuiltInConfession[]) => {
+  const suits = (c: BuiltInConfession) => c.moods.includes(mood);
+  return [...confessions.filter(suits), ...takeTurns(verses.filter(suits))];
+};
 
 /** What's on the device in a category: what someone wrote, and what came with the app. */
-export const getByCategory = (category: Category, own: UserConfession[]) => ({
+export const getByCategory = (
+  category: Category,
+  own: UserConfession[],
+  verses: BuiltInConfession[]
+) => ({
   // Older entries stored the label ("Healing"), so compare without case.
   own: own.filter((c) => c.categories.some((name) => name.toLowerCase() === category)),
-  scripture: confessions.filter((c) => c.category === category),
+  scripture: [...confessions, ...verses].filter((c) => c.category === category),
 });
 
 /** How much there is in a category. Their own public posts are only counted once. */
 export const countIn = (
   category: Category,
   own: UserConfession[],
+  verses: BuiltInConfession[],
   { posts, mine } = { posts: 0, mine: 0 }
 ) => {
-  const here = getByCategory(category, own);
+  const here = getByCategory(category, own, verses);
   return {
     own: here.own.length,
     scripture: here.scripture.length,
@@ -296,11 +316,12 @@ const normalise = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'")
 /** Confessions containing every word of the query, in any order. */
 export const searchConfessions = (
   query: string,
-  own: UserConfession[]
+  own: UserConfession[],
+  verses: BuiltInConfession[]
 ): Confession[] => {
   const words = normalise(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
-  return [...own, ...confessions].filter((confession) => {
+  return [...own, ...confessions, ...verses].filter((confession) => {
     const details = isBuiltIn(confession)
       ? [confession.scripture, confession.category, ...confession.moods]
       : confession.categories;

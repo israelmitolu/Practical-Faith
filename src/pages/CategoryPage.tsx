@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useApp } from "@/hooks/use-app";
 import { usePostCounts, usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
+import { useVerses } from "@/hooks/use-verses";
 import { categories, countIn, getByCategory } from "@/lib/data";
 import type { CategoryOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -45,11 +46,12 @@ const Filters = ({
 
 const CategoryContent = ({ value, label }: CategoryOption) => {
   const { own } = useApp();
+  const verses = useVerses();
   const feed = usePosts(value);
   const posts = usePostCounts()[value];
   const [params, setParams] = useSearchParams();
-  const here = getByCategory(value, own.confessions);
-  const count = countIn(value, own.confessions, posts);
+  const here = getByCategory(value, own.confessions, verses);
+  const count = countIn(value, own.confessions, verses, posts);
   const others = feed.posts.filter((post) => !post.mine);
   const canPost = feed.state !== "off";
 

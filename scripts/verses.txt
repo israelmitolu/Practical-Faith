@@ -1,0 +1,501 @@
+// The passages in the app, by category. Each line is:
+//
+//   reference | moods it speaks to | the part to use, if not all of it
+//
+// The part is its first words, three dots, and its last words. Either can be left out.
+// After a change, see scripts/build-verses.mjs.
+
+# faith
+2 Corinthians 5:7 | discouraged hopeful
+Hebrews 11:1 | hopeful discouraged
+Hebrews 11:6 | hopeful discouraged
+Hebrews 12:1-2 | discouraged overwhelmed
+Hebrews 10:23 | hopeful discouraged
+Hebrews 10:35-36 | discouraged overwhelmed
+Romans 4:20-21 | hopeful discouraged
+Romans 5:1-2 | hopeful joyful
+Romans 10:9 | hopeful | if you confess ...
+Romans 10:17 | hopeful
+Romans 1:16 | hopeful
+Romans 15:13 | hopeful sad joyful
+Mark 9:23 | hopeful discouraged
+Mark 11:22-24 | hopeful discouraged
+Matthew 17:20 | hopeful overwhelmed | if you have faith ...
+John 3:16 | hopeful sad
+John 6:35 | hopeful
+John 11:25-26 | sad fearful
+John 11:40 | hopeful discouraged
+John 14:1 | anxious fearful
+John 20:29 | hopeful discouraged
+Galatians 2:20 | discouraged
+Galatians 5:6 | hopeful | What matters ...
+Ephesians 2:8-9 | grateful hopeful
+Ephesians 3:16-17 | overwhelmed hopeful | ... through faith.
+Ephesians 3:20-21 | hopeful joyful
+Ephesians 6:16 | fearful anxious
+1 John 5:4-5 | discouraged | everyone born ...
+1 John 5:14 | hopeful anxious
+James 2:17 | hopeful
+1 Peter 1:6-7 | sad discouraged
+1 Peter 1:8-9 | joyful sad
+1 Corinthians 2:4-5 | hopeful
+1 Corinthians 16:13-14 | fearful discouraged
+2 Timothy 1:12 | fearful discouraged
+2 Timothy 4:7 | discouraged
+1 Timothy 6:12 | discouraged
+Psalm 9:10 | fearful anxious
+Psalm 37:5 | anxious hopeful
+Psalm 56:3-4 | fearful
+Proverbs 3:5-6 | anxious overwhelmed
+Habakkuk 3:17-18 | sad discouraged
+Jeremiah 17:7-8 | anxious peaceful hopeful
+Numbers 23:19 | hopeful discouraged
+Luke 1:37 | hopeful overwhelmed
+Luke 1:45 | hopeful joyful
+Colossians 2:6-7 | grateful
+Acts 16:31 | hopeful | “Believe ...
+Daniel 3:17-18 | fearful
+
+# peace
+John 14:27 | fearful anxious
+John 16:33 | overwhelmed anxious
+Philippians 4:6-7 | anxious
+Philippians 4:9 | peaceful
+Isaiah 26:3-4 | anxious peaceful
+Isaiah 32:17-18 | peaceful
+Isaiah 54:10 | sad fearful
+Isaiah 55:12 | joyful peaceful
+Psalm 3:5-6 | fearful peaceful
+Psalm 4:8 | peaceful anxious
+Psalm 23:1-3 | peaceful overwhelmed | The LORD is my shepherd ...
+Psalm 29:11 | peaceful
+Psalm 34:14 | peaceful
+Psalm 37:7 | anxious
+Psalm 46:10 | anxious overwhelmed
+Psalm 55:22 | anxious overwhelmed
+Psalm 62:5-6 | anxious peaceful
+Psalm 85:8 | peaceful
+Psalm 94:19 | anxious sad
+Psalm 116:7 | peaceful grateful
+Psalm 119:165 | peaceful
+Psalm 131:1-2 | peaceful overwhelmed | My heart is not proud ...
+Proverbs 3:24 | fearful peaceful
+Proverbs 12:25 | anxious
+Proverbs 14:30 | peaceful
+Matthew 5:9 | peaceful
+Matthew 6:25-27 | anxious
+Matthew 6:31-33 | anxious
+Matthew 6:34 | anxious overwhelmed
+Matthew 11:28-30 | overwhelmed discouraged
+Mark 4:39-40 | fearful overwhelmed
+Luke 12:32 | fearful
+John 20:21 | peaceful
+Romans 8:6 | peaceful
+Romans 12:18 | peaceful
+Romans 14:17 | joyful peaceful
+Romans 14:19 | peaceful
+Romans 16:20 | fearful
+1 Corinthians 14:33 | overwhelmed | ... but of peace
+2 Corinthians 13:11 | joyful peaceful
+Galatians 5:22-23 | joyful peaceful
+Ephesians 2:14 | peaceful
+Colossians 3:15 | peaceful grateful
+2 Thessalonians 3:16 | peaceful anxious
+1 Peter 5:6-7 | anxious overwhelmed
+Numbers 6:24-26 | peaceful | May the LORD bless ... give you peace.
+Exodus 14:14 | fearful overwhelmed
+Exodus 33:14 | overwhelmed peaceful
+Lamentations 3:25-26 | anxious hopeful
+Hebrews 4:9-10 | overwhelmed peaceful
+James 3:18 | peaceful
+
+# healing
+Isaiah 53:4-5 | sad hopeful
+Isaiah 57:18-19 | sad hopeful
+Isaiah 58:8 | hopeful
+Isaiah 35:5-6 | hopeful joyful
+Isaiah 61:1 | sad
+Jeremiah 17:14 | hopeful sad
+Exodus 15:26 | hopeful | “If you will listen ...
+Exodus 23:25 | hopeful
+Psalm 30:2-3 | grateful
+Psalm 34:17-18 | sad
+Psalm 41:3 | discouraged
+Psalm 103:2-5 | grateful
+Psalm 107:19-20 | grateful
+Psalm 118:17 | fearful
+Psalm 119:50 | sad
+Psalm 146:8 | sad discouraged
+Psalm 147:3 | sad
+Psalm 6:9 | sad
+Proverbs 3:7-8 | hopeful
+Proverbs 4:20-22 | hopeful
+Proverbs 12:18 | sad
+Proverbs 16:24 | joyful peaceful
+Proverbs 17:22 | joyful sad
+Malachi 4:2 | hopeful joyful
+Matthew 4:23 | hopeful
+Matthew 8:2-3 | hopeful
+Matthew 8:16-17 | hopeful
+Matthew 9:22 | discouraged
+Matthew 9:35-36 | overwhelmed
+Mark 2:17 | sad
+Mark 5:34 | discouraged peaceful
+Luke 4:18-19 | hopeful sad
+Luke 4:40 | hopeful
+Luke 8:50 | fearful
+John 5:8-9 | hopeful discouraged | ... began to walk.
+Acts 3:6 | hopeful
+Acts 4:29-30 | hopeful
+Acts 10:38 | hopeful | Jesus went around ...
+James 5:14-15 | hopeful
+James 5:16 | hopeful
+1 Peter 2:24 | hopeful grateful
+3 John 1:2 | hopeful peaceful
+Revelation 21:4 | sad
+Revelation 22:1-2 | hopeful
+2 Corinthians 4:16 | discouraged
+Hosea 6:1 | hopeful sad
+2 Kings 20:5 | sad | I have heard ... surely heal you.
+2 Chronicles 7:14 | hopeful | if My people ...
+Hebrews 13:8 | peaceful hopeful
+Romans 8:11 | hopeful
+1 Thessalonians 5:23-24 | peaceful
+Lamentations 3:31-33 | sad
+
+# protection
+Psalm 91:1-2 | fearful
+Psalm 91:4 | fearful
+Psalm 91:9-11 | fearful
+Psalm 91:14-15 | fearful anxious
+Psalm 121:1-2 | fearful overwhelmed | I lift up ...
+Psalm 121:3-4 | fearful anxious
+Psalm 121:7-8 | fearful peaceful
+Psalm 46:1-3 | fearful overwhelmed | God is our refuge ...
+Psalm 18:2 | fearful
+Psalm 18:30 | fearful
+Psalm 27:1 | fearful | The LORD is my light ...
+Psalm 27:5 | fearful
+Psalm 23:4 | fearful sad
+Psalm 32:7 | fearful
+Psalm 34:7 | fearful
+Psalm 34:19 | sad discouraged
+Psalm 61:2-4 | overwhelmed
+Psalm 62:7-8 | anxious overwhelmed
+Psalm 3:3 | fearful discouraged
+Psalm 5:11-12 | joyful
+Psalm 16:1 | fearful | Preserve me ...
+Psalm 17:8 | fearful
+Psalm 37:39-40 | fearful
+Psalm 57:1 | fearful | Have mercy ...
+Psalm 71:3 | fearful
+Psalm 118:6 | fearful
+Psalm 125:1-2 | fearful peaceful | Those who trust ...
+Psalm 138:7 | fearful overwhelmed
+Psalm 139:5 | fearful peaceful
+Psalm 144:2 | fearful
+Proverbs 3:25-26 | fearful
+Proverbs 18:10 | fearful
+Proverbs 29:25 | fearful
+Proverbs 30:5 | fearful
+Isaiah 41:10 | fearful anxious discouraged
+Isaiah 43:1-2 | fearful overwhelmed
+Isaiah 54:17 | fearful
+Isaiah 25:4 | overwhelmed | ... shade from the heat.
+Deuteronomy 31:6 | fearful
+Deuteronomy 31:8 | fearful discouraged
+Deuteronomy 33:27 | fearful | ... everlasting arms.
+Exodus 14:13 | fearful | “Do not be afraid. ... for you today
+2 Thessalonians 3:3 | fearful
+2 Timothy 4:18 | fearful
+John 10:27-29 | fearful peaceful
+John 17:15 | fearful
+Romans 8:31 | fearful
+Nahum 1:7 | fearful overwhelmed
+Ephesians 6:10-11 | fearful
+Matthew 10:29-31 | fearful anxious
+Luke 10:19 | fearful
+Jude 1:24-25 | joyful
+Hebrews 13:6 | fearful
+
+# prosperity
+Philippians 4:19 | anxious
+Philippians 4:11-12 | anxious peaceful
+Matthew 6:19-21 | anxious
+Matthew 7:7-8 | hopeful
+Matthew 7:11 | hopeful
+Luke 6:38 | joyful grateful
+Luke 12:15 | anxious
+Luke 16:10 | discouraged
+2 Corinthians 8:9 | grateful
+2 Corinthians 9:6-7 | joyful grateful
+2 Corinthians 9:8 | hopeful
+2 Corinthians 9:10-11 | grateful
+Psalm 1:1-3 | hopeful peaceful
+Psalm 23:5-6 | grateful
+Psalm 24:1 | grateful | The earth ...
+Psalm 34:8-10 | grateful anxious
+Psalm 37:3-4 | hopeful
+Psalm 37:25 | anxious
+Psalm 65:11 | grateful joyful
+Psalm 67:6-7 | grateful
+Psalm 84:11 | hopeful
+Psalm 90:17 | hopeful
+Psalm 107:8-9 | grateful
+Psalm 112:5 | joyful
+Psalm 128:1-2 | joyful | Blessed ...
+Psalm 145:15-16 | grateful
+Proverbs 3:9-10 | grateful
+Proverbs 10:4 | discouraged
+Proverbs 10:22 | grateful peaceful
+Proverbs 11:24-25 | joyful
+Proverbs 13:11 | discouraged
+Proverbs 16:3 | anxious hopeful
+Proverbs 19:17 | joyful
+Proverbs 21:5 | hopeful
+Proverbs 22:9 | joyful
+Deuteronomy 8:18 | grateful
+Deuteronomy 28:12 | hopeful
+Joshua 1:8 | hopeful
+Malachi 3:10 | hopeful
+Isaiah 48:17 | hopeful
+Isaiah 58:11 | discouraged hopeful
+Ecclesiastes 3:12-13 | joyful grateful
+1 Timothy 6:6-8 | peaceful grateful
+1 Timothy 6:17-19 | grateful
+Hebrews 13:5 | anxious peaceful
+James 1:17 | grateful
+2 Peter 1:3 | hopeful
+1 Chronicles 29:11-12 | grateful
+Acts 20:35 | joyful
+Romans 8:32 | grateful hopeful
+John 10:10 | hopeful
+
+# wisdom
+James 1:5 | overwhelmed
+James 1:19-20 | overwhelmed
+James 3:13 | peaceful
+James 3:17 | peaceful
+Proverbs 1:7 | hopeful
+Proverbs 2:6 | overwhelmed
+Proverbs 3:13-14 | joyful
+Proverbs 4:11-12 | hopeful peaceful
+Proverbs 4:23 | anxious
+Proverbs 9:10 | hopeful
+Proverbs 11:2 | peaceful
+Proverbs 13:20 | hopeful
+Proverbs 15:1 | peaceful
+Proverbs 15:22 | overwhelmed
+Proverbs 16:9 | anxious overwhelmed
+Proverbs 16:32 | overwhelmed
+Proverbs 18:15 | hopeful
+Proverbs 19:20-21 | overwhelmed
+Proverbs 24:3-4 | hopeful
+Proverbs 27:17 | joyful
+Psalm 16:7 | grateful
+Psalm 19:7-8 | joyful
+Psalm 25:4-5 | overwhelmed
+Psalm 25:9 | hopeful
+Psalm 32:8 | overwhelmed anxious
+Psalm 43:3 | discouraged overwhelmed
+Psalm 90:12 | overwhelmed
+Psalm 111:10 | grateful
+Psalm 119:18 | hopeful
+Psalm 119:105 | overwhelmed
+Psalm 119:130 | hopeful
+Psalm 143:10 | overwhelmed
+Ecclesiastes 3:1 | peaceful overwhelmed
+Isaiah 30:21 | overwhelmed anxious
+Isaiah 33:6 | peaceful
+Isaiah 55:8-9 | overwhelmed
+Jeremiah 9:23-24 | hopeful
+Jeremiah 33:3 | overwhelmed
+Daniel 2:20-21 | grateful | “Blessed be ...
+1 Kings 3:9 | overwhelmed
+Matthew 7:24 | hopeful
+John 8:31-32 | hopeful
+John 14:26 | overwhelmed
+John 16:13 | overwhelmed
+Romans 11:33 | grateful
+Romans 12:2 | overwhelmed
+1 Corinthians 1:25 | discouraged
+1 Corinthians 1:30 | grateful
+Ephesians 1:18 | hopeful | I ask that the eyes ...
+Ephesians 5:15-17 | overwhelmed
+Colossians 3:16 | grateful joyful
+Colossians 4:5-6 | hopeful
+2 Timothy 3:16-17 | hopeful
+Philippians 1:9-10 | hopeful
+
+# strength
+Isaiah 40:28-29 | discouraged overwhelmed
+Isaiah 40:30-31 | discouraged overwhelmed
+Isaiah 41:13 | fearful
+Isaiah 12:2 | fearful
+Isaiah 35:3-4 | fearful
+Philippians 1:6 | discouraged hopeful | He who began ...
+Philippians 2:13 | discouraged
+Philippians 4:13 | overwhelmed discouraged
+Nehemiah 8:10 | sad joyful | Do not grieve ...
+2 Corinthians 3:4-5 | overwhelmed
+2 Corinthians 4:7-9 | overwhelmed discouraged
+2 Corinthians 4:17-18 | sad discouraged
+2 Corinthians 12:9-10 | overwhelmed discouraged
+Psalm 18:32-33 | discouraged
+Psalm 27:13-14 | discouraged hopeful
+Psalm 28:7 | grateful joyful
+Psalm 31:24 | hopeful
+Psalm 37:23-24 | discouraged
+Psalm 59:17 | joyful
+Psalm 68:35 | grateful
+Psalm 73:26 | discouraged sad
+Psalm 105:4 | discouraged
+Psalm 118:14 | joyful
+Psalm 119:28 | sad
+Psalm 138:3 | grateful
+Psalm 145:14 | discouraged overwhelmed
+Deuteronomy 20:4 | fearful
+Joshua 1:9 | fearful discouraged
+2 Chronicles 15:7 | discouraged
+2 Chronicles 16:9 | hopeful | ... devoted to Him.
+2 Chronicles 20:15 | fearful overwhelmed | Do not be afraid ...
+Zechariah 4:6 | overwhelmed | Not by might ...
+Habakkuk 3:19 | discouraged | ... upon the heights!
+Proverbs 24:16 | discouraged | ... still gets up
+Romans 5:3-5 | discouraged hopeful
+Romans 8:26 | overwhelmed sad
+1 Corinthians 1:27 | discouraged
+1 Corinthians 10:13 | overwhelmed
+1 Corinthians 15:57-58 | discouraged grateful
+Galatians 6:9 | discouraged
+2 Thessalonians 2:16-17 | discouraged
+2 Timothy 1:7 | fearful
+2 Timothy 2:1 | discouraged
+2 Timothy 4:17 | fearful | ... strengthened me
+Hebrews 4:16 | overwhelmed anxious
+Hebrews 12:11 | discouraged
+1 Peter 5:10 | discouraged hopeful
+1 John 4:4 | fearful
+James 1:2-4 | overwhelmed discouraged
+James 1:12 | discouraged
+Acts 1:8 | fearful
+Mark 10:27 | overwhelmed
+Jeremiah 32:17 | overwhelmed
+
+# identity
+Genesis 1:27 | hopeful
+Psalm 139:13-14 | grateful discouraged
+Psalm 139:17-18 | grateful
+Psalm 100:3 | grateful peaceful
+Psalm 8:3-5 | grateful
+Isaiah 49:15-16 | sad
+Isaiah 64:8 | peaceful
+Jeremiah 1:5 | discouraged fearful | ... set you apart
+Jeremiah 31:3 | sad
+Zephaniah 3:17 | sad joyful
+Deuteronomy 7:6 | grateful
+Matthew 5:14-16 | hopeful
+John 1:12-13 | joyful
+John 8:36 | joyful
+John 15:5 | overwhelmed
+John 15:15 | grateful
+John 15:16 | discouraged
+John 13:34-35 | hopeful
+Acts 17:28 | peaceful
+Romans 5:8 | grateful sad
+Romans 6:11 | discouraged
+Romans 6:14 | discouraged
+Romans 8:1-2 | discouraged
+Romans 8:14-15 | fearful
+Romans 8:16-17 | hopeful
+Romans 8:28 | discouraged hopeful
+Romans 8:37 | discouraged
+Romans 8:38-39 | fearful sad
+1 Corinthians 3:16 | hopeful
+1 Corinthians 6:19-20 | grateful
+1 Corinthians 12:27 | hopeful
+1 Corinthians 15:10 | grateful discouraged
+2 Corinthians 3:17-18 | hopeful
+2 Corinthians 5:17 | hopeful discouraged
+2 Corinthians 5:21 | grateful
+Galatians 3:26-28 | joyful
+Galatians 4:6-7 | joyful
+Galatians 5:1 | discouraged
+Ephesians 1:3-4 | grateful | ... in His presence.
+Ephesians 1:5-6 | grateful
+Ephesians 1:7-8 | grateful
+Ephesians 1:13-14 | hopeful
+Ephesians 2:4-6 | grateful
+Ephesians 2:10 | discouraged
+Ephesians 2:19 | sad
+Ephesians 5:1-2 | hopeful
+Ephesians 5:8 | hopeful
+Philippians 3:20 | hopeful
+Colossians 1:13-14 | grateful
+Colossians 2:9-10 | discouraged
+Colossians 3:3-4 | hopeful
+Colossians 3:12 | peaceful
+Hebrews 10:14 | discouraged | by a single offering ...
+1 Peter 2:9-10 | grateful discouraged
+2 Peter 1:4 | hopeful
+1 John 3:1 | joyful sad
+1 John 4:9-10 | grateful
+Revelation 1:5-6 | grateful | To Him who loves us ...
+
+# daily
+Psalm 118:24 | joyful grateful
+Psalm 5:3 | hopeful
+Psalm 143:8 | overwhelmed hopeful
+Psalm 90:14 | joyful
+Psalm 92:1-2 | grateful | It is good ...
+Psalm 100:1-2 | joyful | Make a joyful ...
+Psalm 100:4-5 | grateful
+Psalm 103:1 | grateful | Bless the LORD ...
+Psalm 34:1 | grateful | I will bless ...
+Psalm 95:1-2 | joyful grateful
+Psalm 113:3 | grateful
+Psalm 145:1-2 | grateful | I will exalt ...
+Psalm 145:18 | anxious sad
+Psalm 150:6 | joyful
+Psalm 19:1 | grateful | The heavens declare ...
+Psalm 19:14 | peaceful
+Psalm 63:3-4 | grateful
+Psalm 30:4-5 | sad hopeful
+Psalm 30:11-12 | joyful grateful
+Psalm 16:8-9 | joyful peaceful
+Psalm 16:11 | joyful
+Psalm 13:5-6 | sad joyful
+Psalm 40:2-3 | grateful
+Psalm 42:8 | sad
+Psalm 42:11 | sad discouraged
+Psalm 104:33-34 | joyful
+Psalm 107:1 | grateful
+Psalm 139:9-10 | sad fearful
+Psalm 139:23-24 | anxious
+Psalm 141:3 | peaceful
+Lamentations 3:22-24 | hopeful sad
+Isaiah 61:10 | joyful
+Micah 6:8 | peaceful
+Deuteronomy 6:4-5 | hopeful
+Matthew 6:9-13 | peaceful | Our Father ... evil one.
+Matthew 22:37-39 | hopeful
+John 15:4 | peaceful
+Romans 12:1 | grateful
+Romans 12:9-10 | hopeful
+Romans 12:12 | hopeful
+1 Corinthians 13:4-7 | peaceful
+1 Corinthians 13:13 | hopeful
+Ephesians 4:29 | peaceful
+Ephesians 4:32 | peaceful
+Philippians 3:13-14 | discouraged
+Philippians 4:4-5 | joyful peaceful
+Philippians 4:8 | anxious peaceful
+Colossians 3:17 | grateful
+Colossians 3:23-24 | discouraged
+Colossians 4:2 | grateful
+1 Thessalonians 5:16-18 | joyful grateful
+Hebrews 10:24-25 | hopeful
+Hebrews 13:15-16 | grateful
+Hebrews 12:28 | grateful
+2 Peter 3:18 | hopeful
+1 John 4:19 | grateful

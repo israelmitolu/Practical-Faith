@@ -2,6 +2,7 @@ import { Link, useViewTransitionState } from "react-router-dom";
 import { Mark } from "@/components/Mark";
 import { useApp } from "@/hooks/use-app";
 import { usePostCounts } from "@/hooks/use-posts";
+import { useVerses } from "@/hooks/use-verses";
 import { categories, countIn } from "@/lib/data";
 import type { CategoryOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ const CategoryLink = ({
         )}
       >
         {count}
-        <span className="sr-only">{count === 1 ? " confession" : " confessions"}</span>
+        <span className="sr-only"> to read</span>
       </span>
     </Link>
   );
@@ -46,6 +47,7 @@ const CategoryLink = ({
 export const CategoryLinks = ({ compact = false }: { compact?: boolean }) => {
   const { own } = useApp();
   const posts = usePostCounts();
+  const verses = useVerses();
 
   return (
     <ul
@@ -60,7 +62,7 @@ export const CategoryLinks = ({ compact = false }: { compact?: boolean }) => {
           <CategoryLink
             {...category}
             compact={compact}
-            count={countIn(category.value, own.confessions, posts[category.value]).all}
+            count={countIn(category.value, own.confessions, verses, posts[category.value]).all}
           />
         </li>
       ))}

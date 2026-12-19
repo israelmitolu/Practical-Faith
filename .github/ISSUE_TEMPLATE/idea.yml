@@ -1,0 +1,22 @@
+name: An idea
+description: Something the app could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would it help you do?
+      placeholder: When I'm praying in the morning, I'd like to...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: A sketch or an example from another app is welcome.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this myself

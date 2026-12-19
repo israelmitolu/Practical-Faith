@@ -1,0 +1,39 @@
+name: Scripture
+description: Suggest a verse, or report one that's wrong or in the wrong place
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: Reference
+      placeholder: Philippians 4:6-7
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What about it?
+      options:
+        - Add it
+        - The words or the reference are wrong
+        - It belongs in another category
+        - It's taken out of context
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Faith
+        - Peace
+        - Healing
+        - Protection
+        - Prosperity
+        - Wisdom
+        - Strength
+        - Identity
+        - Daily
+  - type: textarea
+    id: why
+    attributes:
+      label: Anything else?

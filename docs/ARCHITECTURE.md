@@ -27,6 +27,7 @@ src/
 │   ├── celebrate.ts # The drawings thrown up after confessing
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
+│   ├── verses.ts    # Bible passages, fetched after the page. verses.json is generated
 │   ├── share.ts     # Text used when copying or sharing
 │   ├── picture/     # A confession on a picture: pictures.ts lists them, design.ts picks
 │   │                #   each day's, draw.ts draws it. fit-text.ts sets the size of the words

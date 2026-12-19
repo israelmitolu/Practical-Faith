@@ -31,6 +31,7 @@ VITE_SUPABASE_KEY=sb_publishable_...
 | `pnpm typecheck`  | Type check only                          |
 | `pnpm lint`       | Lint, with warnings treated as errors    |
 | `pnpm test`           | Run the tests once                       |
+| `pnpm verses bsb.txt` | Write the verses in the app from `scripts/verses.txt` |
 | `pnpm test:watch` | Run the tests on every change            |
 
 ## Workflow
@@ -44,3 +45,23 @@ VITE_SUPABASE_KEY=sb_publishable_...
 Add an entry to `confessions` in `src/lib/data.ts` with a unique `id`, the scripture
 it comes from, a category and the moods it speaks to. The tests check that every mood
 and category still has something to show.
+
+## Adding a verse
+
+Nobody types scripture by hand. `scripts/verses.txt` lists references and moods, and a
+script copies the words from the [Berean Standard Bible](https://berean.bible), which is
+public domain.
+
+1. Add a line under its category in `scripts/verses.txt`. The top of the file explains the
+   format.
+2. Download the text and write the file the app reads:
+
+   ```bash
+   curl -L https://bereanbible.com/bsb.txt -o bsb.txt
+   pnpm verses bsb.txt
+   ```
+
+3. Read what it wrote in `src/lib/verses.json`. Does it make sense without the verses around
+   it? Who was it said to?
+
+The script stops if a passage is missing, listed twice or too long. Don't commit `bsb.txt`.

@@ -14,6 +14,7 @@ Thank you for your interest in contributing to Practical Faith! This document pr
     - [React Guidelines](#react-guidelines)
   - [Commit Message Guidelines](#commit-message-guidelines)
   - [Pull Request Process](#pull-request-process)
+  - [Scripture](#scripture)
   - [Documentation](#documentation)
   - [Testing](#testing)
   - [Questions and Support](#questions-and-support)
@@ -45,7 +46,7 @@ By participating in this project, you agree to abide by our Code of Conduct. Ple
 ## Development Workflow
 
 1. Always work on a feature branch
-2. Keep your branch up to date with the main branch
+2. Branch from `master` and keep up to date with it
 3. Write clear, descriptive commit messages
 4. Test your changes thoroughly
 5. Submit a pull request when ready
@@ -104,6 +105,12 @@ Types:
 4. Ensure all tests pass
 5. Request review from maintainers
 
+## Scripture
+
+To suggest a verse, open a Scripture issue. To add one yourself, see
+[Adding a verse](docs/DEVELOPMENT.md#adding-a-verse). The maintainer reads every verse before
+it goes in.
+
 ## Documentation
 
 - Keep documentation up to date
@@ -123,7 +130,7 @@ Types:
 If you have questions or need support:
 
 - Check the existing documentation
-- Open an issue in the repository
+- [Open an issue](https://github.com/israelmitolu/Practical-Faith/issues/new/choose)
 - Contact the maintainers
 
 Thank you for contributing to Practical Faith!

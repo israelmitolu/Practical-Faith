@@ -1,8 +1,16 @@
+import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ConfessionItem } from "@/components/ConfessionItem";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
 import { isPublic, ownPosts, setPublic } from "@/lib/posts";
 import type { Category, Confession, UserConfession } from "@/lib/types";
+
+const PAGE = 20;
+
+/** How far each list was opened, by place in the browser's history, for coming back to. */
+const opened = new Map<string, number>();
 
 interface ConfessionListProps {
   confessions: Confession[];
@@ -17,6 +25,14 @@ export const ConfessionList = ({
   emptyMessage = "Nothing here yet.",
 }: ConfessionListProps) => {
   const { own, openWrite } = useApp();
+  const { key } = useLocation();
+  const [, setOpened] = useState(0);
+  const limit = opened.get(key) ?? PAGE;
+
+  const handleMore = () => {
+    opened.set(key, limit + PAGE);
+    setOpened(limit + PAGE);
+  };
 
   const handleDelete = (confession: UserConfession) => {
     const wasPublic = isPublic(ownPosts.get(), confession.id);
@@ -43,17 +59,24 @@ export const ConfessionList = ({
   }
 
   return (
-    <ul className="grid gap-x-14 gap-y-10 md:grid-cols-2">
-      {confessions.map((confession) => (
-        <li key={confession.id}>
-          <ConfessionItem
-            confession={confession}
-            within={category}
-            onEdit={openWrite}
-            onDelete={handleDelete}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="grid gap-x-14 gap-y-10 md:grid-cols-2">
+        {confessions.slice(0, limit).map((confession) => (
+          <li key={confession.id}>
+            <ConfessionItem
+              confession={confession}
+              within={category}
+              onEdit={openWrite}
+              onDelete={handleDelete}
+            />
+          </li>
+        ))}
+      </ul>
+      {confessions.length > limit && (
+        <Button variant="outline" size="lg" className="mt-10" onClick={handleMore}>
+          Show more
+        </Button>
+      )}
+    </>
   );
 };

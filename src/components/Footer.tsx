@@ -15,6 +15,14 @@ export const Footer = () => (
       <Link to="/guidelines" className={linkClass}>
         Guidelines
       </Link>
+      <a
+        href="https://github.com/israelmitolu/Practical-Faith"
+        target="_blank"
+        rel="noreferrer"
+        className={linkClass}
+      >
+        GitHub
+      </a>
     </div>
   </footer>
 );

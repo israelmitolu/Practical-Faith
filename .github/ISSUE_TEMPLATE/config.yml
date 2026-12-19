@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a post
+    url: https://faith.mitolu.dev/explore
+    about: To report something a person posted, use the three dots under it in the app.
