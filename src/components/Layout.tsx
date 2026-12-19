@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import { AddConfessionDialog } from "@/components/AddConfessionDialog";
 import { Header } from "@/components/Header";
+import { MainNav } from "@/components/MainNav";
 import { ProfileDialog } from "@/components/ProfileDialog";
 import { ReminderDialog } from "@/components/ReminderDialog";
 import { SignInDialog } from "@/components/SignInDialog";
@@ -43,6 +44,10 @@ export const Layout = () => {
         avatar={profile.avatar}
         onOpenProfile={() => setProfileOpen(true)}
         onAdd={() => setAddOpen(true)}
+      />
+      <MainNav
+        onAdd={() => setAddOpen(true)}
+        className="fixed inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] isolate z-40 mx-auto max-w-md px-2 py-1.5 md:hidden"
       />
       <main className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12">
         <Outlet context={context} />

@@ -34,6 +34,14 @@
     --mark-identity: #ffb3d4;
     --mark-daily: #93e3d5;
     --water: #4c9fcf;
+
+    --glass: 244 248 244;
+    --glass-light: 255 255 255;
+    --glass-shade: 23 73 58;
+    --glass-edge: 22 36 31;
+    --rim: 0.9;
+    --shade: 0.16;
+    --tint: 0.6;
   }
 
   .dark {
@@ -61,6 +69,26 @@
     --mark-identity: #7d2c55;
     --mark-daily: #0a6b6e;
     --water: #6fb6dd;
+
+    --glass: 30 50 44;
+    --glass-light: 214 240 228;
+    --glass-shade: 214 240 228;
+    --glass-edge: 0 0 0;
+    --rim: 0.22;
+    --shade: 0.1;
+    --tint: 0.7;
+  }
+
+  :root,
+  .dark {
+    --glass-shadow:
+      inset 0 0 0 1px rgb(var(--glass-light) / var(--rim)),
+      inset 2px 2px 2px -1px rgb(var(--glass-light) / var(--rim)),
+      inset -2px -2px 2px -1px rgb(var(--glass-light) / var(--rim)),
+      inset 0 0 14px rgb(var(--glass-shade) / var(--shade)),
+      inset 0 -8px 12px -8px rgb(var(--glass-shade) / var(--shade)),
+      0 0 0 0.75px rgb(var(--glass-edge) / 0.2),
+      0 10px 30px -8px rgb(var(--glass-edge) / 0.3);
   }
 
   * {
@@ -84,6 +112,39 @@
 @layer components {
   .heading {
     @apply font-confession text-3xl leading-tight md:text-4xl md:leading-tight;
+  }
+
+  /*
+   * Glass, for what floats over the page and never for the page itself: bars, menus,
+   * dialogs and toasts. Light catches its rim at the top left and bottom right.
+   */
+  .glass {
+    background: rgb(var(--glass) / var(--tint));
+    -webkit-backdrop-filter: blur(10px) saturate(1.8);
+    backdrop-filter: blur(10px) saturate(1.8);
+  }
+
+  .glass,
+  .glass-rim {
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* More to read on it, so less to see through it. */
+  .glass-thick {
+    background: rgb(var(--background) / 0.92);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass {
+      background: rgb(var(--surface));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* The ink under the current tab runs to the next one, and settles. */
+  .nav-ink {
+    transition: transform 460ms cubic-bezier(0.3, 1.35, 0.45, 1);
   }
 
   /* A word on a highlighter stroke. */
@@ -349,6 +410,10 @@
   .face * {
     animation: none !important;
   }
+
+  .nav-ink {
+    transition: none;
+  }
 }
 
 /* Toasts. These selectors are longer than Sonner's own so that they win. */
@@ -357,6 +422,10 @@ html [data-sonner-toaster] {
 }
 
 html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  border: 0;
+  border-radius: 1.25rem;
+  background: rgb(var(--background) / 0.92);
+  box-shadow: var(--glass-shadow);
   font-size: 1rem;
 }
 
@@ -371,7 +440,7 @@ html [data-sonner-toaster] [data-sonner-toast] [data-button] {
 
 /* Above the bottom navigation on phones. */
 html [data-sonner-toaster][data-y-position="bottom"] {
-  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  bottom: calc(6.25rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {

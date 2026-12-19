@@ -242,6 +242,14 @@ export const categories: CategoryOption[] = [
   { value: "daily", label: "Daily" },
 ];
 
+/** The categories a confession is filed under, whoever wrote it. */
+export const categoriesOf = (confession: Confession) => {
+  const names = isBuiltIn(confession)
+    ? [confession.category]
+    : confession.categories.map((name) => name.toLowerCase());
+  return categories.filter((c) => names.includes(c.value));
+};
+
 /** Categories someone can file their own confession under. */
 export const userCategories = categories.filter((c) => c.value !== "daily");
 

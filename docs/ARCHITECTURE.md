@@ -27,6 +27,8 @@ src/
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── share.ts     # Text used when copying or sharing
+│   ├── share-image.ts # Draws a confession as a picture; fit-text.ts sets its size
+│   ├── glass.ts     # The lens that bends the page at the edges of a glass bar
 │   ├── reminder.ts  # Links that add the daily reminder to a calendar
 │   ├── storage.ts   # Reading and writing localStorage safely
 │   ├── account.ts   # Signing in and out, and when to sync
@@ -119,6 +121,12 @@ screen readers. All motion stops when the device asks for reduced motion.
 Under today's words is a garden on a canvas, with a flower for each confessed day in that
 day's colour. Water makes them grow and nothing undoes it: nobody should feel they've let
 it down. The watering can is a real button, so pressing it waters everything.
+
+Whatever floats is glass: the bars, menus, dialogs and toasts. The page itself never is,
+because people read aloud from it. `Glass` bends what's behind it in Chromium browsers.
+Safari and Firefox can't do that yet, so there it is frosted, as it is on phones with
+little memory. It turns solid when the device asks for less transparency. Text on glass
+uses the full ink colour, so that it stays readable over anything.
 
 ## Installing and offline use
 
