@@ -120,6 +120,14 @@ describe("posting", () => {
   });
 });
 
+it("never updates or deletes without saying which rows, which Supabase refuses", () => {
+  for (const file of readdirSync(folder)) {
+    const sql = readFileSync(path.join(folder, file), "utf8").replace(/--.*/g, "");
+    const changes = sql.match(/\b(update public|delete from)\b[^;]*/g) ?? [];
+    expect(changes.filter((change) => !/\bwhere\b/.test(change))).toEqual([]);
+  }
+});
+
 describe("the feed", () => {
   it("never gives away who someone is", async () => {
     await as(MOD, "select set_check_first_posts(false)");
