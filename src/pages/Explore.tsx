@@ -12,9 +12,10 @@ import { usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
 import { useVerses } from "@/hooks/use-verses";
 import { searchConfessions } from "@/lib/data";
+import { exploreTitle } from "@/lib/seo";
 
 const Explore = () => {
-  useTitle("Explore");
+  useTitle(exploreTitle);
   const { own } = useApp();
   const verses = useVerses();
   const feed = usePosts();

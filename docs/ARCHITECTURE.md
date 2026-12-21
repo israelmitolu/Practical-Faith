@@ -38,6 +38,8 @@ src/
 │   ├── posts.ts     # Public posts: the feed, posting, reporting and reviewing
 │   ├── glass.ts     # The lens that bends the page at the edges of a glass bar
 │   ├── reminder.ts  # Links that add the daily reminder to a calendar
+│   ├── seo.ts       # The title and description of each page search engines should find
+│   ├── static-page.ts # Writes those pages out as HTML at build time, with their verses, and the sitemap
 │   ├── storage.ts   # Reading and writing localStorage safely
 │   ├── account.ts   # Signing in and out, and when to sync
 │   ├── sync/        # merge.ts decides, cloud.ts talks to Supabase
@@ -222,6 +224,22 @@ steps for that phone and browser, with its buttons drawn as they look: Safari's 
 on iPhones, the menu in Chrome, Samsung Internet and Firefox on Android. Browsers inside
 other apps, such as Instagram's, can't install anything, so they're told to open the page
 in the phone's own browser first. `installGuideFor` in `src/lib/install.ts` decides which.
+
+## Search engines
+
+The app draws every page in the browser, so on its own each address would be sent as the
+same empty page. At build time, a plugin in `vite.config.ts` writes a page of HTML for
+Explore, each feeling, each topic, Privacy and Guidelines. Each has its own title,
+description, canonical address and link preview, and the Explore pages carry their verses
+as plain text. That's what shows until the app starts and replaces it. The same plugin
+writes `sitemap.xml` and `robots.txt`.
+
+`src/lib/seo.ts` is the list, and the app names its tabs from it too, because search
+engines read the title the app sets. `cleanUrls` in `vercel.json` serves
+`explore/healing.html` at `/explore/healing`; any other address still gets `index.html`.
+The service worker keeps only `index.html`, so an installed app never sees these pages.
+`tsconfig.node.json` lists the files the plugin uses from `src`, since the config is
+type checked on its own: keep them free of anything that needs a browser.
 
 ## Daily reminder
 

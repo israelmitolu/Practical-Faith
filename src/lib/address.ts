@@ -1,8 +1,8 @@
+import { HOME } from "./home";
 import { readSaved, writeSaved } from "./storage";
 import { merge, type Saved } from "./sync/merge";
 
-/** Where the app lives. Used in shared links, and where old addresses lead. */
-export const HOME = "https://faith.mitolu.dev";
+export { HOME };
 
 /*
  * Addresses the app used to have. Browsers keep saved data per address, so these can't

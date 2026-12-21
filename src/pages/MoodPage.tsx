@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useTitle } from "@/hooks/use-title";
 import { useVerses } from "@/hooks/use-verses";
 import { getByMood, moodOptions } from "@/lib/data";
+import { moodTitle } from "@/lib/seo";
 import NotFound from "./NotFound";
 
 const MoodPage = () => {
@@ -12,7 +13,7 @@ const MoodPage = () => {
   const verses = useVerses();
   const match = moodOptions.find((m) => m.value === mood);
   const title = match && `When you feel ${match.label.toLowerCase()}`;
-  useTitle(title ?? "Page not found");
+  useTitle(match ? moodTitle(match.value) : "Page not found");
 
   if (!match || !title) return <NotFound />;
 

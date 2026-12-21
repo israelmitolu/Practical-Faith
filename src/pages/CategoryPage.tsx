@@ -9,6 +9,7 @@ import { usePostCounts, usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
 import { useVerses } from "@/hooks/use-verses";
 import { categories, countIn, getByCategory } from "@/lib/data";
+import { categoryTitle } from "@/lib/seo";
 import type { CategoryOption } from "@/lib/types";
 import NotFound from "./NotFound";
 
@@ -78,7 +79,7 @@ const CategoryContent = ({ value, label }: CategoryOption) => {
 const CategoryPage = () => {
   const { category } = useParams();
   const match = categories.find((c) => c.value === category);
-  useTitle(match?.label ?? "Page not found");
+  useTitle(match ? categoryTitle(match.value) : "Page not found");
 
   if (!match) return <NotFound />;
 

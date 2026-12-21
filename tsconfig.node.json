@@ -5,7 +5,19 @@
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2022"
   },
-  "include": ["vite.config.ts", "tailwind.config.ts", "supabase/**/*.ts", "api/**/*.ts"]
+  "include": [
+    "vite.config.ts",
+    "tailwind.config.ts",
+    "supabase/**/*.ts",
+    "api/**/*.ts",
+    "src/lib/seo.ts",
+    "src/lib/static-page.ts",
+    "src/lib/home.ts",
+    "src/lib/data.ts",
+    "src/lib/rich-text.ts",
+    "src/lib/types.ts"
+  ]
 }
