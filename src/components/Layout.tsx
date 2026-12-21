@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InstallDialog } from "@/components/InstallDialog";
@@ -29,6 +30,7 @@ export const Layout = () => {
   });
   const [signInOpen, setSignInOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [reminder, setReminder] = useState(() => readSetting("reminder"));
   const context: AppContext = {
     own,
@@ -38,6 +40,7 @@ export const Layout = () => {
     openSignIn: () => setSignInOpen(true),
     hasReminder: reminder !== "",
     openReminder: () => setReminderOpen(true),
+    openFeedback: () => setFeedbackOpen(true),
   };
 
   usePostNews(context.openProfile);
@@ -76,7 +79,7 @@ export const Layout = () => {
         <Outlet context={context} />
       </main>
       {canWrite && <WriteButton onWrite={() => context.openWrite()} />}
-      {pathname === "/" && <Footer />}
+      {pathname === "/" && <Footer onFeedback={context.openFeedback} />}
       <ProfileDialog
         open={profileOpen}
         onOpenChange={setProfileOpen}
@@ -88,6 +91,10 @@ export const Layout = () => {
         onReminder={() => {
           setProfileOpen(false);
           setReminderOpen(true);
+        }}
+        onFeedback={() => {
+          setProfileOpen(false);
+          setFeedbackOpen(true);
         }}
       />
       <ReminderDialog
@@ -101,6 +108,7 @@ export const Layout = () => {
         }}
       />
       <SignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <InstallDialog />
       <WriteDialog
         open={writing.open}

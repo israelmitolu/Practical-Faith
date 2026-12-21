@@ -6,6 +6,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
+import { confirm } from "@/lib/confirm";
+import { timeAgo } from "@/lib/date";
+import { markFeedbackDone, readFeedback, type Feedback } from "@/lib/feedback";
 import {
   decide,
   readChecksFirstPosts,
@@ -15,6 +18,7 @@ import {
   type Decision,
   type Review as Item,
 } from "@/lib/posts";
+import { NotSetUp } from "@/lib/remote";
 import NotFound from "./NotFound";
 
 const failed = () => toast.error("Something went wrong. Please try again.");
@@ -176,6 +180,96 @@ const ReviewItem = ({ item, onDone }: { item: Item; onDone: () => void }) => {
   );
 };
 
+const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
+const FeedbackItem = ({ item, onDone }: { item: Feedback; onDone: () => void }) => {
+  const [busy, setBusy] = useState(false);
+  const from = item.name || "Someone without an account";
+  const sent = new Date(item.created_at);
+  const when = timeAgo(sent) || sent.toLocaleDateString("en-GB");
+
+  const handleDone = async () => {
+    const sure = await confirm({
+      title: "Mark it done?",
+      description: "It's deleted, so reply first if you're going to.",
+      yes: "Done",
+    });
+    if (!sure) return;
+    setBusy(true);
+    try {
+      await markFeedbackDone(item.id);
+      onDone();
+    } catch {
+      failed();
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <p className="whitespace-pre-wrap break-words text-lg leading-relaxed">{item.message}</p>
+      <p className="mt-2 text-muted-foreground">
+        {from}, {when}
+        {item.page && <>, on {item.page}</>}
+        {item.device && <>, {item.device}</>}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {looksLikeEmail(item.reply_to) && (
+          <Button variant="outline" asChild>
+            <a
+              href={`mailto:${item.reply_to}?subject=${encodeURIComponent("Your Practical Faith feedback")}`}
+            >
+              Reply to {item.reply_to}
+            </a>
+          </Button>
+        )}
+        {item.reply_to && !looksLikeEmail(item.reply_to) && (
+          <p className="self-center break-words">Reply to: {item.reply_to}</p>
+        )}
+        <Button variant="ghost" disabled={busy} onClick={() => void handleDone()}>
+          Done
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+/** What people have sent from the app. Missing until the project has the feedback migration. */
+const FeedbackList = () => {
+  const [items, setItems] = useState<Feedback[] | null>(null);
+  const [off, setOff] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setItems(await readFeedback());
+    } catch (error) {
+      if (error instanceof NotSetUp) setOff(true);
+      else failed();
+    }
+  }, []);
+
+  useEffect(() => void load(), [load]);
+
+  return (
+    <section className="mt-20">
+      <h2 className="heading mb-7">Feedback</h2>
+      {off && (
+        <p className="text-muted-foreground">Run the feedback migration to switch this on.</p>
+      )}
+      {items?.length === 0 && (
+        <p className="font-hand text-xl leading-snug md:text-[1.75rem]">Nothing new.</p>
+      )}
+      <ul className="space-y-12">
+        {items?.map((item) => (
+          <li key={item.id}>
+            <FeedbackItem item={item} onDone={() => void load()} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 /** For moderators. The database refuses everyone else, whatever this page shows. */
 const Review = () => {
   const { moderator } = useOwnPosts();
@@ -235,6 +329,7 @@ const Review = () => {
           </li>
         ))}
       </ul>
+      <FeedbackList />
     </div>
   );
 };

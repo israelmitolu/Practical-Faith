@@ -1,5 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Bell, BellPlus, Download, ImagePlus, Plus, Shuffle, Smartphone } from "lucide-react";
+import {
+  Bell,
+  BellPlus,
+  Download,
+  ImagePlus,
+  MessageSquare,
+  Plus,
+  Send,
+  Shuffle,
+  Smartphone,
+} from "lucide-react";
 import { AccountSection } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
 import { PhotoCrop } from "@/components/PhotoCrop";
@@ -21,6 +31,7 @@ interface ProfileDialogProps {
   profile: Profile;
   onSignIn: () => void;
   onReminder: () => void;
+  onFeedback: () => void;
 }
 
 const CHOICES = 10;
@@ -185,6 +196,7 @@ export const ProfileDialog = ({
   profile,
   onSignIn,
   onReminder,
+  onFeedback,
 }: ProfileDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent aria-describedby={undefined} className="sm:max-w-md">
@@ -204,6 +216,16 @@ export const ProfileDialog = ({
         </Button>
       </div>
       <InstallRow onOffer={() => onOpenChange(false)} />
+      <div className="-mt-2 flex items-center justify-between gap-4">
+        <p className="flex items-center gap-3">
+          <MessageSquare className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+          Feedback
+        </p>
+        <Button variant="outline" onClick={onFeedback}>
+          <Send />
+          Send
+        </Button>
+      </div>
       <AccountSection onSignIn={onSignIn} onDone={() => onOpenChange(false)} />
     </DialogContent>
   </Dialog>

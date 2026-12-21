@@ -13,6 +13,8 @@ export interface AppContext {
   /** Whether a daily reminder was added from this device. */
   hasReminder: boolean;
   openReminder: () => void;
+  /** Opens the box for telling us something. */
+  openFeedback: () => void;
 }
 
 /** What the layout shares with every page. */

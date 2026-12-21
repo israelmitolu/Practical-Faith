@@ -21,6 +21,11 @@ After it, run
 which adds hearts, counts posts by category and lets moderators send one back with a note. Supabase warns
 that it's destructive because it replaces four functions. No data changes.
 
+For feedback sent from the app, run
+[`supabase/migrations/20261221120000_feedback.sql`](../supabase/migrations/20261221120000_feedback.sql)
+after the posts migration. Moderators read it on the Review page. Until it's run, the app
+says feedback can't be sent yet.
+
 Then sign in to the app once, and make yourself a moderator with your own email in place of
 the example:
 
@@ -29,7 +34,7 @@ insert into public.moderators
 select id from auth.users where email = 'you@example.com';
 ```
 
-Your profile then has a **Review posts** link.
+Your profile then has a **Review posts and feedback** link.
 
 ## 2. Say where the app lives
 

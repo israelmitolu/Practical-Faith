@@ -102,7 +102,7 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
         </Link>
         {moderator && (
           <Link to="/review" onClick={onDone} className={linkClass}>
-            Review posts
+            Review posts and feedback
           </Link>
         )}
       </div>

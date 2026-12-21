@@ -137,6 +137,14 @@ the rules are, and `supabase/posts.test.ts` tries them out.
 Posting works offline and before signing in. What's asked for is kept in `posting` and done
 after the next sync. If the migration hasn't been run, the app hides everything about posts.
 
+## Feedback
+
+Anyone can send feedback, from the footer on Home or from their profile, signed in or not.
+It goes through `send_feedback` in the feedback migration with the page they were on and
+their kind of device, such as "Android, Chrome", and nothing more about them. Ten a day
+from each account, and two hundred a day in all from people without one. Only moderators
+can read it, on `/review`, and marking it done deletes it.
+
 Words are saved with a few marks in them, such as `**bold**`, and turned into React
 elements by `RichText`. Nothing anyone writes is ever used as HTML.
 
