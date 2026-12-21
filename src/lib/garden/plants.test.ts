@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDailyConfession } from "@/lib/data";
 import { dayKey } from "@/lib/date";
-import { arrange, parseGrowth, roomFor } from "./plants";
+import { arrange, parseGrowth, roomFor, THIRSTY, thirsty } from "./plants";
 
 const daysFrom = (count: number) =>
   Array.from({ length: count }, (_, i) => dayKey(new Date(2026, 0, 1 + i)));
@@ -44,5 +44,23 @@ describe("parseGrowth", () => {
       b: 1,
       c: 0,
     });
+  });
+});
+
+describe("thirsty", () => {
+  const growth = { a: 1, b: 0.3, c: 0.8 };
+
+  it("leaves the garden alone on the day it was watered", () => {
+    expect(thirsty(growth, "2026-12-21", "2026-12-21")).toBe(growth);
+  });
+
+  it("closes flowers to buds on a new day, and never sets a sprout back", () => {
+    for (const wateredOn of ["2026-12-20", "2026-11-02", ""]) {
+      expect(thirsty(growth, wateredOn, "2026-12-21")).toEqual({
+        a: THIRSTY,
+        b: 0.3,
+        c: THIRSTY,
+      });
+    }
   });
 });

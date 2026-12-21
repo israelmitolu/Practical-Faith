@@ -1,3 +1,4 @@
+import { buzz } from "./buzz";
 import { prefersReducedMotion } from "./motion";
 
 const COLOURS = ["#ffdd57", "#a9dbf7", "#a8e3a1", "#ffafa0", "#ddbdf5", "#ffc278"];
@@ -71,7 +72,8 @@ const toss = ({ x, y }: { x: number; y: number }, how: Throw) => {
 };
 
 /** A handful of margin drawings, for confessing. */
-export const celebrate = (at: { x: number; y: number }) =>
+export const celebrate = (at: { x: number; y: number }) => {
+  buzz([14, 60, 22]);
   toss(at, {
     count: 26,
     pick: (i) => ({ ...DOODLES[i % DOODLES.length], colour: COLOURS[i % COLOURS.length] }),
@@ -80,9 +82,11 @@ export const celebrate = (at: { x: number; y: number }) =>
     up: [360, 780],
     seconds: [1.3, 1.9],
   });
+};
 
 /** A few small hearts out of a heart button. */
-export const heartBurst = (at: { x: number; y: number }) =>
+export const heartBurst = (at: { x: number; y: number }) => {
+  buzz(10);
   toss(at, {
     count: 7,
     pick: (i) => ({ ...HEART, colour: HEART_COLOURS[i % HEART_COLOURS.length] }),
@@ -91,3 +95,4 @@ export const heartBurst = (at: { x: number; y: number }) =>
     up: [240, 420],
     seconds: [0.75, 1.05],
   });
+};
