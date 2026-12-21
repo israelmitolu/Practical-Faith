@@ -59,8 +59,10 @@ const ProfileForm = ({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    const changed = !!photo || name !== profile.name || avatar !== profile.avatar;
     profile.setName(name);
     profile.setAvatar(photo ? toAvatar(photo, crop) : avatar);
+    if (changed) toast("Profile saved");
     onDone();
   };
 

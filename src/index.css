@@ -671,16 +671,35 @@
 }
 
 /*
- * Toasts come out of the top of the screen like the island on an iPhone: a pill of ink
- * that opens from the middle, says its piece, and closes back into it. Sonner moves
- * them with transforms, so this only clips. These selectors are longer than Sonner's
+ * Toasts are like the island on an iPhone: a pill of ink that opens from the middle,
+ * says its piece, and closes back into it. Sonner moves them with transforms, so this
+ * only clips. These selectors are longer than Sonner's
  * own so that they win.
  */
-html [data-sonner-toaster] {
-  font-family: inherit;
+html {
+  /* Just below the header, or the top of the screen while it's put away to read. */
+  --island-top: calc(env(safe-area-inset-top) + 4.5rem);
 }
 
-/* Compact on a computer, to sit in the gap in the middle of the header. Sonner sets it inline. */
+@media (min-width: 768px) {
+  html {
+    --island-top: 5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-header="away"] {
+    --island-top: calc(env(safe-area-inset-top) + 0.5rem);
+  }
+}
+
+html [data-sonner-toaster] {
+  font-family: inherit;
+  /* Along with the header. */
+  transition: top 300ms ease-out;
+}
+
+/* Compact on a computer, like the island. Sonner sets it inline. */
 @media (min-width: 600px) {
   html [data-sonner-toaster] {
     --width: 320px !important;
@@ -783,6 +802,10 @@ html [data-sonner-toaster] [data-sonner-toast][data-removed="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html [data-sonner-toaster] {
+    transition: none;
+  }
+
   html [data-sonner-toaster] [data-sonner-toast],
   html [data-sonner-toaster] [data-sonner-toast] > * {
     animation: none !important;

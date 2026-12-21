@@ -187,11 +187,17 @@ opens them again, but nothing ever wilts: nobody should feel they've let it down
 watering can is a real button, so pressing it waters everything. Tapping a flower shows the
 day it grew from.
 
-Whatever floats is glass: the bars, menus, dialogs and toasts. The page itself never is,
+Whatever floats is glass: the bars, menus and dialogs. The page itself never is,
 because people read aloud from it. `Glass` bends what's behind it in Chromium browsers.
 Safari and Firefox can't do that yet, so there it is frosted, as it is on phones with
 little memory. It turns solid when the device asks for less transparency. Text on glass
 uses the full ink colour, so that it stays readable over anything.
+
+Toasts aren't glass. Like the island on an iPhone, each is a pill of solid ink that opens
+from the middle, one at a time, just below the header (or the top of the screen while the
+header is put away). Something that can be put back says so in a toast with Undo.
+Something that loses work asks first, with `confirm` from `src/lib/confirm.ts`: deleting
+a confession, and closing an edit that has changes.
 
 ## Installing and offline use
 

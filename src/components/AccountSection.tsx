@@ -22,12 +22,15 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
     setBusy(true);
     try {
       const cleared = await signOut();
-      if (!cleared) {
-        toast("Signed out", {
-          description: "Some changes hadn't synced. They're still on this device.",
-          duration: 10_000,
-        });
-      }
+      toast(
+        "Signed out",
+        cleared
+          ? undefined
+          : {
+              description: "Some changes hadn't synced. They're still on this device.",
+              duration: 10_000,
+            }
+      );
       onDone();
     } catch (error) {
       toast.error(explain(error));

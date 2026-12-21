@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast, Toaster } from "@/components/ui/sonner";
 import { startAccount } from "@/lib/account";
 import { startPosts } from "@/lib/posts";
@@ -50,23 +51,25 @@ const App = ({ moved }: { moved: boolean }) => {
     startPosts();
     startVerseHearts();
     startAccount((signedIn) => {
-      if (!signedIn) toast.error("Couldn't sign you in. Please try again.");
+      if (signedIn) toast("Signed in");
+      else toast.error("Couldn't sign you in. Please try again.");
     });
   }, []);
 
   return (
     <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
-      {/* Out of the top of the screen, like the island on an iPhone: one thing at a time. See index.css. */}
+      {/* Like the island on an iPhone, one thing at a time, just below the header. See index.css. */}
       <Toaster
         position="top-center"
         visibleToasts={1}
-        offset={{ top: "0.75rem" }}
+        offset={{ top: "var(--island-top)" }}
         mobileOffset={{
-          top: "calc(env(safe-area-inset-top) + 0.5rem)",
+          top: "var(--island-top)",
           left: "0.75rem",
           right: "0.75rem",
         }}
       />
+      <ConfirmDialog />
       <UpdatePrompt />
       <RouterProvider router={router} />
       {/* Addresses can hold a search or a sign-in code. Neither is ours to count. */}

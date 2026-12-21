@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties, type FormEvent } from "react";
+import { lazy, Suspense, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Mark } from "@/components/Mark";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { useFeed, useOwnPosts } from "@/hooks/use-posts";
 import type { Profile } from "@/hooks/use-profile";
 import type { useUserConfessions } from "@/hooks/use-user-confessions";
+import { confirm } from "@/lib/confirm";
 import { categoriesOf, userCategories } from "@/lib/data";
 import { isPublic, setPublic } from "@/lib/posts";
 import { plain } from "@/lib/rich-text";
@@ -126,7 +127,9 @@ const WriteForm = ({
     if (canPost) setPublic(id, draft.public);
     onDone(true);
     if (draft.public && !email) onSignIn();
-    // On the Mine page it appears in front of them, and posting has its own news.
+    // Posting has its own news.
+    else if (confession && !draft.public) toast("Changes saved");
+    // On the Mine page it appears in front of them.
     else if (!confession && !draft.public && pathname !== "/mine") {
       toast("Saved", {
         action: { label: "View", onClick: () => navigate("/mine") },
@@ -230,17 +233,34 @@ const WriteForm = ({
 
 type FormProps = Omit<WriteFormProps, "draft" | "onDraft">;
 
-/** Changes to something already saved. Closing the dialog forgets them. */
-const EditForm = (props: FormProps & { confession: UserConfession }) => {
+const sameDraft = (a: Draft, b: Draft) =>
+  a.text === b.text &&
+  a.public === b.public &&
+  a.categories.length === b.categories.length &&
+  a.categories.every((category) => b.categories.includes(category));
+
+/**
+ * Changes to something already saved. Closing the dialog forgets them, so `onChanged`
+ * says whether there are any, for asking first.
+ */
+const EditForm = ({
+  onChanged,
+  ...props
+}: FormProps & { confession: UserConfession; onChanged: (changed: boolean) => void }) => {
   const { confession } = props;
   const posts = useOwnPosts();
-  const [draft, setDraft] = useState<Draft>(() => ({
+  const [saved] = useState<Draft>(() => ({
     text: confession.text,
     categories: categoriesOf(confession).map((c) => c.value),
     // One that came back is usually being changed to post it again.
     public: isPublic(posts, confession.id) || !!posts.posts[confession.id]?.note,
   }));
-  return <WriteForm {...props} draft={draft} onDraft={setDraft} />;
+  const [draft, setDraft] = useState(saved);
+  const handleDraft = (next: Draft) => {
+    setDraft(next);
+    onChanged(!sameDraft(next, saved));
+  };
+  return <WriteForm {...props} draft={draft} onDraft={handleDraft} />;
 };
 
 export const WriteDialog = ({
@@ -256,10 +276,27 @@ export const WriteDialog = ({
 } & Pick<FormProps, "own" | "profile" | "onSignIn">) => {
   // Something new is kept if the dialog is closed by accident.
   const [draft, setDraft] = useState(EMPTY);
-  const close = () => onOpenChange(false);
+  // Changes to something saved aren't, so closing asks first.
+  const changed = useRef(false);
+  const close = () => {
+    changed.current = false;
+    onOpenChange(false);
+  };
+
+  const handleOpenChange = async (next: boolean) => {
+    if (next || !changed.current) return onOpenChange(next);
+    const discard = await confirm({
+      title: "Discard your changes?",
+      description: "What you've changed here won't be saved.",
+      yes: "Discard",
+      no: "Keep editing",
+      destructive: true,
+    });
+    if (discard) close();
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => void handleOpenChange(next)}>
       <DialogContent
         aria-describedby={undefined}
         className="sm:max-w-lg"
@@ -270,7 +307,12 @@ export const WriteDialog = ({
           <DialogTitle>{confession ? "Edit" : "Write something"}</DialogTitle>
         </DialogHeader>
         {confession ? (
-          <EditForm {...rest} confession={confession} onDone={close} />
+          <EditForm
+            {...rest}
+            confession={confession}
+            onDone={close}
+            onChanged={(isChanged) => (changed.current = isChanged)}
+          />
         ) : (
           <WriteForm
             {...rest}

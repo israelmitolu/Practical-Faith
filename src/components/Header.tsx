@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { Glass } from "@/components/Glass";
@@ -15,6 +16,10 @@ interface HeaderProps {
 
 export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
   const { scrolled, down } = useScrollState();
+  // Toasts come out below it while it's there. See index.css.
+  useEffect(() => {
+    document.documentElement.dataset.header = down ? "away" : "here";
+  }, [down]);
 
   return (
     <header

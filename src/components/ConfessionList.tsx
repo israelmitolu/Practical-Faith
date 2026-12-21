@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
 import { useFreshVerseHearts } from "@/hooks/use-verse-hearts";
+import { useAccount } from "@/hooks/use-account";
+import { confirm } from "@/lib/confirm";
 import { isPublic, ownPosts, setPublic } from "@/lib/posts";
 import { reflow } from "@/lib/reflow";
 import { heartVerse, verseHearts } from "@/lib/verse-hearts";
@@ -31,6 +33,7 @@ export const ConfessionList = ({
   isHearted,
 }: ConfessionListProps) => {
   const { own, openWrite } = useApp();
+  const { email } = useAccount();
   const { key } = useLocation();
   const [, setOpened] = useState(0);
   const limit = opened.get(key) ?? PAGE;
@@ -44,8 +47,20 @@ export const ConfessionList = ({
   const list = useRef<HTMLUListElement>(null);
   const items = () => (list.current?.children ?? []) as Iterable<HTMLElement>;
 
-  const handleDelete = (confession: UserConfession) => {
+  const handleDelete = async (confession: UserConfession) => {
     const wasPublic = isPublic(ownPosts.get(), confession.id);
+    const sure = await confirm({
+      title: "Delete this confession?",
+      description: wasPublic
+        ? "It comes down from Explore too."
+        : email
+          ? "It goes from this device and your account."
+          : "It goes from this device.",
+      yes: "Delete",
+      no: "Keep it",
+      destructive: true,
+    });
+    if (!sure) return;
     reflow(items, () => {
       if (!own.remove(confession.id)) {
         toast.error("Couldn't delete that. Please try again.");
@@ -95,7 +110,7 @@ export const ConfessionList = ({
               confession={confession}
               within={category}
               onEdit={openWrite}
-              onDelete={handleDelete}
+              onDelete={(confession) => void handleDelete(confession)}
               onTakeBack={isHearted ? handleTakeBack : undefined}
             />
           </li>

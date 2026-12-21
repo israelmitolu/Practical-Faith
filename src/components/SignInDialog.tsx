@@ -50,6 +50,7 @@ const CodeForm = ({
     setProblem("");
     try {
       await signInWithCode(email, code);
+      toast("Signed in");
       onDone();
     } catch (error) {
       setProblem(explain(error));
