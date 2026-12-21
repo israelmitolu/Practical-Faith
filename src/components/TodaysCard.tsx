@@ -32,20 +32,34 @@ export const TodaysCard = ({
   useEffect(() => {
     let left = false;
     const element = frame.current!;
-    const width = Math.min(
-      WIDE,
-      Math.round(element.clientWidth * Math.min(devicePixelRatio, 3))
-    );
-    void drawPicture({ confession, design, shape: "post", width, wordless: true }).then(
-      ({ canvas, words }) => {
-        if (left) return;
-        canvas.className = "h-full w-full";
-        element.replaceChildren(canvas);
-        setWords(words);
-      }
-    );
+    /** The width it was drawn at, in the screen's own pixels. */
+    let drawnAt = 0;
+    const wanted = () =>
+      Math.min(WIDE, Math.round(element.clientWidth * Math.min(devicePixelRatio, 3)));
+
+    const draw = () => {
+      const width = wanted();
+      if (!width) return;
+      drawnAt = width;
+      void drawPicture({ confession, design, shape: "post", width, wordless: true }).then(
+        ({ canvas, words }) => {
+          if (left || width !== drawnAt) return;
+          canvas.className = "h-full w-full";
+          element.replaceChildren(canvas);
+          setWords(words);
+        }
+      );
+    };
+    draw();
+    // Drawn again when it has grown enough to look soft, such as when an installed app
+    // opens before the screen has settled.
+    const sizes = new ResizeObserver(() => {
+      if (!drawnAt || wanted() > drawnAt * 1.15) draw();
+    });
+    sizes.observe(element);
     return () => {
       left = true;
+      sizes.disconnect();
     };
   }, [confession, design]);
 

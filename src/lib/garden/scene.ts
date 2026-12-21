@@ -373,6 +373,9 @@ export const createGarden = ({
     unsaved = false;
   };
 
+  /** What the canvas was last sized for, so that nothing is redrawn for no change. */
+  let sizedFor = "";
+
   const resize = () => {
     const ratio = Math.min(2, devicePixelRatio || 1);
     width = box.clientWidth;
@@ -380,6 +383,9 @@ export const createGarden = ({
     canWidth = can.offsetWidth;
     canHeight = can.offsetHeight;
     if (!width) return;
+    const now = [width, height, canWidth, canHeight, ratio].join();
+    if (now === sizedFor) return;
+    sizedFor = now;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -389,8 +395,29 @@ export const createGarden = ({
     wake();
   };
 
+  /*
+   * An installed app on Android can open before the screen has settled: its size, its
+   * density and its text size can all change after the first drawing. So it's measured
+   * again on each of those, as well as on the garden's own size.
+   */
   const sizes = new ResizeObserver(resize);
   sizes.observe(box);
+  sizes.observe(can);
+  addEventListener("resize", resize);
+  visualViewport?.addEventListener("resize", resize);
+  let density: MediaQueryList | null = null;
+  const watchDensity = () => {
+    density?.removeEventListener("change", onDensity);
+    density = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+    density.addEventListener("change", onDensity);
+  };
+  function onDensity() {
+    resize();
+    watchDensity();
+  }
+  watchDensity();
+  void document.fonts?.ready.then(resize);
+  const settled = requestAnimationFrame(() => requestAnimationFrame(resize));
   const sight = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     if (onScreen) wake();
@@ -481,6 +508,10 @@ export const createGarden = ({
       onScreen = false;
       save();
       sizes.disconnect();
+      removeEventListener("resize", resize);
+      visualViewport?.removeEventListener("resize", resize);
+      density?.removeEventListener("change", onDensity);
+      cancelAnimationFrame(settled);
       sight.disconnect();
       theme.disconnect();
     },

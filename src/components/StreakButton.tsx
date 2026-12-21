@@ -27,7 +27,7 @@ export const StreakButton = () => {
         <button
           type="button"
           aria-label={`Streak, ${days(current)}${done ? "" : ", not yet today"}`}
-          className="flex h-11 items-center gap-1 rounded-full px-2.5 font-semibold tabular-nums transition-[background-color,transform] duration-150 hover:bg-accent active:scale-95"
+          className="flex h-11 items-center gap-1 rounded-full px-2 font-semibold sm:px-2.5 tabular-nums transition-[background-color,transform] duration-150 hover:bg-accent active:scale-95"
         >
           <Flame key={caught ? "caught" : "waiting"} lit={done} pop={caught} className="h-6 w-6" />
           <span

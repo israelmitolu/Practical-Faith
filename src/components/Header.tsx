@@ -29,16 +29,17 @@ export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
         down && "max-md:[&:not(:focus-within)]:-translate-y-full"
       )}
     >
-      <div className="pointer-events-auto relative isolate mx-auto flex h-12 max-w-[70rem] items-center justify-between gap-4 px-3 md:h-14 md:px-4">
+      <div className="pointer-events-auto relative isolate mx-auto flex h-12 max-w-[70rem] items-center justify-between gap-2 px-2.5 sm:gap-4 sm:px-3 md:h-14 md:px-4">
         <Glass shown={scrolled} />
+        {/* One line, always: on a phone the name is sized to the screen, so it fits whatever the text size. */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 rounded-md font-confession text-xl"
+          className="flex min-w-0 items-center gap-2 rounded-md font-confession text-xl max-sm:text-[min(1.25rem,4.7vw)] sm:gap-2.5"
         >
           <Logo className="h-6 w-auto shrink-0 text-primary" />
-          Practical Faith
+          <span className="truncate whitespace-nowrap">Practical Faith</span>
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center sm:gap-1">
           <MainNav className="max-md:hidden" />
           <StreakButton />
           <ThemeMenu />
