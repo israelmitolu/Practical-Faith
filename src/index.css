@@ -156,6 +156,67 @@
     transition: transform 460ms cubic-bezier(0.3, 1.35, 0.45, 1);
   }
 
+  /* The same run, for a pill that also changes width. */
+  .pill-run {
+    transition:
+      transform 420ms cubic-bezier(0.3, 1.35, 0.45, 1),
+      width 420ms cubic-bezier(0.3, 1.35, 0.45, 1);
+  }
+
+  /*
+   * What an icon button does, said under it when pointed at or reached by keyboard.
+   * Fingers can't hover, and a long press already means something else on a phone.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    [data-tip] {
+      position: relative;
+    }
+
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: calc(100% + 0.25rem);
+      left: 50%;
+      z-index: 50;
+      translate: -50% -0.25rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 0.65rem;
+      background: rgb(var(--foreground));
+      color: rgb(var(--background));
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 120ms ease-out,
+        translate 120ms ease-out;
+    }
+
+    /*
+     * A menu hands focus back to its button when it closes, even after a click,
+     * so a button that opens one only says what it is when pointed at.
+     */
+    [data-tip]:hover::after,
+    [data-tip]:focus-visible:not([aria-haspopup])::after {
+      opacity: 1;
+      translate: -50% 0;
+      transition-delay: 400ms;
+    }
+
+    /* Once pressed, what it says now matters at once: "Copied". */
+    [data-tip]:active::after {
+      transition-delay: 0ms;
+    }
+  }
+
+  /* A number that changed because of a tap rolls up into place. */
+  .count-roll {
+    display: inline-block;
+    animation: count-roll 300ms cubic-bezier(0.3, 1.35, 0.45, 1) both;
+  }
+
   /* A word on a highlighter stroke. */
   .mark {
     position: relative;
@@ -479,6 +540,35 @@
   }
 }
 
+@keyframes count-roll {
+  from {
+    transform: translateY(55%);
+    opacity: 0;
+  }
+}
+@keyframes turn-in {
+  from {
+    transform: rotate(-90deg) scale(0.4);
+    opacity: 0;
+  }
+}
+.turn-in {
+  animation: turn-in 380ms cubic-bezier(0.3, 1.35, 0.45, 1) both;
+}
+
+/* A new theme spreads over the page like ink from the button; see ThemeMenu. */
+.theme-wash::view-transition-old(root),
+.theme-wash::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* What's left of a list closes up when something leaves it, and opens for it back. */
+::view-transition-group(*.reflow) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
 /* Pages change quickly, and what was pressed travels to its new place. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -501,11 +591,14 @@
   .here,
   .tick,
   .scribble,
+  .count-roll,
+  .turn-in,
   .face * {
     animation: none !important;
   }
 
-  .nav-ink {
+  .nav-ink,
+  .pill-run {
     transition: none;
   }
 }

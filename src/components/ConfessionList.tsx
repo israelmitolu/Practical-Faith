@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ConfessionItem } from "@/components/ConfessionItem";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
 import { useFreshVerseHearts } from "@/hooks/use-verse-hearts";
 import { isPublic, ownPosts, setPublic } from "@/lib/posts";
+import { reflow } from "@/lib/reflow";
 import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
 
 const PAGE = 20;
@@ -36,19 +37,25 @@ export const ConfessionList = ({
     setOpened(limit + PAGE);
   };
 
+  const list = useRef<HTMLUListElement>(null);
+  const items = () => (list.current?.children ?? []) as Iterable<HTMLElement>;
+
   const handleDelete = (confession: UserConfession) => {
     const wasPublic = isPublic(ownPosts.get(), confession.id);
-    if (!own.remove(confession.id)) {
-      toast.error("Couldn't delete that. Please try again.");
-      return;
-    }
-    toast("Deleted", {
-      action: {
-        label: "Undo",
-        onClick: () => {
-          if (own.restore(confession) && wasPublic) setPublic(confession.id, true);
+    reflow(items, () => {
+      if (!own.remove(confession.id)) {
+        toast.error("Couldn't delete that. Please try again.");
+        return;
+      }
+      toast("Deleted", {
+        action: {
+          label: "Undo",
+          onClick: () =>
+            reflow(items, () => {
+              if (own.restore(confession) && wasPublic) setPublic(confession.id, true);
+            }),
         },
-      },
+      });
     });
   };
 
@@ -62,7 +69,7 @@ export const ConfessionList = ({
 
   return (
     <>
-      <ul className="grid gap-x-14 gap-y-10 md:grid-cols-2">
+      <ul ref={list} className="grid gap-x-14 gap-y-10 md:grid-cols-2">
         {confessions.slice(0, limit).map((confession) => (
           <li key={confession.id}>
             <ConfessionItem

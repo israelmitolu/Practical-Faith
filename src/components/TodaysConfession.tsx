@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
+import { DrawnTick } from "@/components/DrawnTick";
 import Picture from "@/components/Picture";
 import { PictureDialog } from "@/components/PictureDialog";
 import { TodaysCard } from "@/components/TodaysCard";
@@ -124,7 +125,7 @@ export const TodaysConfession = ({
           </div>
           <div className="-mr-3 ml-auto flex">
             <Button variant="ghost" size="icon" aria-label={copied ? "Copied" : "Copy"} onClick={copy}>
-              {copied ? <Check /> : <Copy />}
+              {copied ? <DrawnTick /> : <Copy />}
             </Button>
             <Button
               ref={shareButton}
@@ -163,19 +164,7 @@ export const TodaysConfession = ({
               aria-pressed={confessed}
               onClick={() => setConfessed(today, !confessed)}
             >
-              {confessed && (
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    className="tick"
-                    pathLength="1"
-                    d="M3.6 13.4C6 15 7.8 17.2 9.2 20 12 13.6 15.6 8.4 21 4.2"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
+              {confessed && <DrawnTick />}
               I've confessed this
             </Button>
           )}

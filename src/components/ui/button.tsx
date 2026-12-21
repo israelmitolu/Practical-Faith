@@ -30,13 +30,20 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /**
+   * A label shown on hover and keyboard focus. Buttons that are only an icon show
+   * their aria-label unless this is false.
+   */
+  tip?: string | false
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, tip, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
+    const shown = tip ?? (size === "icon" ? props["aria-label"] : undefined)
     return (
       <Comp
+        data-tip={shown || undefined}
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         {...props}
