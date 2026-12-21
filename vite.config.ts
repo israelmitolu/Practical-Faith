@@ -1,9 +1,13 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import react from "@vitejs/plugin-react-swc";
 import { VitePWA } from "vite-plugin-pwa";
-import type { Connect } from "vite";
+import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { GET as reminder } from "./api/reminder";
+import { pages } from "./src/lib/seo";
+import { renderHome, renderPage, robots, sitemap } from "./src/lib/static-page";
+import type { BuiltInConfession } from "./src/lib/types";
 
 /** Vercel runs what's in api/. This does the same for `pnpm dev` and `pnpm preview`. */
 const serveApi = ({ middlewares }: { middlewares: Connect.Server }) => {
@@ -15,11 +19,39 @@ const serveApi = ({ middlewares }: { middlewares: Connect.Server }) => {
   });
 };
 
+/**
+ * Writes each page search engines should find as its own HTML file, with its passages
+ * in it, plus the sitemap. vercel.json's cleanUrls serves explore/healing.html at
+ * /explore/healing. Everything else still gets index.html, and the app.
+ */
+const staticPages = (): Plugin => ({
+  name: "static-pages",
+  apply: "build",
+  writeBundle({ dir = "dist" }, bundle) {
+    const index = bundle["index.html"];
+    if (index?.type !== "asset") throw new Error("index.html wasn't built");
+    const shell = String(index.source);
+    const verses: BuiltInConfession[] = JSON.parse(
+      readFileSync(path.resolve(import.meta.dirname, "src/lib/verses.json"), "utf8")
+    );
+    const list = pages(verses);
+    for (const page of list) {
+      const file = path.join(dir, `${page.path}.html`);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, renderPage(shell, page));
+    }
+    writeFileSync(path.join(dir, "index.html"), renderHome(shell));
+    writeFileSync(path.join(dir, "sitemap.xml"), sitemap(list));
+    writeFileSync(path.join(dir, "robots.txt"), robots());
+  },
+});
+
 export default defineConfig({
   server: { port: 8080 },
   plugins: [
     react(),
     { name: "api", configureServer: serveApi, configurePreviewServer: serveApi },
+    staticPages(),
     VitePWA({
       registerType: "prompt",
       manifest: {
@@ -66,7 +98,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        // Only the app's own page: the ones written for search engines are for the first visit.
+        globPatterns: ["**/*.{js,css,svg,woff2}", "index.html"],
         // The browser fetches these alphabets only if someone writes in them.
         globIgnores: [
           "**/*{cyrillic,greek}*",

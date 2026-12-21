@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MoodFace } from "@/components/MoodFace";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,15 @@ import { useTitle } from "@/hooks/use-title";
 
 const NotFound = () => {
   useTitle("Page not found");
+
+  // The host sends the app for any address, so tell search engines this one isn't a page.
+  useEffect(() => {
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.append(robots);
+    return () => robots.remove();
+  }, []);
 
   return (
     <div className="max-w-xl py-4 md:py-10">
