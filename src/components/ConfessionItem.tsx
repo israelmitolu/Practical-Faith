@@ -20,6 +20,8 @@ interface ConfessionItemProps {
   within?: Category;
   onEdit: (confession: UserConfession) => void;
   onDelete: (confession: UserConfession) => void;
+  /** For a list of what they've hearted: what taking a heart back does instead. */
+  onTakeBack?: (id: string) => void;
 }
 
 const STATUS: Record<PostStatus, string> = {
@@ -71,6 +73,7 @@ export const ConfessionItem = ({
   within,
   onEdit,
   onDelete,
+  onTakeBack,
 }: ConfessionItemProps) => {
   const { posts, wanted } = useOwnPosts();
   const note = wanted[confession.id] === undefined && posts[confession.id]?.note;
@@ -106,7 +109,12 @@ export const ConfessionItem = ({
           </ul>
         </div>
         <div className="-mr-2 flex shrink-0">
-          {isBuiltIn(confession) && <VerseHeart id={confession.id} />}
+          {isBuiltIn(confession) && (
+            <VerseHeart
+              id={confession.id}
+              onTakeBack={onTakeBack && (() => onTakeBack(confession.id))}
+            />
+          )}
           <ShareActions confession={confession} />
           {!isBuiltIn(confession) && (
             <>

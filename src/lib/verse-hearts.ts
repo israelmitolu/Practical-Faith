@@ -29,11 +29,18 @@ const setMine = (mine: string[]) => {
   verseHearts.set({ mine });
 };
 
+/** Where one taken back goes if they change their mind, instead of the top. */
+const putBack = new Map<string, number>();
+
 const show = (id: string, hearted: boolean) => {
   const { mine, counts } = verseHearts.get();
   if (mine.includes(id) === hearted) return;
   verseHearts.set({ counts: { ...counts, [id]: (counts[id] ?? 0) + (hearted ? 1 : -1) } });
-  setMine(hearted ? [id, ...mine] : mine.filter((other) => other !== id));
+  const at = putBack.get(id) ?? 0;
+  putBack.delete(id);
+  setMine(
+    hearted ? [...mine.slice(0, at), id, ...mine.slice(at)] : mine.filter((other) => other !== id)
+  );
 };
 
 const hearting = makeHearting({
@@ -45,7 +52,9 @@ const hearting = makeHearting({
 
 let reading = 0;
 
-export const heartVerse = async (id: string) => {
+/** Hearts one, or takes it back. `at` puts one back where it was in their list. */
+export const heartVerse = async (id: string, at?: number) => {
+  if (at !== undefined) putBack.set(id, at);
   // An answer that's on its way was written before this.
   reading++;
   try {

@@ -7,6 +7,7 @@ import { useApp } from "@/hooks/use-app";
 import { useFreshVerseHearts } from "@/hooks/use-verse-hearts";
 import { isPublic, ownPosts, setPublic } from "@/lib/posts";
 import { reflow } from "@/lib/reflow";
+import { heartVerse, verseHearts } from "@/lib/verse-hearts";
 import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
 
 const PAGE = 20;
@@ -19,12 +20,15 @@ interface ConfessionListProps {
   /** The category the list is about, so its items needn't repeat it. */
   category?: Category;
   emptyMessage?: string;
+  /** It's what they've hearted, so one goes from it as soon as it's taken back. */
+  isHearted?: boolean;
 }
 
 export const ConfessionList = ({
   confessions,
   category,
   emptyMessage = "Nothing here yet.",
+  isHearted,
 }: ConfessionListProps) => {
   const { own, openWrite } = useApp();
   const { key } = useLocation();
@@ -59,6 +63,21 @@ export const ConfessionList = ({
     });
   };
 
+  const failed = () => toast.error("Something went wrong. Please try again.");
+
+  const handleTakeBack = (id: string) => {
+    const at = verseHearts.get().mine.indexOf(id);
+    reflow(items, () => {
+      heartVerse(id).catch(failed);
+      toast("Removed from Hearted", {
+        action: {
+          label: "Undo",
+          onClick: () => reflow(items, () => void heartVerse(id, at).catch(failed)),
+        },
+      });
+    });
+  };
+
   if (confessions.length === 0) {
     return (
       <p className="max-w-prose font-hand text-xl leading-snug md:text-[1.75rem]">
@@ -77,6 +96,7 @@ export const ConfessionList = ({
               within={category}
               onEdit={openWrite}
               onDelete={handleDelete}
+              onTakeBack={isHearted ? handleTakeBack : undefined}
             />
           </li>
         ))}

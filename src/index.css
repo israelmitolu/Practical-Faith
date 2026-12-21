@@ -719,34 +719,72 @@ html [data-sonner-toaster] [data-sonner-toast] [data-button] {
   font-weight: 600;
 }
 
-html [data-sonner-toaster] [data-sonner-toast][data-mounted="true"]:not([data-removed="true"]) {
-  animation: island-open 600ms cubic-bezier(0.3, 1.25, 0.45, 1) both;
+/*
+ * It opens where it sits, instead of sliding down from above the screen as Sonner's do,
+ * so the opening is what's seen. It closes in place too, before Sonner takes it away.
+ */
+html [data-sonner-toaster] [data-sonner-toast][data-mounted="false"],
+html [data-sonner-toaster] [data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"] {
+  --y: translateY(0);
 }
 
+/* Solid ink from the first frame, like the island, instead of Sonner's fade. */
+html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  transition:
+    transform 400ms,
+    height 400ms;
+}
+
+html [data-sonner-toaster] [data-sonner-toast][data-mounted="true"]:not([data-removed="true"]) {
+  animation: island-open 650ms cubic-bezier(0.4, 0, 0.1, 1) both;
+}
+
+/* What it says comes once there's room for it. */
+html [data-sonner-toaster] [data-sonner-toast][data-mounted="true"]:not([data-removed="true"]) > * {
+  animation: island-say 260ms 180ms ease-out both;
+}
+
+/* One that's still to go closes for a newer one, and opens again once that's gone. */
+html [data-sonner-toaster] [data-sonner-toast][data-visible="false"],
 html [data-sonner-toaster] [data-sonner-toast][data-removed="true"] {
-  animation: island-close 260ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation: island-close 200ms cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 
 @keyframes island-open {
   from {
-    clip-path: inset(0 calc(50% - 3.5rem) round 1.75rem);
+    clip-path: inset(0.45rem calc(50% - 3.25rem) round 1.75rem);
+    scale: 0.97;
+  }
+  55% {
+    scale: 1.025;
   }
   to {
     clip-path: inset(0 round 1.75rem);
+    scale: 1;
+  }
+}
+
+@keyframes island-say {
+  from {
+    opacity: 0;
+    filter: blur(3px);
   }
 }
 
 @keyframes island-close {
   from {
     clip-path: inset(0 round 1.75rem);
+    opacity: 1;
   }
   to {
-    clip-path: inset(0 calc(50% - 3.5rem) round 1.75rem);
+    clip-path: inset(0.45rem calc(50% - 3.25rem) round 1.75rem);
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html [data-sonner-toaster] [data-sonner-toast] {
+  html [data-sonner-toaster] [data-sonner-toast],
+  html [data-sonner-toaster] [data-sonner-toast] > * {
     animation: none !important;
   }
 }

@@ -11,7 +11,7 @@ import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
-import { useFreshVerseHearts, useHeartedList, useVerseHearts } from "@/hooks/use-verse-hearts";
+import { useFreshVerseHearts, useVerseHearts } from "@/hooks/use-verse-hearts";
 import { useVerses } from "@/hooks/use-verses";
 import { getByIds } from "@/lib/data";
 import { hasNews, markNotesRead } from "@/lib/posts";
@@ -53,13 +53,13 @@ const Mine = () => {
   const { email } = useAccount();
   const verses = useVerses();
   const { mine } = useVerseHearts();
-  const listed = useHeartedList();
   useFreshVerseHearts(!!email);
   const [params, setParams] = useSearchParams();
   const empty = own.confessions.length === 0;
   // Until the verses have loaded, there's no telling which ones the app still has.
   const hearted = verses.length ? getByIds(mine, verses).length : mine.length;
-  const show = listed.length > 0 && params.get("show") === "hearted" ? "hearted" : "written";
+  // Taking back the last one keeps them where they are, with nothing left in the list.
+  const show = params.get("show") === "hearted" ? "hearted" : "written";
   const title = show === "hearted" ? "Close to your heart" : "Your confessions";
   useTitle(title);
 
@@ -73,7 +73,7 @@ const Mine = () => {
     <div className="pb-20 md:pb-16">
       <PageHeader title={title} />
       <ProfileCard />
-      {listed.length > 0 && (
+      {(mine.length > 0 || show === "hearted") && (
         <Filters
           options={[
             { show: "written", label: "Written", count: own.confessions.length },
@@ -89,7 +89,11 @@ const Mine = () => {
         />
       )}
       {show === "hearted" ? (
-        <ConfessionList confessions={getByIds(listed, verses)} />
+        <ConfessionList
+          confessions={getByIds(mine, verses)}
+          emptyMessage="Nothing hearted. The ones you heart in Explore are kept here."
+          isHearted
+        />
       ) : (
         <>
           <ConfessionList
