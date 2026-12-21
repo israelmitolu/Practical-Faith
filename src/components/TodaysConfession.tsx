@@ -5,7 +5,7 @@ import Picture from "@/components/Picture";
 import { PictureDialog } from "@/components/PictureDialog";
 import { TodaysCard } from "@/components/TodaysCard";
 import { Button } from "@/components/ui/button";
-import { StreakLine } from "@/components/StreakLine";
+import { StreakCelebration } from "@/components/StreakCelebration";
 import { Week } from "@/components/Week";
 import { useApp } from "@/hooks/use-app";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
@@ -40,11 +40,14 @@ export const TodaysConfession = ({
   const shareButton = useRef<HTMLButtonElement>(null);
   const streak = useMemo(() => streakOf(days, today), [days, today]);
   const milestone = milestoneOf(streak);
-  // A milestone gets a second handful, from a little further along.
+  const [celebrating, setCelebrating] = useState(false);
+  // A milestone gets a second handful, from a little further along. Then, once the
+  // drawings have mostly landed, what it did for the streak.
   const handleFinished = useCallback(
     (at: { x: number; y: number }) => {
       celebrate(at);
       if (milestone) setTimeout(() => celebrate({ x: at.x - 90, y: at.y + 30 }), 260);
+      setTimeout(() => setCelebrating(true), 1100);
     },
     [milestone]
   );
@@ -179,10 +182,7 @@ export const TodaysConfession = ({
           )}
         </div>
 
-        <div className="space-y-3">
-          <StreakLine streak={streak} today={today} />
-          <Week today={today} days={days} covered={streak.covered} />
-        </div>
+        <Week today={today} days={days} covered={streak.covered} />
 
         {(!hasReminder || !profile.name) && (
           <div className="-mt-2 flex flex-wrap gap-x-6">
@@ -199,6 +199,14 @@ export const TodaysConfession = ({
           </div>
         )}
       </div>
+
+      <StreakCelebration
+        open={celebrating && confessed}
+        onOpenChange={setCelebrating}
+        streak={streak}
+        today={today}
+        days={days}
+      />
 
       <PictureDialog
         open={sharing}

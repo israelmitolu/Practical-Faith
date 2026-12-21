@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayKey } from "./date";
-import { milestoneOf, MOST_GRACE, streakOf } from "./streak";
+import { milestoneOf, MOST_GRACE, streakNote, streakOf } from "./streak";
 
 /** Day keys from 1 March 2026, by how many days after it. */
 const on = (...offsets: number[]) =>
@@ -66,5 +66,27 @@ describe("milestoneOf", () => {
     expect(milestoneOf(streakOf(run(0, 6), on(6)[0]))).toBe(7);
     expect(milestoneOf(streakOf(run(0, 5), on(5)[0]))).toBeNull();
     expect(milestoneOf(streakOf(run(0, 6), on(7)[0]))).toBeNull();
+  });
+});
+
+describe("streakNote", () => {
+  const today = on(5)[0];
+
+  it("says what today would do", () => {
+    const streak = streakOf(run(0, 4), today);
+    expect(streakNote(streak, today, 9)).toBe("Confess today to make it 6.");
+    expect(streakNote(streak, today, 20)).toBe("Still time today to make it 6.");
+  });
+
+  it("welcomes people back, and starts new ones", () => {
+    expect(streakNote(streakOf(run(0, 2), on(9)[0]), on(9)[0], 9)).toBe(
+      "Today starts a new one. Your best is 3 days."
+    );
+    expect(streakNote(streakOf([], today), today, 9)).toBe("Confess today to light it.");
+  });
+
+  it("says when grace covered a day", () => {
+    const days = [...run(0, 6), ...on(8)];
+    expect(streakNote(streakOf(days, on(8)[0]), on(8)[0], 9)).toMatch(/^Grace covered \w+day\.$/);
   });
 });

@@ -177,7 +177,9 @@ did. All motion stops when the device asks for reduced motion.
 A streak counts the days confessed in a row, from `confessed_days` alone, so it's the same
 on every synced device. It's there to encourage: today can't break it while it's still
 today, every 7 days in a row earns a day of grace that covers a missed day, and after a
-break it says welcome back rather than counting from zero.
+break it says welcome back rather than counting from zero. Its flame sits in the header, grey
+until today is confessed. Pressing it shows the week and any grace saved, and confessing shows
+what the day did for the streak.
 
 In the footer of the home page is a garden on a canvas, with a flower for each confessed day in that
 day's colour. Water makes them grow. Each night they close into buds, and the next day's water

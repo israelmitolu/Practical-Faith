@@ -3,6 +3,7 @@ import { Avatar } from "@/components/Avatar";
 import { Glass } from "@/components/Glass";
 import { Logo } from "@/components/Logo";
 import { MainNav } from "@/components/MainNav";
+import { StreakButton } from "@/components/StreakButton";
 import { ThemeMenu } from "@/components/ThemeMenu";
 import { useScrollState } from "@/hooks/use-scroll-state";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
         </Link>
         <div className="flex items-center gap-1">
           <MainNav onAdd={onAdd} className="max-md:hidden" />
+          <StreakButton />
           <ThemeMenu />
           <button
             type="button"

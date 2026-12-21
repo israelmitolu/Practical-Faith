@@ -56,7 +56,16 @@ const App = ({ moved }: { moved: boolean }) => {
 
   return (
     <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
-      <Toaster position="bottom-center" />
+      {/* Under the header: top right on a computer, across the top on a phone. */}
+      <Toaster
+        position="top-right"
+        offset={{ top: "5rem", right: "1.5rem" }}
+        mobileOffset={{
+          top: "calc(env(safe-area-inset-top) + 4.25rem)",
+          left: "0.75rem",
+          right: "0.75rem",
+        }}
+      />
       <UpdatePrompt />
       <RouterProvider router={router} />
       {/* Addresses can hold a search or a sign-in code. Neither is ours to count. */}

@@ -91,3 +91,37 @@ export const streakOf = (days: string[], today: string): Streak => {
 /** The milestone confessing today reached, if it reached one. */
 export const milestoneOf = ({ current, today }: Streak) =>
   today && MILESTONES.includes(current) ? current : null;
+
+const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
+const daysOf = (n: number) => (n === 1 ? "1 day" : `${n} days`);
+
+/** When it's this late, today is worth a nudge. */
+const EVENING = 18;
+
+/** The day grace last covered, if it was recent enough to still be news. */
+const justCovered = (covered: string[], today: string) => {
+  const last = covered[covered.length - 1];
+  if (!last) return null;
+  const gap = (fromDayKey(today).getTime() - fromDayKey(last).getTime()) / 86_400_000;
+  return Math.round(gap) <= 2 ? last : null;
+};
+
+/** The one most useful thing to say about a streak right now. */
+export const streakNote = (streak: Streak, today: string, hour: number) => {
+  const { current, best, grace, covered, today: done, toGrace, earnedToday } = streak;
+  const graced = justCovered(covered, today);
+  if (graced) return `Grace covered ${weekday.format(fromDayKey(graced))}.`;
+  if (current === 0) {
+    return best > 0
+      ? `Today starts a new one. Your best is ${daysOf(best)}.`
+      : "Confess today to light it.";
+  }
+  if (!done) {
+    return hour >= EVENING
+      ? `Still time today to make it ${current + 1}.`
+      : `Confess today to make it ${current + 1}.`;
+  }
+  if (earnedToday) return "You've earned a day of grace.";
+  if (grace < MOST_GRACE) return `${daysOf(toGrace)} more to a day of grace.`;
+  return `Come back tomorrow to make it ${current + 1}.`;
+};
