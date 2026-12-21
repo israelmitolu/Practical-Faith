@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { SignInChoices } from "@/components/AccountSection";
+import { Avatar } from "@/components/Avatar";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Filters } from "@/components/Filters";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { useAccount, useSignInOptions } from "@/hooks/use-account";
+import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
@@ -12,24 +14,41 @@ import { useFreshVerseHearts, useHeartedList, useVerseHearts } from "@/hooks/use
 import { useVerses } from "@/hooks/use-verses";
 import { getByIds } from "@/lib/data";
 import { hasNews, markNotesRead } from "@/lib/posts";
+import { cn } from "@/lib/utils";
 
-/** Offered once there's something worth keeping. */
-const SignInOffer = ({ onSignIn }: { onSignIn: () => void }) => {
-  if (!useSignInOptions()) return null;
+/** Who this is, and whether their confessions go with them. */
+const ProfileCard = () => {
+  const { profile, openProfile, openSignIn } = useApp();
+  const { email, sync } = useAccount();
+
   return (
-    <button
-      type="button"
-      onClick={onSignIn}
-      className="-mt-9 mb-9 flex min-h-11 items-center rounded-md text-left font-medium underline underline-offset-4 decoration-input hover:decoration-foreground"
-    >
-      Sign in to sync
-    </button>
+    <section aria-label="Your profile" className="-mt-6 mb-10 max-w-xl">
+      <div className="flex items-center gap-4">
+        <Avatar avatar={profile.avatar} className="h-14 w-14" />
+        <div className="min-w-0 flex-1">
+          <p className={cn("truncate font-medium", !profile.name && "text-muted-foreground")}>
+            {profile.name || "Add your name"}
+          </p>
+          <p className="break-words text-muted-foreground">
+            {!email
+              ? "On this device only"
+              : sync === "waiting"
+                ? `${email} · not synced yet`
+                : email}
+          </p>
+        </div>
+        <Button variant="outline" onClick={openProfile} className="shrink-0">
+          Edit profile
+        </Button>
+      </div>
+      {!email && <SignInChoices onSignIn={openSignIn} className="mt-5" />}
+    </section>
   );
 };
 
 const Mine = () => {
   const posts = useOwnPosts();
-  const { own, openWrite, openSignIn } = useApp();
+  const { own, openWrite } = useApp();
   const { email } = useAccount();
   const verses = useVerses();
   const { mine } = useVerseHearts();
@@ -51,7 +70,7 @@ const Mine = () => {
   return (
     <>
       <PageHeader title={title} />
-      {!email && !empty && <SignInOffer onSignIn={openSignIn} />}
+      <ProfileCard />
       {listed.length > 0 && (
         <Filters
           options={[

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { GoogleButton } from "@/components/GoogleButton";
 import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { deleteAccount, explain, signOut } from "@/lib/account";
+import { cn } from "@/lib/utils";
 
 const linkClass =
   "rounded-sm underline underline-offset-4 decoration-input hover:decoration-foreground disabled:opacity-50";
@@ -103,18 +105,44 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
   );
 };
 
-const SignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
+/** Google first, as most people expect, with email for everyone else. */
+export const SignInChoices = ({
+  onSignIn,
+  className,
+}: {
+  onSignIn: () => void;
+  className?: string;
+}) => {
   const options = useSignInOptions();
   if (!options) return null;
 
   return (
+    <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-3", className)}>
+      {options.google ? (
+        <GoogleButton />
+      ) : (
+        <Button variant="outline" onClick={onSignIn}>
+          Sign in with email
+        </Button>
+      )}
+      {options.google && options.email && (
+        <button type="button" onClick={onSignIn} className={linkClass}>
+          Use email instead
+        </button>
+      )}
+    </div>
+  );
+};
+
+const SignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
+  if (!useSignInOptions()) return null;
+
+  return (
     <>
       <Rule seed={6} />
-      <div className="flex items-center justify-between gap-4">
+      <div>
         <p>Sync across your devices</p>
-        <Button variant="outline" onClick={onSignIn}>
-          Sign in
-        </Button>
+        <SignInChoices onSignIn={onSignIn} className="mt-3" />
       </div>
     </>
   );
