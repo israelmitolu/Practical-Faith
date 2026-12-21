@@ -57,6 +57,8 @@ export const FeedbackDialog = ({
       onOpenChange(false);
       toast.success("Sent. Thank you!");
     } catch (error) {
+      // The toast is for them. This is for whoever is finding out why.
+      console.error("Feedback wasn't sent:", error);
       toast.error(explain(error));
     } finally {
       setSending(false);
