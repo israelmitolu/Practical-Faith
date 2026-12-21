@@ -199,7 +199,16 @@ export const ProfileDialog = ({
   onFeedback,
 }: ProfileDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent aria-describedby={undefined} className="sm:max-w-md">
+    <DialogContent
+      aria-describedby={undefined}
+      className="sm:max-w-md"
+      // Opening the profile isn't always to rename: the name isn't selected, and a phone's
+      // keyboard stays down until they tap it.
+      onOpenAutoFocus={(e) => {
+        e.preventDefault();
+        (e.currentTarget as HTMLElement).focus();
+      }}
+    >
       <DialogHeader>
         <DialogTitle>Profile</DialogTitle>
       </DialogHeader>

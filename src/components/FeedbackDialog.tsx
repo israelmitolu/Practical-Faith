@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
 import { useAccount } from "@/hooks/use-account";
-import { LONGEST, sendFeedback, thisDevice } from "@/lib/feedback";
+import { LONGEST, sendFeedback } from "@/lib/feedback";
 import { NotSetUp } from "@/lib/remote";
 
 /** What went wrong, in a word the person can act on. */
@@ -46,8 +46,6 @@ export const FeedbackDialog = ({
     lastEmail.current = next;
   }, [email]);
 
-  // Worked out each time it opens: the app may have been installed since.
-  const device = useMemo(() => (open ? thisDevice() : ""), [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,10 +108,6 @@ export const FeedbackDialog = ({
               className="h-11"
             />
           </div>
-          <p className="text-sm text-muted-foreground">
-            We'll also see the page you're on and your kind of device ({device}), to help us fix
-            things.
-          </p>
           <Button type="submit" size="lg" className="w-full" disabled={sending || !message.trim()}>
             <Send />
             {sending ? "Sending…" : "Send"}

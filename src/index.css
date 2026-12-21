@@ -121,9 +121,17 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 
+  /* Dialogs sit outside the page that sets today's --mark, so they fall back to one that
+     suits the theme. */
   ::selection {
-    background: var(--mark, #ffdd57);
+    background: var(--mark, var(--mark-daily));
     color: rgb(var(--foreground));
+  }
+
+  /* In fields, a quiet tint: the marker colours are for words on the page. */
+  input::selection,
+  textarea::selection {
+    background: rgb(var(--primary) / 0.22);
   }
 
   :focus-visible {
