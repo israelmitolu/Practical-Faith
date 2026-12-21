@@ -23,7 +23,7 @@ export const call = async <T>(name: string, args: Args = {}): Promise<T> => {
   return data as T;
 };
 
-/** Asks for something anyone can read, signed in or not. */
+/** Asks for something anyone can read, or sends something anyone can send, signed in or not. */
 export const read = async <T>(name: string, args: Args = {}): Promise<T> => {
   if (getAccount().email) return call<T>(name, args);
   // Without an account there's no need to download the Supabase client.
@@ -32,7 +32,9 @@ export const read = async <T>(name: string, args: Args = {}): Promise<T> => {
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify(args),
   });
-  const body = await response.json();
+  // A function that returns nothing answers with no body at all.
+  const text = await response.text();
+  const body = text ? JSON.parse(text) : null;
   if (!response.ok) check(body);
   return body;
 };

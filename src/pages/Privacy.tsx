@@ -59,6 +59,16 @@ const Privacy = () => {
           </p>
         </Section>
 
+        <Section title="Feedback">
+          <p>
+            When you send feedback, we keep what you write, the email address you give for a
+            reply, if any, the page you were on, and your kind of device, such as "Android,
+            Chrome". If you're signed in, it's linked to your account. Only the person who
+            runs Practical Faith reads it. It's deleted once it's dealt with, or when you
+            delete your account.
+          </p>
+        </Section>
+
         <Section title="Images">
           <p>
             A photo you use as a background stays on your device. One you use as your avatar is
@@ -90,16 +100,16 @@ const Privacy = () => {
 
         <Section title="Questions">
           <p>
-            Ask on{" "}
+            Send feedback from your profile, or from the bottom of the home page. Or ask on{" "}
             <a
               href="https://github.com/israelmitolu/Practical-Faith/issues"
               className={linkClass}
             >
               GitHub
             </a>
-            . It's public, so leave personal details out.
+            , where everything is public, so leave personal details out.
           </p>
-          <p className="text-muted-foreground">Last updated 19 December 2026.</p>
+          <p className="text-muted-foreground">Last updated 21 December 2026.</p>
         </Section>
       </div>
     </div>

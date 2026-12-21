@@ -156,3 +156,77 @@ describe("hearts on verses", () => {
     }
   });
 });
+
+describe("feedback", () => {
+  const KEMI = "00000000-0000-0000-0000-00000000000e";
+  const MOD = "00000000-0000-0000-0000-00000000000f";
+  beforeAll(async () => {
+    await db.exec(`
+      insert into auth.users values ('${KEMI}'), ('${MOD}');
+      insert into moderators values ('${MOD}');
+    `);
+    await as(KEMI, "insert into profiles (name) values ('Kemi')");
+  });
+
+  const send = (user: string | null, message: string, more = "") =>
+    as(user, `select send_feedback('${message}'${more})`);
+  const list = async () =>
+    (await as(MOD, "select * from feedback_list()")) as {
+      id: string;
+      message: string;
+      reply_to: string;
+      page: string;
+      device: string;
+      name: string;
+    }[];
+
+  it("can be sent by anyone, and read only by a moderator", async () => {
+    await send(null, "  The garden is small on my phone  ", ", 'a@b.co', '/', 'Android, Chrome'");
+    await send(KEMI, "Please add a verse on patience");
+    expect(await list()).toMatchObject([
+      { message: "Please add a verse on patience", reply_to: "", name: "Kemi" },
+      {
+        message: "The garden is small on my phone",
+        reply_to: "a@b.co",
+        page: "/",
+        device: "Android, Chrome",
+        name: "",
+      },
+    ]);
+    await expect(as(KEMI, "select * from feedback_list()")).rejects.toThrow(/not_allowed/);
+    await expect(as(null, "select * from feedback_list()")).rejects.toThrow(/permission/);
+    for (const user of [KEMI, MOD, null]) {
+      await expect(as(user, "select * from feedback")).rejects.toThrow(/permission/);
+    }
+  });
+
+  it("needs something said, and not too much", async () => {
+    await expect(send(KEMI, "   ")).rejects.toThrow(/empty/);
+    await expect(send(KEMI, "x".repeat(2001))).rejects.toThrow(/check/);
+    await expect(send(KEMI, "Hi", `, '${"x".repeat(201)}'`)).rejects.toThrow(/check/);
+  });
+
+  it("allows ten a day from each account", async () => {
+    for (let i = 0; i < 9; i++) await send(KEMI, `Note ${i}`);
+    await expect(send(KEMI, "One too many")).rejects.toThrow(/too_many/);
+    // Others aren't held back by it.
+    await send(null, "Still fine");
+  });
+
+  it("goes when a moderator marks it done, and only then", async () => {
+    const [latest] = await list();
+    await as(KEMI, `select feedback_done('${latest.id}')`).catch(() => {});
+    expect((await list())[0].id).toBe(latest.id);
+    await as(MOD, `select feedback_done('${latest.id}')`);
+    expect((await list()).map(({ id }) => id)).not.toContain(latest.id);
+  });
+
+  it("goes with the account that sent it", async () => {
+    await as(KEMI, "select delete_account()");
+    expect((await list()).every(({ name }) => name !== "Kemi")).toBe(true);
+    // What was sent without an account stays.
+    expect((await list()).map(({ message }) => message)).toContain(
+      "The garden is small on my phone"
+    );
+  });
+});
