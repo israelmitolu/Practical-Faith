@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { Glass } from "@/components/Glass";
 import { Logo } from "@/components/Logo";
 import { MainNav } from "@/components/MainNav";
+import { StreakButton } from "@/components/StreakButton";
 import { ThemeMenu } from "@/components/ThemeMenu";
 import { useScrollState } from "@/hooks/use-scroll-state";
 import { cn } from "@/lib/utils";
@@ -10,11 +12,14 @@ import { cn } from "@/lib/utils";
 interface HeaderProps {
   avatar: string;
   onOpenProfile: () => void;
-  onAdd: () => void;
 }
 
-export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
+export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
   const { scrolled, down } = useScrollState();
+  // Toasts come out below it while it's there. See index.css.
+  useEffect(() => {
+    document.documentElement.dataset.header = down ? "away" : "here";
+  }, [down]);
 
   return (
     <header
@@ -24,17 +29,18 @@ export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
         down && "max-md:[&:not(:focus-within)]:-translate-y-full"
       )}
     >
-      <div className="pointer-events-auto relative isolate mx-auto flex h-14 max-w-[70rem] items-center justify-between gap-4 px-3.5 md:h-16 md:px-4">
+      <div className="pointer-events-auto relative isolate mx-auto flex h-12 max-w-[70rem] items-center justify-between gap-4 px-3 md:h-14 md:px-4">
         <Glass shown={scrolled} />
         <Link
           to="/"
           className="flex items-center gap-2.5 rounded-md font-confession text-xl"
         >
-          <Logo className="h-6 w-auto text-primary" />
+          <Logo className="h-6 w-auto shrink-0 text-primary" />
           Practical Faith
         </Link>
         <div className="flex items-center gap-1">
-          <MainNav onAdd={onAdd} className="max-md:hidden" />
+          <MainNav className="max-md:hidden" />
+          <StreakButton />
           <ThemeMenu />
           <button
             type="button"

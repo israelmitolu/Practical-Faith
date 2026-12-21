@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
+import { BellPlus, ChevronLeft, ChevronRight, Copy, Share2, UserPen } from "lucide-react";
+import { DrawnTick } from "@/components/DrawnTick";
 import Picture from "@/components/Picture";
 import { PictureDialog } from "@/components/PictureDialog";
 import { TodaysCard } from "@/components/TodaysCard";
 import { Button } from "@/components/ui/button";
+import { StreakCelebration } from "@/components/StreakCelebration";
 import { Week } from "@/components/Week";
 import { useApp } from "@/hooks/use-app";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
@@ -13,6 +15,7 @@ import { celebrate } from "@/lib/celebrate";
 import { getDailyConfession } from "@/lib/data";
 import { fromDayKey } from "@/lib/date";
 import { dayNumber, designFor } from "@/lib/picture/design";
+import { milestoneOf, streakOf } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
 const DAYS = 7;
@@ -22,7 +25,7 @@ const linkClass =
 
 /**
  * Today's words on today's image, with the last few days' under it like a stack of
- * cards. Saying them is marked the way a Bible is, by hand or by the button.
+ * cards. Once they're said, a highlighter goes over them, the way a Bible is marked.
  */
 export const TodaysConfession = ({
   today,
@@ -34,9 +37,20 @@ export const TodaysConfession = ({
   const { days, setConfessed } = useConfessedDays();
   const { profile, openProfile, hasReminder, openReminder } = useApp();
   const confessed = days.includes(today);
-  const penRest = useRef<HTMLSpanElement>(null);
   const shareButton = useRef<HTMLButtonElement>(null);
-  const handleFinished = useCallback(celebrate, []);
+  const streak = useMemo(() => streakOf(days, today), [days, today]);
+  const milestone = milestoneOf(streak);
+  const [celebrating, setCelebrating] = useState(false);
+  // A milestone gets a second handful, from a little further along. Then, once the
+  // drawings have mostly landed, what it did for the streak.
+  const handleFinished = useCallback(
+    (at: { x: number; y: number }) => {
+      celebrate(at);
+      if (milestone) setTimeout(() => celebrate({ x: at.x - 90, y: at.y + 30 }), 260);
+      setTimeout(() => setCelebrating(true), 1100);
+    },
+    [milestone]
+  );
   const [sharing, setSharing] = useState(false);
 
   const cards = useMemo(() => {
@@ -81,9 +95,7 @@ export const TodaysConfession = ({
                   confession={confession}
                   design={design}
                   marked={confessed}
-                  onMarked={() => setConfessed(today, true)}
                   onFinished={handleFinished}
-                  restRef={penRest}
                   still={still && index === 0}
                 />
               ) : (
@@ -124,7 +136,7 @@ export const TodaysConfession = ({
           </div>
           <div className="-mr-3 ml-auto flex">
             <Button variant="ghost" size="icon" aria-label={copied ? "Copied" : "Copy"} onClick={copy}>
-              {copied ? <Check /> : <Copy />}
+              {copied ? <DrawnTick /> : <Copy />}
             </Button>
             <Button
               ref={shareButton}
@@ -144,15 +156,16 @@ export const TodaysConfession = ({
           role="status"
           className="-rotate-1 text-balance font-hand text-xl leading-[1.2] md:text-[1.75rem]"
         >
-          {confessed
-            ? "Gloryyy! You've confessed God's word today."
-            : // How to mark it only needs saying until they've done it once.
-              days.length > 0
-              ? "Say it out loud."
-              : "Say it out loud, then go over it with the marker."}
+          {!confessed
+            ? "Say it out loud."
+            : milestone
+              ? `Gloryyy! ${milestone} days in a row.`
+              : streak.earnedToday
+                ? "Gloryyy! You've earned a day of grace."
+                : "Gloryyy! You've confessed God's word today."}
         </p>
 
-        <div className="flex max-w-sm items-center justify-between gap-2">
+        <div>
           {index > 0 ? (
             <Button size="lg" variant="outline" onClick={() => go(0)}>
               Back to today
@@ -163,42 +176,39 @@ export const TodaysConfession = ({
               aria-pressed={confessed}
               onClick={() => setConfessed(today, !confessed)}
             >
-              {confessed && (
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    className="tick"
-                    pathLength="1"
-                    d="M3.6 13.4C6 15 7.8 17.2 9.2 20 12 13.6 15.6 8.4 21 4.2"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
+              {confessed && <DrawnTick />}
               I've confessed this
             </Button>
           )}
-          <span ref={penRest} className="h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]" />
         </div>
 
-        <Week today={today} days={days} />
+        <Week today={today} days={days} covered={streak.covered} />
 
         {(!hasReminder || !profile.name) && (
           <div className="-mt-2 flex flex-wrap gap-x-6">
             {!hasReminder && (
               <button type="button" onClick={openReminder} className={linkClass}>
+                <BellPlus className="mr-1.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
                 Set a daily reminder
               </button>
             )}
             {!profile.name && (
               <button type="button" onClick={openProfile} className={linkClass}>
+                <UserPen className="mr-1.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
                 Add your name
               </button>
             )}
           </div>
         )}
       </div>
+
+      <StreakCelebration
+        open={celebrating && confessed}
+        onOpenChange={setCelebrating}
+        streak={streak}
+        today={today}
+        days={days}
+      />
 
       <PictureDialog
         open={sharing}

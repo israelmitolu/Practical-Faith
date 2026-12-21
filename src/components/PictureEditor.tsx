@@ -8,6 +8,7 @@ import {
   Download,
   ImagePlus,
   Pencil,
+  Share,
   Shuffle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
+import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { HOME } from "@/lib/address";
 import { seedFrom } from "@/lib/marker";
 import {
@@ -116,6 +118,7 @@ const PictureEditor = ({
   const preview = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const fade = useEdgeFade(strip);
 
   const change = (part: Partial<Design>) => setDesign((current) => ({ ...current, ...part }));
 
@@ -292,10 +295,10 @@ const PictureEditor = ({
                     />
                   </div>
                   <div
-                    ref={strip}
+                    ref={fade}
                     role="group"
                     aria-label="Backgrounds"
-                    className="relative -mr-6 flex gap-2.5 overflow-x-auto py-1.5 pl-1.5 pr-6 [scrollbar-width:none]"
+                    className="edge-fade relative -mr-6 flex gap-2.5 overflow-x-auto py-1.5 pl-1.5 pr-6 [scrollbar-width:none]"
                   >
                     <button
                       type="button"
@@ -335,10 +338,10 @@ const PictureEditor = ({
             ) : (
               <div className="space-y-2.5">
                 <div
-                  ref={strip}
+                  ref={fade}
                   role="group"
                   aria-label="Font"
-                  className="relative -mx-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none]"
+                  className="edge-fade relative -mx-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none]"
                 >
                   {(Object.entries(FONTS) as [FontId, Font][]).map(([id, font]) => (
                     <button
@@ -408,12 +411,14 @@ const PictureEditor = ({
       <div className="flex items-center gap-2">
         {canShare ? (
           <Button size="lg" className="flex-1" disabled={!ready} onClick={share}>
+            <Share />
             Share
           </Button>
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="lg" className="flex-1" disabled={!ready}>
+                <Share />
                 Share
               </Button>
             </DropdownMenuTrigger>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addInk, coverage, seedFrom, strokePath, type Line } from "./marker";
+import { addInk, seedFrom, strokePath, type Line } from "./marker";
 
 const line: Line = { left: 10, right: 110, y: 20, height: 30 };
 
@@ -14,13 +14,6 @@ describe("ink", () => {
     expect(addInk(ink, line, 60, 90)).toEqual({ from: 40, to: 90 });
     expect(addInk(ink, line, 45, 20)).toEqual({ from: 20, to: 60 });
     expect(addInk(ink, line, 45, 50)).toEqual(ink);
-  });
-
-  it("measures how much is marked", () => {
-    const lines = [line, line];
-    expect(coverage(lines, [null, null])).toBe(0);
-    expect(coverage(lines, [{ from: 10, to: 110 }, null])).toBe(0.5);
-    expect(coverage([], [])).toBe(0);
   });
 });
 

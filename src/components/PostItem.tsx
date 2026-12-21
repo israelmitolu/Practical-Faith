@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Ellipsis } from "lucide-react";
+import { Ban, Ellipsis, Flag, Lock, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { HeartButton, HeartCount } from "@/components/HeartButton";
@@ -211,15 +211,23 @@ export const PostItem = ({ post }: { post: Post }) => {
         <DropdownMenuContent align="end">
           {post.mine ? (
             <>
-              <DropdownMenuItem onClick={handleEdit}>Edit</DropdownMenuItem>
-              <DropdownMenuItem onClick={handlePrivate}>Make private</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleEdit}>
+                <Pencil />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handlePrivate}>
+                <Lock />
+                Make private
+              </DropdownMenuItem>
             </>
           ) : (
             <>
               <DropdownMenuItem onClick={() => (email ? setReporting(true) : openSignIn())}>
+                <Flag />
                 Report
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => (email ? void handleBlock() : openSignIn())}>
+                <Ban />
                 Block {post.name}
               </DropdownMenuItem>
             </>

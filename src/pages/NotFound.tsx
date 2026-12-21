@@ -1,15 +1,32 @@
 import { Link } from "react-router-dom";
+import { MoodFace } from "@/components/MoodFace";
+import { Button } from "@/components/ui/button";
 import { useTitle } from "@/hooks/use-title";
 
 const NotFound = () => {
   useTitle("Page not found");
 
   return (
-    <div className="py-8">
-      <h1 className="mb-6 font-confession text-5xl leading-tight">Page not found</h1>
-      <Link to="/explore" className="rounded-md font-medium underline underline-offset-4">
-        Explore confessions
-      </Link>
+    <div className="max-w-xl py-4 md:py-10">
+      <MoodFace mood="fearful" acting className="mb-6 w-20 md:w-24" />
+      <h1 className="font-confession text-[2.125rem] leading-[1.1] md:text-6xl md:leading-[1.1]">
+        This page isn't here
+      </h1>
+      <p className="mt-3 text-lg text-muted-foreground">
+        The link may be old, or mistyped.
+      </p>
+      <p className="mt-10 -rotate-1 font-hand text-xl leading-snug md:text-2xl">
+        But “the word of our God stands forever.”
+      </p>
+      <p className="mt-1 -rotate-1 font-hand text-lg text-muted-foreground">Isaiah 40:8</p>
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Button asChild size="lg">
+          <Link to="/">Go to today</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link to="/explore">Explore</Link>
+        </Button>
+      </div>
     </div>
   );
 };

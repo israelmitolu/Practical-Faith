@@ -11,6 +11,10 @@ const SETTINGS = {
   avatar: "user_avatar_seed",
   /** How much each flower has been watered. Kept on this device only. */
   garden: "garden",
+  /** The day the garden was last watered. The flowers are thirsty again the next. */
+  gardenWatered: "garden_watered",
+  /** The day the greeting on the home page last wrote itself out. */
+  greeted: "greeted",
   confessedDays: "confessed_days",
   /** Only the latest day. Replaced by confessedDays, and still read once. */
   confessedOn: "confessed_on",
@@ -166,6 +170,8 @@ export const clearSaved = () => {
       ...PERSONAL,
       SETTINGS.confessedOn,
       SETTINGS.garden,
+      SETTINGS.gardenWatered,
+      SETTINGS.greeted,
       SETTINGS.posting,
       SETTINGS.notesRead,
       SETTINGS.hearted,

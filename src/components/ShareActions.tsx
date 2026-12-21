@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Copy, Image, MessageCircle, Share, Share2 } from "lucide-react";
+import { DrawnTick } from "@/components/DrawnTick";
 import { PictureDialog } from "@/components/PictureDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +39,7 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
   return (
     <>
       <Button variant="ghost" size="icon" aria-label={copied ? "Copied" : "Copy"} onClick={copy}>
-        {copied ? <Check /> : <Copy />}
+        {copied ? <DrawnTick /> : <Copy />}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -47,10 +48,17 @@ export const ShareActions = ({ confession }: { confession: Confession }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setImageOpen(true)}>Image</DropdownMenuItem>
-          <DropdownMenuItem onClick={shareToWhatsApp}>WhatsApp</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setImageOpen(true)}>
+            <Image />
+            Image
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={shareToWhatsApp}>
+            <MessageCircle />
+            WhatsApp
+          </DropdownMenuItem>
           {"share" in navigator && (
             <DropdownMenuItem onClick={shareWithDevice}>
+              <Share />
               More options
             </DropdownMenuItem>
           )}

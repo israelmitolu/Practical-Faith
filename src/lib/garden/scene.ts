@@ -431,6 +431,26 @@ export const createGarden = ({
       auto = { time: 0, from, to, length: clamp((from - to) / 250, 1.6, 4.2) };
       wake();
     },
+    /**
+     * The plant at a point in the garden, which gives a little start at being
+     * touched. Null if there's nothing there.
+     */
+    touch: (x: number, y: number) => {
+      let found: Plant | null = null;
+      for (const p of plants) {
+        const away = Math.abs(p.x - x);
+        if (away < 22 && (!found || away < Math.abs(found.x - x))) found = p;
+      }
+      if (!found) return null;
+      const top = perchOf(found.plot, pose(found));
+      if (y < top.y - 30 || y > ground() + 8) return null;
+      if (!still) {
+        found.leanSpeed += (x < found.x ? 1 : -1) * 70;
+        if (found.grown >= 1) found.cheer = 1;
+        wake();
+      }
+      return { key: found.plot.key, wild: found.plot.colour === null, x: found.x, y: top.y };
+    },
     /** Something brushed past. */
     brush: (x: number, y: number, speed: number) => {
       if (still) return;

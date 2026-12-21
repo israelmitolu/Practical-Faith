@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfessionList } from "@/components/ConfessionList";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -7,6 +8,7 @@ import { useApp } from "@/hooks/use-app";
 import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { fromDayKey } from "@/lib/date";
+import { readSetting, writeSetting } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const RECENT = 4;
@@ -31,6 +33,9 @@ const Home = () => {
   useTitle();
   const today = useToday();
   const { own, profile } = useApp();
+  // The first visit of the day, the greeting is written out as it appears.
+  const [writing] = useState(() => readSetting("greeted") !== today);
+  useEffect(() => writeSetting("greeted", today), [today]);
 
   return (
     <div className="space-y-12 md:space-y-20">
@@ -39,7 +44,12 @@ const Home = () => {
         today={today}
         greeting={
           <>
-            <h1 className="font-hand text-[1.625rem] leading-tight md:text-4xl lg:text-5xl">
+            <h1
+              className={cn(
+                "font-hand text-[1.625rem] leading-tight md:text-4xl lg:text-5xl",
+                writing && "write-in"
+              )}
+            >
               {greeting()}
               {profile.name && `, ${profile.name}`}
             </h1>
@@ -60,6 +70,8 @@ const Home = () => {
         <MoodLinks />
       </section>
 
+      <InstallPrompt />
+
       {own.confessions.length > 0 && (
         <section>
           <div className="mb-5 md:mb-7 flex items-center justify-between gap-4">
@@ -73,8 +85,6 @@ const Home = () => {
           <ConfessionList confessions={own.confessions.slice(0, RECENT)} />
         </section>
       )}
-
-      <InstallPrompt />
     </div>
   );
 };

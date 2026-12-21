@@ -60,3 +60,17 @@ export const parseGrowth = (raw: string): Growth => {
     return {};
   }
 };
+
+/** Where a flower that hasn't had today's water rests: a bud, closed for the night. */
+export const THIRSTY = 0.55;
+
+/**
+ * The flowers close each night, and open again when they're watered the next day.
+ * Nothing goes back further than a bud, and a sprout stays the sprout it was.
+ */
+export const thirsty = (growth: Growth, wateredOn: string, today: string): Growth =>
+  wateredOn === today
+    ? growth
+    : Object.fromEntries(
+        Object.entries(growth).map(([key, value]) => [key, Math.min(value, THIRSTY)])
+      );

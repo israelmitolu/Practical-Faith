@@ -128,15 +128,7 @@ export interface Line {
 /** How far along a line the ink goes. Null where there is none yet. */
 export type Ink = { from: number; to: number } | null;
 
-/** The share of the text that is marked, from 0 to 1. */
-export const coverage = (lines: Line[], ink: Ink[]) => {
-  const total = lines.reduce((sum, l) => sum + l.right - l.left, 0);
-  if (total === 0) return 0;
-  const done = ink.reduce((sum, i) => sum + (i ? i.to - i.from : 0), 0);
-  return done / total;
-};
-
-/** Adds a movement of the pen along a line to the ink already there. */
+/** Adds ink along part of a line to the ink already there. */
 export const addInk = (ink: Ink, line: Line, a: number, b: number): Ink => {
   const clamp = (x: number) => Math.min(line.right, Math.max(line.left, x));
   const from = clamp(Math.min(a, b));

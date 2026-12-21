@@ -1,3 +1,4 @@
+import { buzz } from "./buzz";
 import { prefersReducedMotion } from "./motion";
 
 const COLOURS = ["#ffdd57", "#a9dbf7", "#a8e3a1", "#ffafa0", "#ddbdf5", "#ffc278"];
@@ -19,30 +20,42 @@ const DOODLES = [
   { d: "M3 17C9 17 16 13 14.6 8 13.4 4 8 6 9.4 11 10.8 16 17 17 21.4 14", filled: false },
 ];
 
+const HEART = DOODLES[1];
+const HEART_COLOURS = ["#ff80a0", "#ffb3d4", "#ce2654", "#ffafa0"];
+
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** Throws a handful of drawings up from a point in the window. */
-export const celebrate = ({ x, y }: { x: number; y: number }) => {
+interface Throw {
+  count: number;
+  pick: (i: number) => { d: string; filled: boolean; colour: string };
+  size: [number, number];
+  /** How far sideways and how high, in pixels a second. */
+  across: number;
+  up: [number, number];
+  seconds: [number, number];
+}
+
+/** Throws drawings up from a point in the window, and lets them fall. */
+const toss = ({ x, y }: { x: number; y: number }, how: Throw) => {
   if (prefersReducedMotion()) return;
   const layer = document.createElement("div");
   layer.setAttribute("aria-hidden", "true");
   layer.style.cssText =
     "position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60";
 
-  const flights = Array.from({ length: 26 }, (_, i) => {
-    const { d, filled } = DOODLES[i % DOODLES.length];
-    const colour = COLOURS[i % COLOURS.length];
-    const size = between(16, 34);
+  const flights = Array.from({ length: how.count }, (_, i) => {
+    const { d, filled, colour } = how.pick(i);
+    const size = between(...how.size);
     const piece = document.createElement("div");
     piece.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
     piece.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%" overflow="visible" fill="${filled ? colour : "none"}" stroke="${filled ? "#16241f" : colour}" stroke-width="${filled ? 1.6 : 4}" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
     layer.append(piece);
 
     // Up and outwards, then gravity.
-    const vx = between(-1, 1) * Math.min(460, innerWidth * 0.75);
-    const vy = between(-780, -360);
+    const vx = between(-1, 1) * how.across;
+    const vy = -between(...how.up);
     const spin = between(-260, 260);
-    const seconds = between(1.3, 1.9);
+    const seconds = between(...how.seconds);
     const path = Array.from({ length: 14 }, (_, step) => {
       const t = (step / 13) * seconds;
       const scale = Math.min(1, 0.3 + t * 6);
@@ -56,4 +69,30 @@ export const celebrate = ({ x, y }: { x: number; y: number }) => {
 
   document.body.append(layer);
   void Promise.allSettled(flights).then(() => layer.remove());
+};
+
+/** A handful of margin drawings, for confessing. */
+export const celebrate = (at: { x: number; y: number }) => {
+  buzz([14, 60, 22]);
+  toss(at, {
+    count: 26,
+    pick: (i) => ({ ...DOODLES[i % DOODLES.length], colour: COLOURS[i % COLOURS.length] }),
+    size: [16, 34],
+    across: Math.min(460, innerWidth * 0.75),
+    up: [360, 780],
+    seconds: [1.3, 1.9],
+  });
+};
+
+/** A few small hearts out of a heart button. */
+export const heartBurst = (at: { x: number; y: number }) => {
+  buzz(10);
+  toss(at, {
+    count: 7,
+    pick: (i) => ({ ...HEART, colour: HEART_COLOURS[i % HEART_COLOURS.length] }),
+    size: [10, 17],
+    across: 130,
+    up: [240, 420],
+    seconds: [0.75, 1.05],
+  });
 };

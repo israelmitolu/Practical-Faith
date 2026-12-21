@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
+import { ChevronDown, RotateCw } from "lucide-react";
 import { PostItem } from "@/components/PostItem";
+import { AddIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
@@ -46,6 +48,7 @@ export const Feed = ({
       <div>
         <p className="text-lg">Couldn't load posts.</p>
         <Button variant="outline" className="mt-4" onClick={() => void feed.refresh()}>
+          <RotateCw />
           Try again
         </Button>
       </div>
@@ -58,6 +61,7 @@ export const Feed = ({
           {invitation}
         </p>
         <Button size="lg" className="mt-5" onClick={() => openWrite()}>
+          <AddIcon />
           Write something
         </Button>
       </div>
@@ -74,6 +78,7 @@ export const Feed = ({
       </ul>
       {!done && (
         <Button variant="outline" size="lg" className="mt-10" disabled={busy} onClick={handleMore}>
+          <ChevronDown />
           Show more
         </Button>
       )}

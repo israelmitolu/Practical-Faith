@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MarkedPassage } from "@/components/MarkedPassage";
 import { SHAPES, type Design } from "@/lib/picture/design";
 import { drawPicture, type Words } from "@/lib/picture/draw";
@@ -10,24 +10,20 @@ const { width: WIDE, height: TALL } = SHAPES.post;
 const on = (length: number) => `${(length / WIDE) * 100}cqw`;
 
 /**
- * Today's image with its words as real text, in exactly the same place, so that they
- * can be marked.
+ * Today's image with its words as real text, in exactly the same place, so that the
+ * highlighter can go over them once they're confessed.
  */
 export const TodaysCard = ({
   confession,
   design,
   marked,
-  onMarked,
   onFinished,
-  restRef,
   still,
 }: {
   confession: BuiltInConfession;
   design: Design;
   marked: boolean;
-  onMarked: () => void;
   onFinished: (at: { x: number; y: number }) => void;
-  restRef: RefObject<HTMLElement>;
   still: boolean;
 }) => {
   const frame = useRef<HTMLSpanElement>(null);
@@ -87,9 +83,7 @@ export const TodaysCard = ({
           text={words.lines.join("\n")}
           style={style}
           marked={marked}
-          onMarked={onMarked}
           onFinished={onFinished}
-          restRef={restRef}
           still={still}
           mark={`var(--mark-${confession.category})`}
           inkClass={words.on && `ink-${words.on}`}

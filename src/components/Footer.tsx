@@ -6,7 +6,7 @@ const linkClass =
 
 /** The garden, and the small print under its ground. */
 export const Footer = () => (
-  <footer className="mx-auto mt-16 max-w-6xl px-5 md:mt-24 md:px-8">
+  <footer className="mx-auto mt-28 max-w-6xl px-5 md:mt-40 md:px-8">
     <Garden />
     <div className="mt-2 flex gap-x-6 text-muted-foreground">
       <Link to="/privacy" className={linkClass}>

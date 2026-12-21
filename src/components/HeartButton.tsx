@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
+import { heartBurst } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 
 const people = (count: number) => (count === 1 ? "1 heart" : `${count} hearts`);
@@ -31,9 +32,14 @@ export const HeartButton = ({
   // Only a tap makes it beat, not scrolling past one that was hearted before.
   const [tapped, setTapped] = useState(false);
 
-  const handleClick = () => {
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (!email) return openSignIn();
     setTapped(true);
+    if (!hearted) {
+      const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+      // From the heart itself, which sits at the start of the button.
+      heartBurst({ x: left + Math.min(width / 2, 22), y: top + height / 2 });
+    }
     onHeart().catch(() => toast.error("Something went wrong. Please try again."));
   };
 
@@ -48,7 +54,12 @@ export const HeartButton = ({
       <Heart
         className={cn(hearted && "fill-current", hearted && tapped && "heart-beat")}
       />
-      {count > 0 && <span className="text-foreground">{count}</span>}
+      {count > 0 && (
+        // Keyed so a tap that changes it rolls the new number in.
+        <span key={tapped ? count : undefined} className={cn("text-foreground", tapped && "count-roll")}>
+          {count}
+        </span>
+      )}
     </Button>
   );
 };
