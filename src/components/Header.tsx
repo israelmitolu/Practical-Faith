@@ -31,17 +31,12 @@ export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
     >
       <div className="pointer-events-auto relative isolate mx-auto flex h-12 max-w-[70rem] items-center justify-between gap-4 px-3 md:h-14 md:px-4">
         <Glass shown={scrolled} />
-        <Link to="/" className="flex items-center rounded-md font-confession text-xl">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 rounded-md font-confession text-xl"
+        >
           <Logo className="h-6 w-auto shrink-0 text-primary" />
-          {/* On a phone the name folds away once the page has moved, leaving the heart. */}
-          <span
-            className={cn(
-              "ml-2.5 overflow-hidden whitespace-nowrap transition-[max-width,margin,opacity] duration-300 ease-out motion-reduce:transition-none max-md:max-w-[10rem]",
-              scrolled && "max-md:ml-0 max-md:max-w-0 max-md:opacity-0"
-            )}
-          >
-            Practical Faith
-          </span>
+          Practical Faith
         </Link>
         <div className="flex items-center gap-1">
           <MainNav className="max-md:hidden" />
