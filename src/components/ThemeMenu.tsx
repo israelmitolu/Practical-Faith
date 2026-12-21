@@ -97,7 +97,7 @@ export const ThemeMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button ref={trigger} variant="ghost" size="icon" aria-label="Theme">
+        <Button ref={trigger} variant="ghost" size="icon" aria-label="Theme" tip={false}>
           <Icon key={resolvedTheme} className={turned ? "turn-in" : undefined} />
         </Button>
       </DropdownMenuTrigger>

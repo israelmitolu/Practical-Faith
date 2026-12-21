@@ -5,6 +5,7 @@ import Picture from "@/components/Picture";
 import { PictureDialog } from "@/components/PictureDialog";
 import { TodaysCard } from "@/components/TodaysCard";
 import { Button } from "@/components/ui/button";
+import { StreakLine } from "@/components/StreakLine";
 import { Week } from "@/components/Week";
 import { useApp } from "@/hooks/use-app";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
@@ -14,6 +15,7 @@ import { celebrate } from "@/lib/celebrate";
 import { getDailyConfession } from "@/lib/data";
 import { fromDayKey } from "@/lib/date";
 import { dayNumber, designFor } from "@/lib/picture/design";
+import { milestoneOf, streakOf } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
 const DAYS = 7;
@@ -23,7 +25,7 @@ const linkClass =
 
 /**
  * Today's words on today's image, with the last few days' under it like a stack of
- * cards. Saying them is marked the way a Bible is, by hand or by the button.
+ * cards. Once they're said, a highlighter goes over them, the way a Bible is marked.
  */
 export const TodaysConfession = ({
   today,
@@ -35,9 +37,17 @@ export const TodaysConfession = ({
   const { days, setConfessed } = useConfessedDays();
   const { profile, openProfile, hasReminder, openReminder } = useApp();
   const confessed = days.includes(today);
-  const penRest = useRef<HTMLSpanElement>(null);
   const shareButton = useRef<HTMLButtonElement>(null);
-  const handleFinished = useCallback(celebrate, []);
+  const streak = useMemo(() => streakOf(days, today), [days, today]);
+  const milestone = milestoneOf(streak);
+  // A milestone gets a second handful, from a little further along.
+  const handleFinished = useCallback(
+    (at: { x: number; y: number }) => {
+      celebrate(at);
+      if (milestone) setTimeout(() => celebrate({ x: at.x - 90, y: at.y + 30 }), 260);
+    },
+    [milestone]
+  );
   const [sharing, setSharing] = useState(false);
 
   const cards = useMemo(() => {
@@ -82,9 +92,7 @@ export const TodaysConfession = ({
                   confession={confession}
                   design={design}
                   marked={confessed}
-                  onMarked={() => setConfessed(today, true)}
                   onFinished={handleFinished}
-                  restRef={penRest}
                   still={still && index === 0}
                 />
               ) : (
@@ -145,15 +153,16 @@ export const TodaysConfession = ({
           role="status"
           className="-rotate-1 text-balance font-hand text-xl leading-[1.2] md:text-[1.75rem]"
         >
-          {confessed
-            ? "Gloryyy! You've confessed God's word today."
-            : // How to mark it only needs saying until they've done it once.
-              days.length > 0
-              ? "Say it out loud."
-              : "Say it out loud, then go over it with the marker."}
+          {!confessed
+            ? "Say it out loud."
+            : milestone
+              ? `Gloryyy! ${milestone} days in a row.`
+              : streak.earnedToday
+                ? "Gloryyy! You've earned a day of grace."
+                : "Gloryyy! You've confessed God's word today."}
         </p>
 
-        <div className="flex max-w-sm items-center justify-between gap-2">
+        <div>
           {index > 0 ? (
             <Button size="lg" variant="outline" onClick={() => go(0)}>
               Back to today
@@ -168,10 +177,12 @@ export const TodaysConfession = ({
               I've confessed this
             </Button>
           )}
-          <span ref={penRest} className="h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]" />
         </div>
 
-        <Week today={today} days={days} />
+        <div className="space-y-3">
+          <StreakLine streak={streak} today={today} />
+          <Week today={today} days={days} covered={streak.covered} />
+        </div>
 
         {(!hasReminder || !profile.name) && (
           <div className="-mt-2 flex flex-wrap gap-x-6">

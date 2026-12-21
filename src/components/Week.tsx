@@ -6,12 +6,26 @@ import { cn } from "@/lib/utils";
 
 const name = new Intl.DateTimeFormat("en", { weekday: "long" });
 
-/** This week, with a scribble on each day someone confessed, in that day's colour. */
-export const Week = ({ today, days }: { today: string; days: string[] }) => (
+const SCRIBBLE = "M4.6 11.6 29.4 7.4 5.8 17.4 31 13.6 6 23.4 30.6 19.8 8.6 29 27 27";
+
+/**
+ * This week, with a scribble on each day someone confessed, in that day's colour, and
+ * a lighter, dotted one on a day that grace covered.
+ */
+export const Week = ({
+  today,
+  days,
+  covered = [],
+}: {
+  today: string;
+  days: string[];
+  covered?: string[];
+}) => (
   <ol aria-label="Your week" className="flex max-w-sm justify-between">
     {weekOf(today).map((date, i) => {
       const key = dayKey(date);
       const done = days.includes(key);
+      const graced = !done && covered.includes(key);
       const label = name.format(date);
       return (
         <li
@@ -19,7 +33,7 @@ export const Week = ({ today, days }: { today: string; days: string[] }) => (
           aria-current={key === today ? "date" : undefined}
           className={cn(
             "relative isolate flex h-9 w-9 items-center justify-center font-hand text-lg leading-none",
-            !done && key !== today && "text-muted-foreground"
+            !done && !graced && key !== today && "text-muted-foreground"
           )}
           style={
             {
@@ -43,7 +57,17 @@ export const Week = ({ today, days }: { today: string; days: string[] }) => (
                 strokeWidth="6.4"
                 strokeLinecap="butt"
                 strokeLinejoin="bevel"
-                d="M4.6 11.6 29.4 7.4 5.8 17.4 31 13.6 6 23.4 30.6 19.8 8.6 29 27 27"
+                d={SCRIBBLE}
+              />
+            )}
+            {graced && (
+              <path
+                pathLength="1"
+                stroke="var(--mark)"
+                strokeOpacity="0.75"
+                strokeWidth="3.6"
+                strokeDasharray="0.012 0.018"
+                d={SCRIBBLE}
               />
             )}
             {key === today && (
@@ -58,6 +82,7 @@ export const Week = ({ today, days }: { today: string; days: string[] }) => (
           <span className="sr-only">
             {label}
             {done && ", confessed"}
+            {graced && ", covered by grace"}
           </span>
         </li>
       );

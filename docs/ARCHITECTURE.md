@@ -24,7 +24,8 @@ src/
 ├── hooks/           # useUserConfessions, useConfessedDays: what a person saved
 ├── lib/
 │   ├── marker.ts    # Draws the highlighter strokes, circles and ruled lines
-│   ├── celebrate.ts # The drawings thrown up after confessing
+│   ├── celebrate.ts # The drawings thrown up after confessing, and the hearts after hearting
+│   ├── streak.ts    # Days in a row, with grace, worked out from the confessed days
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── verses.ts    # Bible passages, fetched after the page. verses.json is generated
@@ -78,6 +79,8 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `confessed_days`   | JSON array of days the daily confession was said |
 | `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
 | `garden`           | How far each flower has grown, from 0 to 1, by day. Not synced |
+| `garden_watered`   | The day the garden was last watered. Its flowers close the next |
+| `greeted`          | The day the greeting last wrote itself out |
 | `install_dismissed`| Set once the install offer is refused |
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
@@ -167,13 +170,20 @@ Mynerve for what is handwritten, Figtree for everything pressed or read. The oth
 only for pictures.
 
 Apart from the pictures, nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a word
-always gets the same one. In `MarkedPassage` the pen is
-picked up and carried over today's words, because dragging the card itself turns to another
-day. The button beside it does the same, and is the way in for keyboards and screen readers. All motion stops when the device asks for reduced motion.
+always gets the same one. Pressing "I've confessed this" sends a highlighter over today's
+words in `MarkedPassage`, one line after the other. It's only there to show what the button
+did. All motion stops when the device asks for reduced motion.
+
+A streak counts the days confessed in a row, from `confessed_days` alone, so it's the same
+on every synced device. It's there to encourage: today can't break it while it's still
+today, every 7 days in a row earns a day of grace that covers a missed day, and after a
+break it says welcome back rather than counting from zero.
 
 In the footer of the home page is a garden on a canvas, with a flower for each confessed day in that
-day's colour. Water makes them grow and nothing undoes it: nobody should feel they've let
-it down. The watering can is a real button, so pressing it waters everything.
+day's colour. Water makes them grow. Each night they close into buds, and the next day's water
+opens them again, but nothing ever wilts: nobody should feel they've let it down. The
+watering can is a real button, so pressing it waters everything. Tapping a flower shows the
+day it grew from.
 
 Whatever floats is glass: the bars, menus, dialogs and toasts. The page itself never is,
 because people read aloud from it. `Glass` bends what's behind it in Chromium browsers.

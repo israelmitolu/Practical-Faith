@@ -19,11 +19,24 @@ const readGrowth = (today: string) =>
 const ABOVE_FINGER = 44;
 const NOTE_WIDTH = 240;
 
-/** Said when everything is in bloom, one for each day in turn. */
+/** Said when everything is in bloom, one for each day in turn. All about water. */
 const IN_BLOOM = [
-  { words: "“I have planted, Apollos watered; but God gave the increase.”", where: "1 Corinthians 3:6" },
-  { words: "“You will be like a watered garden, like a spring whose waters do not fail.”", where: "Isaiah 58:11" },
-  { words: "“His mercies never fail. They are new every morning.”", where: "Lamentations 3:22–23" },
+  {
+    words: "“You will be like a well-watered garden, like a spring whose waters never fail.”",
+    where: "Isaiah 58:11",
+  },
+  {
+    words: "“He is like a tree planted by streams of water, yielding its fruit in season, whose leaf does not wither.”",
+    where: "Psalm 1:3",
+  },
+  {
+    words: "“The LORD will open the heavens, His abundant storehouse, to send rain on your land in season.”",
+    where: "Deuteronomy 28:12",
+  },
+  {
+    words: "“For waters will gush forth in the wilderness, and streams in the desert.”",
+    where: "Isaiah 35:6",
+  },
 ];
 
 const longDate = new Intl.DateTimeFormat("en-GB", {
