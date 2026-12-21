@@ -46,7 +46,6 @@ export const FeedbackDialog = ({
     lastEmail.current = next;
   }, [email]);
 
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim() || sending) return;
