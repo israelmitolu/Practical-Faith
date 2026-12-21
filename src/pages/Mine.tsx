@@ -25,19 +25,21 @@ const ProfileCard = () => {
 
   return (
     <section aria-label="Your profile" className="-mt-6 mb-10 max-w-xl">
-      <div className="flex items-center gap-4">
-        <Avatar avatar={profile.avatar} className="h-14 w-14" />
-        <div className="min-w-0 flex-1">
-          <p className={cn("truncate font-medium", !profile.name && "text-muted-foreground")}>
-            {profile.name || "Add your name"}
-          </p>
-          <p className="break-words text-muted-foreground">
-            {!email
-              ? "On this device only"
-              : sync === "waiting"
-                ? `${email} · not synced yet`
-                : email}
-          </p>
+      {/* The button goes under the name when there isn't room beside it. */}
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex min-w-0 flex-[1_1_13rem] items-center gap-4">
+          <Avatar avatar={profile.avatar} className="h-14 w-14" />
+          <div className="min-w-0 flex-1">
+            <p className={cn("truncate font-medium", !profile.name && "text-muted-foreground")}>
+              {profile.name || "Add your name"}
+            </p>
+            <p title={email ?? undefined} className="truncate text-muted-foreground">
+              {email ?? "On this device only"}
+            </p>
+            {email && sync === "waiting" && (
+              <p className="text-sm text-muted-foreground">Not synced yet</p>
+            )}
+          </div>
         </div>
         <Button variant="outline" onClick={openProfile} className="shrink-0">
           <UserPen />
