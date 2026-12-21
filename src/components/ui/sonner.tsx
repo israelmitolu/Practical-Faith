@@ -12,9 +12,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       toastOptions={{
         classNames: {
-          toast:
-            "group toast glass glass-thick group-[.toaster]:text-foreground",
-          description: "group-[.toast]:text-muted-foreground",
+          toast: "group toast",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:

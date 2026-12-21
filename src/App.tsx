@@ -56,12 +56,12 @@ const App = ({ moved }: { moved: boolean }) => {
 
   return (
     <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange>
-      {/* Under the header: top right on a computer, across the top on a phone. */}
+      {/* Out of the top of the screen, like the island on an iPhone. See index.css. */}
       <Toaster
-        position="top-right"
-        offset={{ top: "5rem", right: "1.5rem" }}
+        position="top-center"
+        offset={{ top: "0.75rem" }}
         mobileOffset={{
-          top: "calc(env(safe-area-inset-top) + 4.25rem)",
+          top: "calc(env(safe-area-inset-top) + 0.5rem)",
           left: "0.75rem",
           right: "0.75rem",
         }}
