@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { cn } from "@/lib/utils";
 
 /** Narrows a page to some of what's on it. The chosen one's pill slides over to it. */
@@ -12,6 +13,7 @@ export const Filters = <Show extends string>({
   onChange: (show: Show) => void;
 }) => {
   const buttons = useRef(new Map<Show, HTMLButtonElement>());
+  const fade = useEdgeFade<HTMLDivElement>();
   const [pill, setPill] = useState<{ x: number; width: number } | null>(null);
   // Sliding in from nowhere on the first paint would be movement for nothing.
   const [settled, setSettled] = useState(false);
@@ -41,7 +43,12 @@ export const Filters = <Show extends string>({
   // The buttons' own backgrounds sit lowest, the pill over them, and the words on top,
   // so the pill can be seen leaving one button and arriving at the next.
   return (
-    <div role="group" aria-label="Show" className="strip relative isolate -mt-5 mb-10 gap-x-2">
+    <div
+      ref={fade}
+      role="group"
+      aria-label="Show"
+      className="strip edge-fade relative isolate -mt-5 mb-10 gap-x-2"
+    >
       {pill && (
         <span
           aria-hidden="true"

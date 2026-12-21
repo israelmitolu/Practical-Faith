@@ -81,7 +81,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `garden`           | How far each flower has grown, from 0 to 1, by day. Not synced |
 | `garden_watered`   | The day the garden was last watered. Its flowers close the next |
 | `greeted`          | The day the greeting last wrote itself out |
-| `install_dismissed`| Set once the install offer is refused |
+| `install_dismissed`| The day the install offer was put off; it comes back two weeks later |
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
 | `hearted`          | Verses they've hearted, for reading offline. The account has the real list |
@@ -178,8 +178,9 @@ A streak counts the days confessed in a row, from `confessed_days` alone, so it'
 on every synced device. It's there to encourage: today can't break it while it's still
 today, every 7 days in a row earns a day of grace that covers a missed day, and after a
 break it says welcome back rather than counting from zero. Its flame sits in the header, grey
-until today is confessed. Pressing it shows the week and any grace saved, and confessing shows
-what the day did for the streak.
+until today is confessed. Pressing it shows the week, and confessing shows what the day did
+for the streak. Grace isn't mentioned until it means something: when one is earned, while
+some is saved, or when it covers a day.
 
 In the footer of the home page is a garden on a canvas, with a flower for each confessed day in that
 day's colour. Water makes them grow. Each night they close into buds, and the next day's water
@@ -205,6 +206,14 @@ a confession, and closing an edit that has changes.
 the device, so it opens without internet. It is off in `pnpm dev`; use `pnpm build` and
 `pnpm preview` to try it. A new version waits until the person taps Update. Pictures and
 their fonts are kept once they have been seen.
+
+Putting it on the home screen is offered on the home page, in the profile, and under a
+streak of two days or more. Where the browser can install it in one tap (Chrome and Edge,
+once they decide it's installable), the button does that. Everywhere else it shows the
+steps for that phone and browser, with its buttons drawn as they look: Safari's share menu
+on iPhones, the menu in Chrome, Samsung Internet and Firefox on Android. Browsers inside
+other apps, such as Instagram's, can't install anything, so they're told to open the page
+in the phone's own browser first. `installGuideFor` in `src/lib/install.ts` decides which.
 
 ## Daily reminder
 

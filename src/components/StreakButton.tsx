@@ -4,7 +4,7 @@ import { Flame } from "@/components/Flame";
 import { StreakWeek } from "@/components/StreakWeek";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStreak } from "@/hooks/use-streak";
-import { EARN_EVERY, MOST_GRACE, streakNote } from "@/lib/streak";
+import { MOST_GRACE, streakNote } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
 const days = (n: number) => (n === 1 ? "1 day" : `${n} days`);
@@ -29,12 +29,7 @@ export const StreakButton = () => {
           aria-label={`Streak, ${days(current)}${done ? "" : ", not yet today"}`}
           className="flex h-11 items-center gap-1 rounded-full px-2.5 font-semibold tabular-nums transition-[background-color,transform] duration-150 hover:bg-accent active:scale-95"
         >
-          <Flame
-            key={caught ? "caught" : "waiting"}
-            lit={done}
-            pop={caught}
-            className="h-6 w-6"
-          />
+          <Flame key={caught ? "caught" : "waiting"} lit={done} pop={caught} className="h-6 w-6" />
           <span
             key={current}
             className={cn(caught && "count-roll", !done && "text-muted-foreground")}
@@ -50,7 +45,9 @@ export const StreakButton = () => {
             <p className="font-confession text-3xl leading-none">
               {current > 0 ? `${days(current)}` : best > 0 ? "Welcome back" : "No streak yet"}
             </p>
-            <p className="mt-1.5 text-muted-foreground">{streakNote(streak, today, new Date().getHours())}</p>
+            <p className="mt-1.5 text-muted-foreground">
+              {streakNote(streak, today, new Date().getHours())}
+            </p>
           </div>
         </div>
 
@@ -58,23 +55,24 @@ export const StreakButton = () => {
           <StreakWeek today={today} days={confessed} covered={covered} />
         </div>
 
-        <div className="mt-5 flex items-start gap-3">
-          <span className="flex h-6 shrink-0 items-center gap-0.5 text-heart">
-            {Array.from({ length: MOST_GRACE }, (_, i) => (
-              <Heart
-                key={i}
-                className={cn("h-5 w-5", i < grace ? "fill-current" : "opacity-35")}
-                aria-hidden="true"
-              />
-            ))}
-          </span>
-          <p className="text-sm leading-snug text-muted-foreground">
-            <span className="font-medium text-foreground">
-              {grace === 0 ? "No grace saved yet. " : `${days(grace)} of grace saved. `}
+        {/* Grace comes up once there's some, not before. */}
+        {grace > 0 && (
+          <div className="mt-5 flex items-start gap-3">
+            <span className="flex h-6 shrink-0 items-center gap-0.5 text-heart">
+              {Array.from({ length: MOST_GRACE }, (_, i) => (
+                <Heart
+                  key={i}
+                  className={cn("h-5 w-5", i < grace ? "fill-current" : "opacity-35")}
+                  aria-hidden="true"
+                />
+              ))}
             </span>
-            Every {EARN_EVERY} days in a row earns one, and it covers a day you miss.
-          </p>
-        </div>
+            <p className="text-sm leading-snug text-muted-foreground">
+              <span className="font-medium text-foreground">{days(grace)} of grace saved. </span>
+              {grace === 1 ? "It covers" : "Each covers"} a day you miss.
+            </p>
+          </div>
+        )}
 
         {best > 0 && (
           <p className="mt-4 text-sm text-muted-foreground">

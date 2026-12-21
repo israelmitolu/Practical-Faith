@@ -3,7 +3,7 @@ import { useScrollState } from "@/hooks/use-scroll-state";
 import { cn } from "@/lib/utils";
 
 /**
- * Writing a confession, floating in the corner of Mine. While the list scrolls down it
+ * Writing a confession, floating in the corner of the main pages. While the list scrolls down it
  * tucks in to only the pencil, so it covers less, and says what it does again on the
  * way back up.
  */

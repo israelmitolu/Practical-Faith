@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { Mail } from "lucide-react";
 import { GoogleButton } from "@/components/GoogleButton";
 import { Button } from "@/components/ui/button";
 import {
@@ -174,6 +175,7 @@ const SignInForm = ({ onSent }: { onSent: (email: string) => void }) => {
             disabled={busy || !email.trim()}
             className="w-full"
           >
+            <Mail />
             Email me a code
           </Button>
         </form>

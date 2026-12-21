@@ -1,52 +1,47 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { Download, Smartphone } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import {
-  canInstall,
-  install,
-  needsManualInstall,
-  subscribeToInstall,
-} from "@/lib/install";
+import { useInstall } from "@/hooks/use-install";
+import { useToday } from "@/hooks/use-today";
+import { isSnoozed } from "@/lib/install";
 import { readSetting, writeSetting } from "@/lib/storage";
 
-/** Offers to install the app, only where that's possible, until turned down. */
+/**
+ * Offers to put the app on the home screen, wherever that can be done. "Not now" puts it
+ * off for a while, not for good.
+ */
 export const InstallPrompt = () => {
-  const installable = useSyncExternalStore(subscribeToInstall, canInstall);
-  const [manual] = useState(needsManualInstall);
-  const [dismissed, setDismissed] = useState(
-    () => readSetting("installDismissed") !== ""
-  );
+  const { can, ready, offer } = useInstall();
+  const today = useToday();
+  const [snoozed, setSnoozed] = useState(() => isSnoozed(readSetting("installDismissed"), today));
 
-  if (dismissed || (!installable && !manual)) return null;
+  if (!can || snoozed) return null;
 
-  const handleDismiss = () => {
-    setDismissed(true);
-    writeSetting("installDismissed", "1");
+  const handleSnooze = () => {
+    setSnoozed(true);
+    writeSetting("installDismissed", today);
   };
 
   return (
-    <section className="rounded-2xl bg-accent p-6 md:p-8">
-      <h2 className="heading">
-        Add to your home screen
-      </h2>
-      {manual && (
-        <p className="mt-2 text-lg text-muted-foreground">
-          Tap Share, then “Add to Home Screen”.
+    <section className="flex flex-col gap-5 rounded-[1.75rem] bg-accent p-6 sm:flex-row sm:items-center md:p-8">
+      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] bg-background shadow-[0_8px_20px_-12px_rgb(var(--foreground)/0.5)]">
+        <Logo className="h-8 w-auto text-primary" />
+      </span>
+      <div>
+        <h2 className="heading">Put it on your home screen</h2>
+        <p className="mt-1.5 text-lg text-muted-foreground">
+          A tap away each morning, and it works without internet.
         </p>
-      )}
-      <div className="mt-5 flex gap-2">
-        {installable && (
-          <Button size="lg" onClick={install}>
-            Install
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button size="lg" onClick={offer}>
+            {ready ? <Download /> : <Smartphone />}
+            {ready ? "Install" : "Show me how"}
           </Button>
-        )}
-        <Button
-          variant="ghost"
-          size="lg"
-          className={installable ? "" : "-ml-6"}
-          onClick={handleDismiss}
-        >
-          Not now
-        </Button>
+          <Button variant="ghost" size="lg" onClick={handleSnooze}>
+            Not now
+          </Button>
+        </div>
       </div>
     </section>
   );

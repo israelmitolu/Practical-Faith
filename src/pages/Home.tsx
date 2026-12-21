@@ -70,6 +70,8 @@ const Home = () => {
         <MoodLinks />
       </section>
 
+      <InstallPrompt />
+
       {own.confessions.length > 0 && (
         <section>
           <div className="mb-5 md:mb-7 flex items-center justify-between gap-4">
@@ -83,8 +85,6 @@ const Home = () => {
           <ConfessionList confessions={own.confessions.slice(0, RECENT)} />
         </section>
       )}
-
-      <InstallPrompt />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Send } from "lucide-react";
 import { Mark } from "@/components/Mark";
 import { Button } from "@/components/ui/button";
 import {
@@ -224,7 +225,14 @@ const WriteForm = ({
           </p>
         )}
         <Button type="submit" size="lg" disabled={!ready} className="w-full">
-          {draft.public && !(confession && isPublic(posts, confession.id)) ? "Post" : "Save"}
+          {draft.public && !(confession && isPublic(posts, confession.id)) ? (
+            <>
+              <Send />
+              Post
+            </>
+          ) : (
+            "Save"
+          )}
         </Button>
       </div>
     </form>

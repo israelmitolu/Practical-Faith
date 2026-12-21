@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import { ConfessionItem } from "@/components/ConfessionItem";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
@@ -118,6 +119,7 @@ export const ConfessionList = ({
       </ul>
       {confessions.length > limit && (
         <Button variant="outline" size="lg" className="mt-10" onClick={handleMore}>
+          <ChevronDown />
           Show more
         </Button>
       )}

@@ -1,4 +1,17 @@
 @tailwind base;
+
+/* Registered so that the fades at a row's ends can ease in and out. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 @tailwind components;
 @tailwind utilities;
 
@@ -341,6 +354,27 @@
     flex: none;
   }
 
+  /* See useEdgeFade. */
+  .edge-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+    transition:
+      --fade-start 250ms ease-out,
+      --fade-end 250ms ease-out;
+  }
+
   @media (min-width: 768px) {
     .strip {
       margin-inline: -0.25rem;
@@ -678,12 +712,12 @@
  */
 html {
   /* Just below the header, or the top of the screen while it's put away to read. */
-  --island-top: calc(env(safe-area-inset-top) + 4.5rem);
+  --island-top: calc(env(safe-area-inset-top) + 4rem);
 }
 
 @media (min-width: 768px) {
   html {
-    --island-top: 5rem;
+    --island-top: 4.5rem;
   }
 }
 

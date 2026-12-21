@@ -2,10 +2,12 @@ import { useState, type CSSProperties } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { InstallDialog } from "@/components/InstallDialog";
 import { MainNav } from "@/components/MainNav";
 import { ProfileDialog } from "@/components/ProfileDialog";
 import { ReminderDialog } from "@/components/ReminderDialog";
 import { SignInDialog } from "@/components/SignInDialog";
+import { WriteButton } from "@/components/WriteButton";
 import { WriteDialog } from "@/components/WriteDialog";
 import type { AppContext } from "@/hooks/use-app";
 import { usePostNews } from "@/hooks/use-post-news";
@@ -15,9 +17,10 @@ import { useUserConfessions } from "@/hooks/use-user-confessions";
 import { getDailyConfession } from "@/lib/data";
 import { readSetting, writeSetting } from "@/lib/storage";
 import type { UserConfession } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Layout = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const own = useUserConfessions();
   const profile = useProfile();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -39,6 +42,13 @@ export const Layout = () => {
 
   usePostNews(context.openProfile);
 
+  // Writing is a tap away on the main pages. Mine with nothing written says it in the
+  // page instead.
+  const isMain = pathname === "/" || pathname === "/mine" || pathname.startsWith("/explore");
+  const saysItInPage =
+    pathname === "/mine" && own.confessions.length === 0 && !search.includes("show=hearted");
+  const canWrite = isMain && !saysItInPage;
+
   // Each day has its own ink: the colour of that day's confession.
   useToday();
   const ink = `var(--mark-${getDailyConfession().category})`;
@@ -55,9 +65,17 @@ export const Layout = () => {
       <MainNav
         className="fixed inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] isolate z-40 mx-auto max-w-md px-2 py-1.5 md:hidden"
       />
-      <main className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12">
+      {/* Room at the end, so the last thing's buttons aren't under the write button.
+          The home page ends with the footer, which has room of its own. */}
+      <main
+        className={cn(
+          "mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12",
+          canWrite && pathname !== "/" && "pb-20 md:pb-16"
+        )}
+      >
         <Outlet context={context} />
       </main>
+      {canWrite && <WriteButton onWrite={() => context.openWrite()} />}
       {pathname === "/" && <Footer />}
       <ProfileDialog
         open={profileOpen}
@@ -83,6 +101,7 @@ export const Layout = () => {
         }}
       />
       <SignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
+      <InstallDialog />
       <WriteDialog
         open={writing.open}
         confession={writing.confession}

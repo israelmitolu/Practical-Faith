@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { UserPen } from "lucide-react";
 import { SignInChoices } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Filters } from "@/components/Filters";
 import { PageHeader } from "@/components/PageHeader";
-import { WriteButton } from "@/components/WriteButton";
+import { AddIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
@@ -39,6 +40,7 @@ const ProfileCard = () => {
           </p>
         </div>
         <Button variant="outline" onClick={openProfile} className="shrink-0">
+          <UserPen />
           Edit profile
         </Button>
       </div>
@@ -69,8 +71,7 @@ const Mine = () => {
   }, [posts, show]);
 
   return (
-    // Room at the end, so the last confession's buttons aren't under the write button.
-    <div className="pb-20 md:pb-16">
+    <div>
       <PageHeader title={title} />
       <ProfileCard />
       {(mine.length > 0 || show === "hearted") && (
@@ -102,13 +103,12 @@ const Mine = () => {
           />
           {empty && (
             <Button size="lg" className="mt-6" onClick={() => openWrite()}>
+              <AddIcon />
               Write a confession
             </Button>
           )}
         </>
       )}
-      {/* With nothing written, the button in the page says it instead. */}
-      {!(show === "written" && empty) && <WriteButton onWrite={() => openWrite()} />}
     </div>
   );
 };

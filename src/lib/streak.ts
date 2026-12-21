@@ -108,7 +108,7 @@ const justCovered = (covered: string[], today: string) => {
 
 /** The one most useful thing to say about a streak right now. */
 export const streakNote = (streak: Streak, today: string, hour: number) => {
-  const { current, best, grace, covered, today: done, toGrace, earnedToday } = streak;
+  const { current, best, covered, today: done, earnedToday } = streak;
   const graced = justCovered(covered, today);
   if (graced) return `Grace covered ${weekday.format(fromDayKey(graced))}.`;
   if (current === 0) {
@@ -121,7 +121,7 @@ export const streakNote = (streak: Streak, today: string, hour: number) => {
       ? `Still time today to make it ${current + 1}.`
       : `Confess today to make it ${current + 1}.`;
   }
+  // Grace is only mentioned once it means something: earned, or covering a day.
   if (earnedToday) return "You've earned a day of grace.";
-  if (grace < MOST_GRACE) return `${daysOf(toGrace)} more to a day of grace.`;
   return `Come back tomorrow to make it ${current + 1}.`;
 };

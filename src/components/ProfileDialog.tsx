@@ -1,19 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
-import { ImagePlus, Shuffle } from "lucide-react";
+import { Bell, BellPlus, Download, ImagePlus, Plus, Shuffle, Smartphone } from "lucide-react";
 import { AccountSection } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
 import { PhotoCrop } from "@/components/PhotoCrop";
 import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
+import { useInstall } from "@/hooks/use-install";
 import type { Profile } from "@/hooks/use-profile";
 import { randomSeed } from "@/lib/avatar";
 import { MAX_ZOOM, openPhoto, toAvatar, type Crop } from "@/lib/photo";
@@ -32,13 +28,7 @@ const MIDDLE: Crop = { x: 0.5, y: 0.5, zoom: 1 };
 const newFaces = (count: number) => Array.from({ length: count }, randomSeed);
 
 /** Mounted only while the dialog is open, so the faces are drawn on demand. */
-const ProfileForm = ({
-  profile,
-  onDone,
-}: {
-  profile: Profile;
-  onDone: () => void;
-}) => {
+const ProfileForm = ({ profile, onDone }: { profile: Profile; onDone: () => void }) => {
   const [name, setName] = useState(profile.name);
   const [avatar, setAvatar] = useState(profile.avatar);
   const [faces, setFaces] = useState(() => [profile.avatar, ...newFaces(CHOICES - 1)]);
@@ -70,12 +60,7 @@ const ProfileForm = ({
     <form onSubmit={handleSubmit} className="min-w-0 space-y-5">
       <div className="flex items-center gap-5">
         {photo ? (
-          <PhotoCrop
-            photo={photo}
-            crop={crop}
-            onChange={setCrop}
-            className="h-28 w-28 shrink-0"
-          />
+          <PhotoCrop photo={photo} crop={crop} onChange={setCrop} className="h-28 w-28 shrink-0" />
         ) : (
           <Avatar avatar={avatar} className="h-28 w-28" />
         )}
@@ -170,6 +155,30 @@ const ProfileForm = ({
   );
 };
 
+/** Putting the app on the home screen, for as long as it isn't. */
+const InstallRow = ({ onOffer }: { onOffer: () => void }) => {
+  const { can, ready, offer } = useInstall();
+  if (!can) return null;
+  return (
+    <div className="-mt-2 flex items-center justify-between gap-4">
+      <p className="flex items-center gap-3">
+        <Smartphone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+        On your home screen
+      </p>
+      <Button
+        variant="outline"
+        onClick={() => {
+          onOffer();
+          offer();
+        }}
+      >
+        {ready ? <Download /> : <Plus />}
+        {ready ? "Install" : "Add"}
+      </Button>
+    </div>
+  );
+};
+
 export const ProfileDialog = ({
   open,
   onOpenChange,
@@ -185,11 +194,16 @@ export const ProfileDialog = ({
       <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
       <Rule seed={4} />
       <div className="flex items-center justify-between gap-4">
-        <p>Daily reminder</p>
+        <p className="flex items-center gap-3">
+          <Bell className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+          Daily reminder
+        </p>
         <Button variant="outline" onClick={onReminder}>
+          <BellPlus />
           Set
         </Button>
       </div>
+      <InstallRow onOffer={() => onOpenChange(false)} />
       <AccountSection onSignIn={onSignIn} onDone={() => onOpenChange(false)} />
     </DialogContent>
   </Dialog>

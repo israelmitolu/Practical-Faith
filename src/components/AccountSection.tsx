@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { LogOut, Mail } from "lucide-react";
 import { GoogleButton } from "@/components/GoogleButton";
 import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,7 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
       )}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         <Button variant="outline" disabled={busy} onClick={handleSignOut}>
+          <LogOut />
           Sign out
         </Button>
         <button
@@ -125,6 +127,7 @@ export const SignInChoices = ({
         <GoogleButton />
       ) : (
         <Button variant="outline" onClick={onSignIn}>
+          <Mail />
           Sign in with email
         </Button>
       )}

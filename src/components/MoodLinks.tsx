@@ -1,5 +1,6 @@
 import { Link, useViewTransitionState } from "react-router-dom";
 import { MoodFace } from "@/components/MoodFace";
+import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { moodOptions } from "@/lib/data";
 import type { MoodOption } from "@/lib/types";
 
@@ -27,18 +28,22 @@ const MoodLink = ({ value, label, compact }: MoodOption & { compact: boolean }) 
  * Every mood, each linking to the confessions that speak to it. On phones they're a
  * row that scrolls sideways. Compact is for beside the feed.
  */
-export const MoodLinks = ({ compact = false }: { compact?: boolean }) => (
-  <ul
-    className={
-      compact
-        ? "strip gap-x-4 lg:grid lg:grid-cols-3 lg:gap-x-0 lg:gap-y-3"
-        : "strip gap-x-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-2 sm:gap-y-5 sm:px-0 lg:flex lg:justify-between"
-    }
-  >
-    {moodOptions.map((mood) => (
-      <li key={mood.value}>
-        <MoodLink {...mood} compact={compact} />
-      </li>
-    ))}
-  </ul>
-);
+export const MoodLinks = ({ compact = false }: { compact?: boolean }) => {
+  const fade = useEdgeFade<HTMLUListElement>();
+  return (
+    <ul
+      ref={fade}
+      className={
+        compact
+          ? "strip edge-fade gap-x-4 lg:grid lg:grid-cols-3 lg:gap-x-0 lg:gap-y-3"
+          : "strip edge-fade gap-x-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-2 sm:gap-y-5 sm:px-0 lg:flex lg:justify-between"
+      }
+    >
+      {moodOptions.map((mood) => (
+        <li key={mood.value}>
+          <MoodLink {...mood} compact={compact} />
+        </li>
+      ))}
+    </ul>
+  );
+};

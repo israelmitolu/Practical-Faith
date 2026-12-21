@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
+import { BellPlus, ChevronLeft, ChevronRight, Copy, Share2, UserPen } from "lucide-react";
 import { DrawnTick } from "@/components/DrawnTick";
 import Picture from "@/components/Picture";
 import { PictureDialog } from "@/components/PictureDialog";
@@ -188,11 +188,13 @@ export const TodaysConfession = ({
           <div className="-mt-2 flex flex-wrap gap-x-6">
             {!hasReminder && (
               <button type="button" onClick={openReminder} className={linkClass}>
+                <BellPlus className="mr-1.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
                 Set a daily reminder
               </button>
             )}
             {!profile.name && (
               <button type="button" onClick={openProfile} className={linkClass}>
+                <UserPen className="mr-1.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
                 Add your name
               </button>
             )}

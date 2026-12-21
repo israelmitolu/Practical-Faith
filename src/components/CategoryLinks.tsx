@@ -1,6 +1,7 @@
 import { Link, useViewTransitionState } from "react-router-dom";
 import { Mark } from "@/components/Mark";
 import { useApp } from "@/hooks/use-app";
+import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { usePostCounts } from "@/hooks/use-posts";
 import { useVerses } from "@/hooks/use-verses";
 import { categories, countIn } from "@/lib/data";
@@ -48,12 +49,14 @@ export const CategoryLinks = ({ compact = false }: { compact?: boolean }) => {
   const { own } = useApp();
   const posts = usePostCounts();
   const verses = useVerses();
+  const fade = useEdgeFade<HTMLUListElement>();
 
   return (
     <ul
+      ref={compact ? fade : undefined}
       className={
         compact
-          ? "strip gap-x-5 lg:flex-wrap lg:gap-y-1"
+          ? "strip edge-fade gap-x-5 lg:flex-wrap lg:gap-y-1"
           : "grid gap-x-10 gap-y-5 sm:grid-cols-2 md:gap-y-9 lg:grid-cols-3"
       }
     >

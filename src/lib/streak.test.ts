@@ -85,6 +85,11 @@ describe("streakNote", () => {
     expect(streakNote(streakOf([], today), today, 9)).toBe("Confess today to light it.");
   });
 
+  it("doesn't bring up grace before there's any", () => {
+    const streak = streakOf(run(0, 2), on(2)[0]);
+    expect(streakNote(streak, on(2)[0], 9)).toBe("Come back tomorrow to make it 4.");
+  });
+
   it("says when grace covered a day", () => {
     const days = [...run(0, 6), ...on(8)];
     expect(streakNote(streakOf(days, on(8)[0]), on(8)[0], 9)).toMatch(/^Grace covered \w+day\.$/);

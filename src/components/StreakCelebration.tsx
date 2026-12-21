@@ -1,7 +1,9 @@
+import { Smartphone } from "lucide-react";
 import { Flame } from "@/components/Flame";
 import { StreakWeek } from "@/components/StreakWeek";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useInstall } from "@/hooks/use-install";
 import { milestoneOf, type Streak } from "@/lib/streak";
 
 /** What confessing today did to the streak, in a word. */
@@ -17,6 +19,28 @@ const sub = (streak: Streak) =>
   streak.earnedToday
     ? "It covers a day you miss. Come back tomorrow to keep the fire going."
     : `Come back tomorrow to make it ${streak.current + 1}.`;
+
+/**
+ * Someone coming back day after day is who the home screen is for, so this is where
+ * it's offered, quietly, under Continue.
+ */
+const KeepClose = ({ onOffer }: { onOffer: () => void }) => {
+  const { can, offer } = useInstall();
+  if (!can) return null;
+  return (
+    <Button
+      variant="ghost"
+      className="-mt-3 text-muted-foreground"
+      onClick={() => {
+        onOffer();
+        offer();
+      }}
+    >
+      <Smartphone />
+      Keep it on your home screen
+    </Button>
+  );
+};
 
 /** Shown once today's confession is in, the way a streak is celebrated. */
 export const StreakCelebration = ({
@@ -59,6 +83,7 @@ export const StreakCelebration = ({
       <Button size="lg" className="w-full" onClick={() => onOpenChange(false)}>
         Continue
       </Button>
+      {streak.current >= 2 && <KeepClose onOffer={() => onOpenChange(false)} />}
     </DialogContent>
   </Dialog>
 );
