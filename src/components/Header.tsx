@@ -11,10 +11,9 @@ import { cn } from "@/lib/utils";
 interface HeaderProps {
   avatar: string;
   onOpenProfile: () => void;
-  onAdd: () => void;
 }
 
-export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
+export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
   const { scrolled, down } = useScrollState();
 
   return (
@@ -35,7 +34,7 @@ export const Header = ({ avatar, onOpenProfile, onAdd }: HeaderProps) => {
           Practical Faith
         </Link>
         <div className="flex items-center gap-1">
-          <MainNav onAdd={onAdd} className="max-md:hidden" />
+          <MainNav className="max-md:hidden" />
           <StreakButton />
           <ThemeMenu />
           <button

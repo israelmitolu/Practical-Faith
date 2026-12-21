@@ -156,6 +156,17 @@
     transition: transform 460ms cubic-bezier(0.3, 1.35, 0.45, 1);
   }
 
+  /* The write button floats just above the tab bar on phones, and in the corner above that. */
+  .write-fab {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom) - 0.5rem) + 4.75rem);
+  }
+
+  @media (min-width: 768px) {
+    .write-fab {
+      bottom: 2rem;
+    }
+  }
+
   /* The same run, for a pill that also changes width. */
   .pill-run {
     transition:

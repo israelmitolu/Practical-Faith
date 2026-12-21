@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Filters } from "@/components/Filters";
 import { PageHeader } from "@/components/PageHeader";
+import { WriteButton } from "@/components/WriteButton";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
@@ -68,7 +69,8 @@ const Mine = () => {
   }, [posts, show]);
 
   return (
-    <>
+    // Room at the end, so the last confession's buttons aren't under the write button.
+    <div className="pb-20 md:pb-16">
       <PageHeader title={title} />
       <ProfileCard />
       {listed.length > 0 && (
@@ -101,7 +103,9 @@ const Mine = () => {
           )}
         </>
       )}
-    </>
+      {/* With nothing written, the button in the page says it instead. */}
+      {!(show === "written" && empty) && <WriteButton onWrite={() => openWrite()} />}
+    </div>
   );
 };
 

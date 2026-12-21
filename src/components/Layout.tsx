@@ -51,10 +51,8 @@ export const Layout = () => {
       <Header
         avatar={profile.avatar}
         onOpenProfile={() => setProfileOpen(true)}
-        onAdd={() => context.openWrite()}
       />
       <MainNav
-        onAdd={() => context.openWrite()}
         className="fixed inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] isolate z-40 mx-auto max-w-md px-2 py-1.5 md:hidden"
       />
       <main className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12">
