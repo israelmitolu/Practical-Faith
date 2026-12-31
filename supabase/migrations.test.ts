@@ -69,10 +69,11 @@ describe("a word for the year", () => {
     await save("2027 0b6f3c1e-6c0a-4f0e-9d53-0d8f4f1f2a11");
     await save("");
     await save("2027 psalm-65-11");
+    await save(`2027 ${[ADA, TOBI, ADA].join(",")} The Becoming`);
     await save("2027 - Ọdún ayọ̀ 🎉");
-    await save(`2027 ${"x".repeat(64)} ${"y".repeat(60)}`);
+    await save(`2027 ${"x".repeat(200)} ${"y".repeat(60)}`);
     const long = `2027 - ${"y".repeat(61)}`;
-    for (const bad of ["psalm-65-11", "2027 ", `2027 ${"x".repeat(65)}`, long]) {
+    for (const bad of ["psalm-65-11", "2027 ", `2027 ${"x".repeat(201)}`, long]) {
       await expect(save(bad)).rejects.toThrow(/profiles_word_check/);
     }
   });

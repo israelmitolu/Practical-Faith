@@ -239,7 +239,7 @@ const PictureEditor = ({
         <div
           ref={preview}
           role="img"
-          aria-label={[title, plain(confession.text), support && plain(support.text)]
+          aria-label={[title, ...[confession, ...(support ?? [])].map(({ text }) => plain(text))]
             .filter(Boolean)
             .join(". ")}
           className="h-full max-w-full overflow-hidden rounded-xl bg-accent shadow-lg ring-1 ring-foreground/10"

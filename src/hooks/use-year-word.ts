@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToday } from "./use-today";
 import { readSetting, subscribeToSaved, writeSetting } from "@/lib/storage";
 import { formatWord, wordOn, type YearWord } from "@/lib/year-word";
@@ -9,7 +9,7 @@ export const useYearWord = () => {
   const [saved, setSaved] = useState(() => readSetting("word"));
   useEffect(() => subscribeToSaved(() => setSaved(readSetting("word"))), []);
 
-  const { word, year, inSeason } = wordOn(saved, today);
+  const { word, year, inSeason } = useMemo(() => wordOn(saved, today), [saved, today]);
   const save = useCallback((value: string) => {
     setSaved(value);
     writeSetting("word", value);
