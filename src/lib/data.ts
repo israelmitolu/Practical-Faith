@@ -8,6 +8,7 @@ import type {
   UserConfession,
 } from "./types";
 import { plain } from "./rich-text";
+import { specialDay } from "./special-days";
 import { isBuiltIn } from "./types";
 
 export const confessions: BuiltInConfession[] = [
@@ -256,9 +257,11 @@ export const userCategories = categories.filter((c) => c.value !== "daily");
 
 /**
  * One confession per calendar day, in the reader's own time zone. Goes through
- * the whole library before repeating.
+ * the whole library before repeating, except on days that have their own.
  */
 export const getDailyConfession = (date = new Date()): BuiltInConfession => {
+  const special = specialDay(date)?.confession;
+  if (special) return special;
   const day =
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
   // Stepping by 10 (27 confessions, no shared factor) varies the category daily.

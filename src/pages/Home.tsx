@@ -8,6 +8,7 @@ import { useApp } from "@/hooks/use-app";
 import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { fromDayKey } from "@/lib/date";
+import { specialDay } from "@/lib/special-days";
 import { readSetting, writeSetting } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ const Home = () => {
   useTitle();
   const today = useToday();
   const { own, profile } = useApp();
+  const special = specialDay(fromDayKey(today));
   // The first visit of the day, the greeting is written out as it appears.
   const [writing] = useState(() => readSetting("greeted") !== today);
   useEffect(() => writeSetting("greeted", today), [today]);
@@ -50,7 +52,7 @@ const Home = () => {
                 writing && "write-in"
               )}
             >
-              {greeting()}
+              {special?.greeting ?? greeting()}
               {profile.name && `, ${profile.name}`}
             </h1>
             <p className="text-muted-foreground md:mt-1">
