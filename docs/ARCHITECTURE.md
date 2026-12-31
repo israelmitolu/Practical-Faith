@@ -152,7 +152,8 @@ elements by `RichText`. Nothing anyone writes is ever used as HTML.
 
 ## Pictures
 
-Home shows today's words on a picture, and each day has another picture and font. The app
+Home shows today's words on a picture, and each day has another picture and font. A few days,
+such as New Year's Day, have words of their own in `lib/special-days.ts`. The app
 calls these images. `draw.ts` draws the cards, the preview and the shared file on a canvas. It measures what's behind
 the words and shades it just enough to read them on any picture, including someone's own
 photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.

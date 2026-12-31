@@ -42,10 +42,11 @@ describe("daily confession", () => {
     expect(tomorrow.id).not.toBe(morning.id);
   });
 
-  // Fails if the library grows to a size that shares a factor with the step.
+  // Fails if the library grows to a size that shares a factor with the step. Starts
+  // after New Year's Day, which has a confession of its own.
   it("goes through the whole library before repeating", () => {
     const ids = confessions.map(
-      (_, i) => getDailyConfession(new Date(2026, 0, 1 + i)).id
+      (_, i) => getDailyConfession(new Date(2026, 0, 2 + i)).id
     );
     expect(new Set(ids).size).toBe(confessions.length);
   });

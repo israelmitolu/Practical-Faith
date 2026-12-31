@@ -14,7 +14,7 @@ import { SHOWN, useDeck } from "@/hooks/use-deck";
 import { celebrate } from "@/lib/celebrate";
 import { getDailyConfession } from "@/lib/data";
 import { fromDayKey } from "@/lib/date";
-import { dayNumber, designFor } from "@/lib/picture/design";
+import { designOn } from "@/lib/picture/design";
 import { milestoneOf, streakOf } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +60,7 @@ export const TodaysConfession = ({
       return {
         label: ["Today", "Yesterday"][i] ?? weekday.format(day),
         confession: getDailyConfession(day),
-        design: designFor(dayNumber(day)),
+        design: designOn(day),
       };
     });
   }, [today]);

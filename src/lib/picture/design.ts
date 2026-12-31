@@ -1,5 +1,6 @@
 import type { Rgb } from "./contrast";
 import { pictures } from "./pictures";
+import { specialDay } from "../special-days";
 
 /* What can be chosen about a picture, and what's chosen for someone to begin with. */
 
@@ -100,3 +101,12 @@ export const designFor = (number: number): Design => {
 /** The days since 1970 in the reader's own time zone. */
 export const dayNumber = (date: Date) =>
   Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+
+/** The design for a day: the next one round, on the day's own picture if it has one. */
+export const designOn = (date: Date): Design => {
+  const usual = designFor(dayNumber(date));
+  const own = specialDay(date)?.picture;
+  const picture = pictures.find((p) => p.id === own);
+  if (!picture) return usual;
+  return { ...usual, background: picture.id, ink: picture.ink, place: picture.place };
+};
