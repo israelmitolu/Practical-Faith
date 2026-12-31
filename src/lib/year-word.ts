@@ -18,6 +18,8 @@ export interface YearWord {
 }
 
 export const LONGEST_THEME = 60;
+/** Where it is on the home page, for scrolling to. */
+export const YEAR_WORD_ID = "year-word";
 const NONE = "-";
 
 export const parseWord = (saved: string): YearWord | null => {

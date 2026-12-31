@@ -121,7 +121,8 @@ couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
 
 Someone can hold on to a theme for a year, a confession or verse, or a theme with one under it. `lib/year-word.ts` says which year
 it's for and when to bring it up: on Home from 26 December to the end of January, and on Mine
-the rest of the year. Once chosen it stays on Home until the year is over. Only a confession's id is saved,
+the rest of the year. In that season it's also offered in the celebration after confessing the
+day. Once chosen it stays on Home until the year is over. Only a confession's id is saved,
 so an edit to their own words shows there too. If the account has no `word` column yet, the word
 stays on the device and everything else still syncs.
 

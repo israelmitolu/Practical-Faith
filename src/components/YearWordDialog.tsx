@@ -1,16 +1,25 @@
 import { useState, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useApp } from "@/hooks/use-app";
+import { toast } from "@/components/ui/sonner";
 import { useVerseHearts } from "@/hooks/use-verse-hearts";
 import { useVerses } from "@/hooks/use-verses";
+import { useYearWord } from "@/hooks/use-year-word";
 import { getByIds, searchConfessions } from "@/lib/data";
+import { prefersReducedMotion } from "@/lib/motion";
 import { plain } from "@/lib/rich-text";
-import { isBuiltIn, type Confession } from "@/lib/types";
-import { findWord, LONGEST_THEME, SUGGESTED, type YearWord } from "@/lib/year-word";
+import { isBuiltIn, type Confession, type UserConfession } from "@/lib/types";
+import {
+  findWord,
+  LONGEST_THEME,
+  SUGGESTED,
+  YEAR_WORD_ID,
+  type YearWord,
+} from "@/lib/year-word";
 
 /** Of each kind before searching, and of what a search finds. */
 const FEW = 5;
@@ -58,13 +67,18 @@ const Choices = ({
   );
 
 /** Finds a scripture, or something of their own. */
-const Finder = ({ onChoose }: { onChoose: (id: string) => void }) => {
-  const { own } = useApp();
+const Finder = ({
+  own,
+  onChoose,
+}: {
+  own: UserConfession[];
+  onChoose: (id: string) => void;
+}) => {
   const verses = useVerses();
   const { mine } = useVerseHearts();
   const [query, setQuery] = useState("");
   const searching = query.trim() !== "";
-  const results = searching ? searchConfessions(query, own.confessions, verses) : [];
+  const results = searching ? searchConfessions(query, own, verses) : [];
 
   return (
     <div className="space-y-4">
@@ -95,7 +109,7 @@ const Finder = ({ onChoose }: { onChoose: (id: string) => void }) => {
         </>
       ) : (
         <>
-          <Choices title="Yours" confessions={own.confessions.slice(0, FEW)} onChoose={onChoose} />
+          <Choices title="Yours" confessions={own.slice(0, FEW)} onChoose={onChoose} />
           <Choices
             title="Hearted"
             confessions={getByIds(mine, verses).slice(0, FEW)}
@@ -116,18 +130,19 @@ type Chosen = Omit<YearWord, "year">;
 
 const WordForm = ({
   word,
+  own,
   onSave,
   onRemove,
 }: {
   word: Chosen | null;
+  own: UserConfession[];
   onSave: (word: Chosen) => void;
   onRemove: () => void;
 }) => {
-  const { own } = useApp();
   const verses = useVerses();
   const [theme, setTheme] = useState(word?.theme ?? "");
   const [id, setId] = useState(word?.id ?? "");
-  const scripture = id ? findWord({ id }, own.confessions, verses) : undefined;
+  const scripture = id ? findWord({ id }, own, verses) : undefined;
   const ready = !!theme.trim() || !!scripture;
 
   const handleSubmit = (e: FormEvent) => {
@@ -174,7 +189,7 @@ const WordForm = ({
               </Button>
             </div>
           ) : (
-            <Finder onChoose={setId} />
+            <Finder own={own} onChoose={setId} />
           )}
         </div>
       </div>
@@ -192,23 +207,59 @@ const WordForm = ({
   );
 };
 
+/** Shows someone what they've just saved, or says where it is. */
+const useReveal = () => {
+  const navigate = useNavigate();
+  return () =>
+    // Once the page has it.
+    setTimeout(() => {
+      const section = document.getElementById(YEAR_WORD_ID);
+      if (section) {
+        const behavior = prefersReducedMotion() ? "auto" : "smooth";
+        return section.scrollIntoView({ block: "center", behavior });
+      }
+      toast("Saved to your home page", {
+        action: { label: "View", onClick: () => navigate("/") },
+      });
+    }, 50);
+};
+
 /** Where someone gives their year a theme, and chooses the scripture under it. */
 export const YearWordDialog = ({
   open,
   onOpenChange,
-  year,
-  ...form
+  own,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  year: number;
-} & Parameters<typeof WordForm>[0]) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent aria-describedby={undefined} className="flex flex-col overflow-hidden sm:max-w-lg">
-      <DialogHeader>
-        <DialogTitle>My word for {year}</DialogTitle>
-      </DialogHeader>
-      <WordForm {...form} />
-    </DialogContent>
-  </Dialog>
-);
+  own: UserConfession[];
+}) => {
+  const { word, year, choose, clear } = useYearWord();
+  const reveal = useReveal();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        aria-describedby={undefined}
+        className="flex flex-col overflow-hidden sm:max-w-lg"
+      >
+        <DialogHeader>
+          <DialogTitle>My word for {year}</DialogTitle>
+        </DialogHeader>
+        <WordForm
+          word={word}
+          own={own}
+          onSave={(chosen) => {
+            choose(chosen);
+            onOpenChange(false);
+            reveal();
+          }}
+          onRemove={() => {
+            clear();
+            onOpenChange(false);
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+};

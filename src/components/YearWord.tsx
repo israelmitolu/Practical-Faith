@@ -3,7 +3,6 @@ import { Pencil, Share2 } from "lucide-react";
 import { Mark } from "@/components/Mark";
 import { PictureDialog } from "@/components/PictureDialog";
 import { RichText } from "@/components/RichText";
-import { YearWordDialog } from "@/components/YearWordDialog";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/hooks/use-app";
 import { useVerses } from "@/hooks/use-verses";
@@ -11,7 +10,7 @@ import { useYearWord } from "@/hooks/use-year-word";
 import { categoriesOf } from "@/lib/data";
 import { isBuiltIn } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { findWord, themeAsConfession } from "@/lib/year-word";
+import { findWord, themeAsConfession, YEAR_WORD_ID } from "@/lib/year-word";
 
 /** Longer than this, a scripture on its own is set smaller. */
 const LONG = 180;
@@ -22,10 +21,9 @@ const LONG = 180;
  * and on Mine the rest of the time.
  */
 export const YearWord = ({ on }: { on: "home" | "mine" }) => {
-  const { own } = useApp();
-  const { word, year, inSeason, choose, clear } = useYearWord();
+  const { own, openYearWord } = useApp();
+  const { word, year, inSeason } = useYearWord();
   const verses = useVerses(!!word?.id);
-  const [choosing, setChoosing] = useState(false);
   const [sharing, setSharing] = useState(false);
   const shareButton = useRef<HTMLButtonElement>(null);
 
@@ -44,7 +42,7 @@ export const YearWord = ({ on }: { on: "home" | "mine" }) => {
   const title = `My word for ${year}`;
 
   return (
-    <section className={cn(on === "mine" && "mb-10")}>
+    <section id={main ? YEAR_WORD_ID : undefined} className={cn(on === "mine" && "mb-10")}>
       {main ? (
         <>
           <h2 className="font-hand text-xl leading-tight md:text-[1.75rem]">
@@ -77,7 +75,7 @@ export const YearWord = ({ on }: { on: "home" | "mine" }) => {
               <Share2 />
               Share
             </Button>
-            <Button variant="ghost" onClick={() => setChoosing(true)}>
+            <Button variant="ghost" onClick={openYearWord}>
               <Pencil />
               Edit
             </Button>
@@ -97,26 +95,11 @@ export const YearWord = ({ on }: { on: "home" | "mine" }) => {
           <p className="mt-1.5 max-w-prose text-lg text-muted-foreground">
             Give your year a theme, and a scripture to stand on.
           </p>
-          <Button size="lg" className="mt-4" onClick={() => setChoosing(true)}>
+          <Button size="lg" className="mt-4" onClick={openYearWord}>
             Choose my word
           </Button>
         </>
       )}
-
-      <YearWordDialog
-        open={choosing}
-        onOpenChange={setChoosing}
-        year={year}
-        word={main ? word : null}
-        onSave={(chosen) => {
-          choose(chosen);
-          setChoosing(false);
-        }}
-        onRemove={() => {
-          clear();
-          setChoosing(false);
-        }}
-      />
     </section>
   );
 };

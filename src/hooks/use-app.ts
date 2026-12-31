@@ -13,6 +13,8 @@ export interface AppContext {
   /** Whether a daily reminder was added from this device. */
   hasReminder: boolean;
   openReminder: () => void;
+  /** Opens the box for choosing a word for the year, or changing it. */
+  openYearWord: () => void;
   /** Opens the box for telling us something. */
   openFeedback: () => void;
 }

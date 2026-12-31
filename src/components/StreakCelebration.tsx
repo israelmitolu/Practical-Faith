@@ -3,7 +3,9 @@ import { Flame } from "@/components/Flame";
 import { StreakWeek } from "@/components/StreakWeek";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useApp } from "@/hooks/use-app";
 import { useInstall } from "@/hooks/use-install";
+import { useYearWord } from "@/hooks/use-year-word";
 import { milestoneOf, type Streak } from "@/lib/streak";
 
 /** What confessing today did to the streak, in a word. */
@@ -39,6 +41,42 @@ const KeepClose = ({ onOffer }: { onOffer: () => void }) => {
       <Smartphone />
       Keep it on your home screen
     </Button>
+  );
+};
+
+/**
+ * What to do next. Around the new year, someone without a word for it is offered one. It's
+ * further down the home page than many people go. One thing is asked at a time.
+ */
+const Next = ({ streak, onDone }: { streak: Streak; onDone: () => void }) => {
+  const { openYearWord } = useApp();
+  const { year, inSeason } = useYearWord();
+  if (!inSeason) {
+    return (
+      <>
+        <Button size="lg" className="w-full" onClick={onDone}>
+          Continue
+        </Button>
+        {streak.current >= 2 && <KeepClose onOffer={onDone} />}
+      </>
+    );
+  }
+  return (
+    <>
+      <Button
+        size="lg"
+        className="w-full"
+        onClick={() => {
+          onDone();
+          openYearWord();
+        }}
+      >
+        Choose my word for {year}
+      </Button>
+      <Button variant="ghost" className="-mt-3 text-muted-foreground" onClick={onDone}>
+        Continue
+      </Button>
+    </>
   );
 };
 
@@ -80,10 +118,7 @@ export const StreakCelebration = ({
       <div className="w-full rounded-2xl bg-accent/70 px-3 py-3">
         <StreakWeek today={today} days={days} covered={streak.covered} catching />
       </div>
-      <Button size="lg" className="w-full" onClick={() => onOpenChange(false)}>
-        Continue
-      </Button>
-      {streak.current >= 2 && <KeepClose onOffer={() => onOpenChange(false)} />}
+      <Next streak={streak} onDone={() => onOpenChange(false)} />
     </DialogContent>
   </Dialog>
 );

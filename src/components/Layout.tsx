@@ -10,6 +10,7 @@ import { ReminderDialog } from "@/components/ReminderDialog";
 import { SignInDialog } from "@/components/SignInDialog";
 import { WriteButton } from "@/components/WriteButton";
 import { WriteDialog } from "@/components/WriteDialog";
+import { YearWordDialog } from "@/components/YearWordDialog";
 import type { AppContext } from "@/hooks/use-app";
 import { usePostNews } from "@/hooks/use-post-news";
 import { useProfile } from "@/hooks/use-profile";
@@ -31,6 +32,7 @@ export const Layout = () => {
   const [signInOpen, setSignInOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [yearWordOpen, setYearWordOpen] = useState(false);
   const [reminder, setReminder] = useState(() => readSetting("reminder"));
   const context: AppContext = {
     own,
@@ -40,6 +42,7 @@ export const Layout = () => {
     openSignIn: () => setSignInOpen(true),
     hasReminder: reminder !== "",
     openReminder: () => setReminderOpen(true),
+    openYearWord: () => setYearWordOpen(true),
     openFeedback: () => setFeedbackOpen(true),
   };
 
@@ -109,6 +112,7 @@ export const Layout = () => {
       />
       <SignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+      <YearWordDialog open={yearWordOpen} onOpenChange={setYearWordOpen} own={own.confessions} />
       <InstallDialog />
       <WriteDialog
         open={writing.open}
