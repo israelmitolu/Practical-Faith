@@ -168,6 +168,10 @@ calls these images. `draw.ts` draws the cards, the preview and the shared file o
 the words and shades it just enough to read them on any picture, including someone's own
 photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.
 
+`Daylight` lights the top of home with the colours of the shown card's picture, blurred. Its
+strength in `index.css` was measured against every picture, so that words on it stay readable:
+check again after adding a very dark or very bright one.
+
 On home they're a stack of cards, moved by `useDeck`: one number says which card is at the
 front and how far it has got. Today's is special. `TodaysCard` draws the picture without its
 words and lays real text in the same place, so that it can be marked.

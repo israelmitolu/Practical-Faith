@@ -38,6 +38,8 @@
     --heart: 206 38 84;
     --radius: 0.75rem;
     --water: #4c9fcf;
+    --daylight: 0.34;
+    --daylight-colour: saturate(1.9) brightness(1.35);
 
     --glass: 244 248 244;
     --glass-light: 255 255 255;
@@ -64,6 +66,8 @@
     --destructive: 255 160 147;
     --heart: 255 128 160;
     --water: #6fb6dd;
+    --daylight: 0.36;
+    --daylight-colour: saturate(1.6) brightness(0.75);
 
     --glass: 30 50 44;
     --glass-light: 214 240 228;
@@ -247,6 +251,49 @@
   .count-roll {
     display: inline-block;
     animation: count-roll 300ms cubic-bezier(0.3, 1.35, 0.45, 1) both;
+  }
+
+  /* Quiet words need more ink where the light falls. */
+  .in-daylight {
+    --muted-foreground: 42 56 50;
+  }
+
+  .dark .in-daylight {
+    --muted-foreground: 214 226 219;
+  }
+
+  /*
+   * How strong it is keeps words on it readable, whichever picture it comes from.
+   * It's wider than the page's column, and the layout clips what runs over.
+   */
+  .daylight {
+    position: absolute;
+    z-index: -1;
+    top: -12rem;
+    bottom: -5rem;
+    left: 50%;
+    width: 100vw;
+    translate: -50% 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(black 45%, transparent);
+    mask-image: linear-gradient(black 45%, transparent);
+  }
+
+  .daylight > img {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(56px) var(--daylight-colour);
+    opacity: var(--daylight);
+    transition: opacity 700ms ease-out;
+  }
+
+  .daylight > img.opacity-0 {
+    opacity: 0;
   }
 
   /* A word on a highlighter stroke. */
@@ -707,7 +754,8 @@
   }
 
   .nav-ink,
-  .pill-run {
+  .pill-run,
+  .daylight > img {
     transition: none;
   }
 }

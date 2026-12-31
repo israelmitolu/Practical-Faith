@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
@@ -33,12 +33,13 @@ const Home = () => {
   const today = useToday();
   const { profile } = useApp();
   const special = specialDay(fromDayKey(today));
+  const hello = (special?.greeting ?? greeting()) + (profile.name && `, ${profile.name}`);
   // The first visit of the day, the greeting is written out as it appears.
   const [writing] = useState(() => readSetting("greeted") !== today);
   useEffect(() => writeSetting("greeted", today), [today]);
 
   return (
-    <div className="space-y-12 md:space-y-20">
+    <div className="space-y-16 md:space-y-28">
       <TodaysConfession
         key={today}
         today={today}
@@ -46,18 +47,19 @@ const Home = () => {
           <>
             <h1
               className={cn(
-                "font-hand text-[1.625rem] leading-tight md:text-4xl lg:text-5xl",
+                "text-balance font-hand leading-[1.15] max-md:text-[clamp(1.625rem,var(--one-line),2.125rem)] md:text-5xl md:leading-[1.15] lg:text-[4.25rem] lg:leading-[1.15]",
                 writing && "write-in"
               )}
+              // On a phone it takes one line if it can. A letter is about half as wide as it's tall.
+              style={{ "--one-line": `${172 / hello.length}vw` } as CSSProperties}
             >
-              {special?.greeting ?? greeting()}
-              {profile.name && `, ${profile.name}`}
+              {hello}
             </h1>
-            <p className="text-muted-foreground md:mt-1">
+            <p className="mt-0.5 text-muted-foreground md:mt-3 md:text-xl">
               {longDate.format(fromDayKey(today))}
             </p>
             {special?.note && (
-              <p className="mt-2 text-balance text-muted-foreground">{special.note}</p>
+              <p className="mt-2 text-balance text-muted-foreground md:text-lg">{special.note}</p>
             )}
           </>
         }
@@ -66,7 +68,7 @@ const Home = () => {
       <YearWord on="home" />
 
       <section>
-        <div className="mb-3 flex items-center justify-between gap-4 md:mb-6">
+        <div className="mb-4 flex items-center justify-between gap-4 md:mb-8">
           <h2 className="heading">How do you feel today?</h2>
           <Link to="/explore" className={cn(linkClass, "shrink-0")}>
             Explore all
