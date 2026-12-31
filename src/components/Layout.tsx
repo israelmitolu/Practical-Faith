@@ -65,6 +65,7 @@ export const Layout = () => {
       style={{ "--mark": ink } as CSSProperties}
     >
       <Header
+        inDaylight={pathname === "/"}
         avatar={profile.avatar}
         onOpenProfile={() => setProfileOpen(true)}
       />

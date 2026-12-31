@@ -2,7 +2,7 @@ import "./fonts.css";
 import { LOGO } from "@/components/Logo";
 import { HOME } from "@/lib/address";
 import { categoriesOf } from "@/lib/data";
-import { fitText } from "@/lib/fit-text";
+import { fitText, fitTogether } from "@/lib/fit-text";
 import { seedFrom, strokePath } from "@/lib/marker";
 import { plain } from "@/lib/rich-text";
 import type { Around } from "@/lib/share";
@@ -26,10 +26,16 @@ import { pictureUrl } from "./pictures";
  */
 
 const SMALL = '"Figtree Variable"';
-const FOOT = 46;
+/** The app's address at the bottom: there to be read, but not to pull at the eye. */
+const ADDRESS = 25;
+const FOOT = 36;
 /** The words under a theme, and the room between them. */
 const SUPPORT_LEADING = 1.42;
 const SUPPORT_GAP = 36;
+/** A scripture's reference: its size, how far it is below the words, and the room it takes. */
+const REFERENCE = { size: 36, drop: 74, room: 92 };
+/** The same in smaller letters. */
+const SMALL_REFERENCE = { size: 28, drop: 36, room: 48 };
 /** A theme, not a sentence. */
 const SHORT = 60;
 
@@ -124,7 +130,7 @@ export const drawPicture = async ({
   shape,
   photo,
   title,
-  support,
+  support = [],
   width: outputWidth = SHAPES[shape].width,
   wordless = false,
 }: Options): Promise<{ canvas: HTMLCanvasElement; words: Words }> => {
@@ -132,7 +138,9 @@ export const drawPicture = async ({
   const font: Font = FONTS[design.font];
   const fontAt = (size: number) => `${font.style} ${size}px "${font.family}"`.trim();
   const typed = tidy(confession.text);
-  const under = support ? tidy(support.text) : "";
+  const referenceOf = (from: Confession) => (isBuiltIn(from) ? from.scripture : "");
+  const scripture = referenceOf(confession);
+  const under = support.map((from) => ({ text: tidy(from.text), scripture: referenceOf(from) }));
   const text = font.capitals ? typed.toLocaleUpperCase() : typed;
 
   const url = pictureUrl(design.background, outputWidth);
@@ -140,7 +148,7 @@ export const drawPicture = async ({
   const [image] = await Promise.all([
     url ? loadImage(url).catch(() => null) : null,
     document.fonts.load(fontAt(40), `${text}…`).catch(() => {}),
-    document.fonts.load(`40px ${SMALL}`, `${title ?? ""}${under} `).catch(() => {}),
+    document.fonts.load(`40px ${SMALL}`, `${title ?? ""}${under.map(({ text }) => text).join("")} `).catch(() => {}),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -151,28 +159,35 @@ export const drawPicture = async ({
   ctx.imageSmoothingQuality = "high";
   ctx.scale(scale, scale);
 
-  const source = support ?? confession;
-  const scripture = isBuiltIn(source) ? source.scripture : "";
   const smallAt = (size: number) => `500 ${size}px ${SMALL}`;
   const measureIn = (fontFor: (size: number) => string) => (line: string, at: number) => {
     ctx.font = fontFor(at);
     return ctx.measureText(line).width;
   };
   const foot = height - top;
-  const supporting = under
-    ? fitText({
-        text: under,
-        width: width - margin * 2,
-        height: (height - top * 2) * 0.42,
-        max: 42,
-        min: 30,
-        leading: SUPPORT_LEADING,
-        measure: measureIn(smallAt),
-      })
-    : { size: 0, lines: [] };
+  // Scriptures under another need to leave it more room than those under a theme.
+  const underTheme = typed.length <= SHORT;
+  const small = under.length > 1 || !underTheme;
+  const supporting = fitTogether({
+    texts: under.map(({ text }) => text),
+    width: width - margin * 2,
+    height: (height - top * 2) * (underTheme ? 0.44 : 0.26),
+    max: !small ? 42 : underTheme ? 38 : 32,
+    min: small ? 28 : 30,
+    leading: SUPPORT_LEADING,
+    measure: measureIn(smallAt),
+  });
   const supportStep = supporting.size * SUPPORT_LEADING;
-  const supportTall = under ? SUPPORT_GAP + supporting.lines.length * supportStep : 0;
-  const below = supportTall + (scripture ? 92 : 0);
+  const reference = small ? SMALL_REFERENCE : REFERENCE;
+  let below = scripture ? REFERENCE.room : 0;
+  /** What's under the words, and how far below them each part starts. */
+  const parts = under.map((part, i) => {
+    const from = below + SUPPORT_GAP;
+    const lines = supporting.lines[i];
+    const to = from + lines.length * supportStep;
+    below = to + (part.scripture ? reference.room : 0);
+    return { lines, from, to, scripture: part.scripture };
+  });
   const above = title ? 96 : 0;
   const space = foot - top - FOOT - 70 - below - above;
   const fit = (max: number, min: number) =>
@@ -279,24 +294,32 @@ export const drawPicture = async ({
     ctx.fillText(title, x, start - 48, width - margin * 2);
   }
 
-  ctx.font = `500 36px ${SMALL}`;
+  const end = start + tall;
+  const refer = (to: string, y: number, { size, drop }: typeof REFERENCE) => {
+    ctx.font = smallAt(size);
+    ctx.fillStyle = quiet;
+    ctx.fillText(to, x, y + drop, width - margin * 2);
+  };
+  if (scripture) refer(scripture, end, REFERENCE);
+  for (const part of parts) {
+    ctx.font = smallAt(supporting.size);
+    ctx.fillStyle = ink;
+    part.lines.forEach((line, i) =>
+      ctx.fillText(line, x, end + part.from + (i + 0.5) * supportStep + supporting.size * 0.33)
+    );
+    if (part.scripture) refer(part.scripture, end + part.to, reference);
+  }
   ctx.fillStyle = quiet;
-  if (scripture) ctx.fillText(scripture, x, start + tall + supportTall + 74, width - margin * 2);
-  ctx.font = smallAt(supporting.size);
-  ctx.fillStyle = ink;
-  supporting.lines.forEach((line, i) =>
-    ctx.fillText(line, x, start + tall + SUPPORT_GAP + (i + 0.5) * supportStep + supporting.size * 0.33)
-  );
 
   const host = new URL(HOME).host;
-  ctx.font = `500 32px ${SMALL}`;
+  ctx.font = smallAt(ADDRESS);
   ctx.textAlign = "left";
   const long = ctx.measureText(host).width;
-  const left = centred ? (width - long - 58) / 2 : margin;
-  ctx.fillText(host, left + 58, foot - 10);
+  const left = centred ? (width - long - ADDRESS * 1.8) / 2 : margin;
+  ctx.fillText(host, left + ADDRESS * 1.8, foot - ADDRESS * 0.3);
   ctx.save();
-  ctx.translate(left, foot - 42);
-  ctx.scale(0.96, 0.96);
+  ctx.translate(left, foot - ADDRESS * 1.3);
+  ctx.scale(ADDRESS * 0.03, ADDRESS * 0.03);
   ctx.translate(-7, -12);
   ctx.fillStyle = logo;
   ctx.fill(new Path2D(LOGO));

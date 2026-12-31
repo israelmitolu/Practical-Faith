@@ -12,14 +12,14 @@ export interface Around {
   /** A line over the words, such as "My word for 2027". */
   title?: string;
   /** What's under them, in smaller letters. */
-  support?: Confession;
+  support?: Confession[];
 }
 
 /** The confession, its scripture when it has one, and a link back to the app. */
-export const getShareText = (confession: Confession, { title, support }: Around = {}): string =>
+export const getShareText = (confession: Confession, { title, support = [] }: Around = {}): string =>
   [
     title ? `${title}: ${quote(confession)}` : quote(confession),
-    ...(support ? [quote(support)] : []),
+    ...support.map(quote),
     HOME,
   ].join("\n\n");
 

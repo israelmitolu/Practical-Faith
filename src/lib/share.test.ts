@@ -20,10 +20,11 @@ it("shares a personal confession without a missing scripture", () => {
   expect(text).toBe(`"Line one\nLine two"\n\n${HOME}`);
 });
 
-it("shares a word for the year with its theme and scripture", () => {
-  const [support] = confessions;
+it("shares a word for the year with its theme and scriptures", () => {
+  const support = confessions.slice(0, 2);
+  const [first, second] = support;
   const theme = { id: "t", text: "The Becoming", categories: [], createdAt: "" };
   expect(getShareText(theme, { title: "My word for 2027", support })).toBe(
-    `My word for 2027: "The Becoming"\n\n"${support.text}" - ${support.scripture}\n\n${HOME}`
+    `My word for 2027: "The Becoming"\n\n"${first.text}" - ${first.scripture}\n\n"${second.text}" - ${second.scripture}\n\n${HOME}`
   );
 });

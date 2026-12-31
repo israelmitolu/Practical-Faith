@@ -87,7 +87,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
 | `hearted`          | Verses they've hearted, for reading offline. The account has the real list |
-| `year_word`        | The year, the id of a scripture or `-`, and a theme, such as `2027 isaiah-43-1-2 The Becoming` |
+| `year_word`        | The year, up to three scriptures' ids or `-`, and a theme, such as `2027 isaiah-43-1-2,joshua-1-9 The Becoming` |
 | `notes_read`       | When the latest note about their posts that they've read was written |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
@@ -119,10 +119,10 @@ couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
 
 ## My word for the year
 
-Someone can hold on to a theme for a year, a confession or verse, or a theme with one under it. `lib/year-word.ts` says which year
+Someone can hold on to a theme for a year, up to three confessions or verses, or a theme with them under it. `lib/year-word.ts` says which year
 it's for and when to bring it up: on Home from 26 December to the end of January, and on Mine
 the rest of the year. In that season it's also offered in the celebration after confessing the
-day. Once chosen it stays on Home until the year is over. Only a confession's id is saved,
+day. Once chosen it stays on Home until the year is over. Only ids are saved,
 so an edit to their own words shows there too. If the account has no `word` column yet, the word
 stays on the device and everything else still syncs.
 
@@ -167,6 +167,10 @@ such as New Year's Day, have words of their own in `lib/special-days.ts`. The ap
 calls these images. `draw.ts` draws the cards, the preview and the shared file on a canvas. It measures what's behind
 the words and shades it just enough to read them on any picture, including someone's own
 photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.
+
+`Daylight` lights the top of home with the colours of the shown card's picture, blurred. Its
+strength in `index.css` was measured against every picture, so that words on it stay readable:
+check again after adding a very dark or very bright one.
 
 On home they're a stack of cards, moved by `useDeck`: one number says which card is at the
 front and how far it has got. Today's is special. `TodaysCard` draws the picture without its

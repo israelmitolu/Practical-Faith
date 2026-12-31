@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitText } from "./fit-text";
+import { fitText, fitTogether } from "./fit-text";
 
 /** Every letter is half as wide as it is tall. */
 const measure = (text: string, size: number) => text.length * size * 0.5;
@@ -43,5 +43,31 @@ describe("fitText", () => {
     const { size, lines } = fitText({ ...room, text });
     expect(lines.join("")).toBe(text);
     expect(lines.every((line) => measure(line, size) <= 800)).toBe(true);
+  });
+});
+
+describe("fitTogether", () => {
+  const long = "I walk by faith and not by sight ".repeat(40).trim();
+  const rows = (lines: string[][]) => lines.flat().length;
+
+  it("sets everything at the size that suits it all", () => {
+    const texts = ["I am healed", long.slice(0, 319)];
+    const { size, lines } = fitTogether({ ...room, texts });
+    expect(lines.map((part) => part.join(" "))).toEqual(texts);
+    expect(rows(lines) * size * 1.3).toBeLessThanOrEqual(1000);
+    expect(size).toBeLessThan(100);
+  });
+
+  it("cuts the long ones when there isn't room, and keeps the short ones whole", () => {
+    const { size, lines } = fitTogether({ ...room, height: 400, texts: [long, "I am healed", long] });
+    expect(size).toBe(30);
+    expect(lines[1]).toEqual(["I am healed"]);
+    expect(lines[0].at(-1)).toMatch(/…$/);
+    expect(lines[2].at(-1)).toMatch(/…$/);
+    expect(rows(lines)).toBe(10);
+  });
+
+  it("has nothing to say about nothing", () => {
+    expect(fitTogether({ ...room, texts: [] }).lines).toEqual([]);
   });
 });

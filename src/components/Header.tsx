@@ -10,11 +10,13 @@ import { useScrollState } from "@/hooks/use-scroll-state";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
+  /** The top of the home page has the day's light on it. */
+  inDaylight: boolean;
   avatar: string;
   onOpenProfile: () => void;
 }
 
-export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
+export const Header = ({ inDaylight, avatar, onOpenProfile }: HeaderProps) => {
   const { scrolled, down } = useScrollState();
   // Toasts come out below it while it's there. See index.css.
   useEffect(() => {
@@ -26,6 +28,7 @@ export const Header = ({ avatar, onOpenProfile }: HeaderProps) => {
       className={cn(
         "pointer-events-none sticky top-0 z-40 px-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] transition-transform duration-300 ease-out motion-reduce:transition-none md:px-4",
         // Out of the way while reading on a phone. Back as soon as they turn around.
+        inDaylight && "in-daylight",
         down && "max-md:[&:not(:focus-within)]:-translate-y-full"
       )}
     >

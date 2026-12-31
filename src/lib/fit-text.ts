@@ -72,3 +72,39 @@ export const fitText = ({ text, width, height, max, min, leading, measure }: Roo
   }
   return { size, lines };
 };
+
+/**
+ * Sets several texts at one size, as large as they can all be in a space. If they don't fit
+ * at the smallest, the long ones give way to the short ones.
+ */
+export const fitTogether = ({
+  texts,
+  height,
+  max,
+  min,
+  leading,
+  ...rest
+}: Omit<Room, "text"> & { texts: string[] }): { size: number; lines: string[][] } => {
+  const at = (size: number, rows: number[]) =>
+    texts.map(
+      (text, i) =>
+        fitText({ ...rest, text, leading, max: size, min: size, height: rows[i] * size * leading })
+          .lines
+    );
+  const free = texts.map(() => Infinity);
+  for (let size = max; ; size = Math.max(min, size - 2)) {
+    const lines = at(size, free);
+    let left = Math.floor(height / (size * leading));
+    if (lines.reduce((sum, { length }) => sum + length, 0) <= left) return { size, lines };
+    if (size > min) continue;
+
+    const rows = lines.map(({ length }) => length);
+    const shortestFirst = rows.map((_, i) => i).sort((a, b) => rows[a] - rows[b]);
+    shortestFirst.forEach((i, done) => {
+      rows[i] = Math.max(1, Math.min(rows[i], Math.floor(left / (texts.length - done))));
+      left -= rows[i];
+    });
+    // Half a row more, so that rounding can't lose one.
+    return { size, lines: at(size, rows.map((row) => row + 0.5)) };
+  }
+};
