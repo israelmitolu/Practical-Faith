@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ConfessionList } from "@/components/ConfessionList";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
 import { TodaysConfession } from "@/components/TodaysConfession";
@@ -11,8 +10,6 @@ import { fromDayKey } from "@/lib/date";
 import { specialDay } from "@/lib/special-days";
 import { readSetting, writeSetting } from "@/lib/storage";
 import { cn } from "@/lib/utils";
-
-const RECENT = 4;
 
 const greeting = () => {
   const hour = new Date().getHours();
@@ -33,7 +30,7 @@ const linkClass =
 const Home = () => {
   useTitle();
   const today = useToday();
-  const { own, profile } = useApp();
+  const { profile } = useApp();
   const special = specialDay(fromDayKey(today));
   // The first visit of the day, the greeting is written out as it appears.
   const [writing] = useState(() => readSetting("greeted") !== today);
@@ -76,20 +73,6 @@ const Home = () => {
       </section>
 
       <InstallPrompt />
-
-      {own.confessions.length > 0 && (
-        <section>
-          <div className="mb-5 md:mb-7 flex items-center justify-between gap-4">
-            <h2 className="heading">Your confessions</h2>
-            {own.confessions.length > RECENT && (
-              <Link to="/mine" className={linkClass}>
-                See all {own.confessions.length}
-              </Link>
-            )}
-          </div>
-          <ConfessionList confessions={own.confessions.slice(0, RECENT)} />
-        </section>
-      )}
     </div>
   );
 };
