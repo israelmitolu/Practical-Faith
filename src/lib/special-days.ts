@@ -8,6 +8,8 @@ import type { BuiltInConfession } from "./types";
 export interface SpecialDay {
   /** Said in place of "Good morning". */
   greeting?: string;
+  /** Said under the date. */
+  note?: string;
   confession?: BuiltInConfession;
   /** The id of a picture in picture/pictures.ts. */
   picture?: string;
@@ -25,6 +27,9 @@ const specialDays: Record<string, SpecialDay> = {
       moods: ["hopeful", "grateful", "joyful"],
     },
     picture: "shooting-star",
+  },
+  "12-31": {
+    note: "The last day of the year. Thank God for how far He's brought you.",
   },
 };
 

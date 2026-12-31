@@ -58,6 +58,9 @@ const Home = () => {
             <p className="text-muted-foreground md:mt-1">
               {longDate.format(fromDayKey(today))}
             </p>
+            {special?.note && (
+              <p className="mt-2 text-balance text-muted-foreground">{special.note}</p>
+            )}
           </>
         }
       />
