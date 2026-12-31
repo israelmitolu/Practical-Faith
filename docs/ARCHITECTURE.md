@@ -87,6 +87,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
 | `hearted`          | Verses they've hearted, for reading offline. The account has the real list |
+| `year_word`        | The year and the id of their word for it, such as `2027 psalm-65-11` |
 | `notes_read`       | When the latest note about their posts that they've read was written |
 | `theme`            | `light`, `dark` or `system`       |
 | `account_session`  | Supabase session, when signed in  |
@@ -115,6 +116,14 @@ Supabase code is a separate file that loads only for people who sign in.
 
 Signing out removes a person's things from the device, unless their latest changes
 couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
+
+## My word for the year
+
+Someone can hold on to one confession or verse for a year. `lib/year-word.ts` says which year
+it's for and when to bring it up: on Home from 26 December to the end of January, and on Mine
+the rest of the year. Once chosen it stays on Home until the year is over. Only its id is saved,
+so an edit to their own words shows there too. If the account has no `word` column yet, the word
+stays on the device and everything else still syncs.
 
 ## Public posts
 

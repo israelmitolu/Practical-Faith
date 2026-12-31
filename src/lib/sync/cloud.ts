@@ -42,12 +42,21 @@ const toIso = (value: string | null) => {
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 };
 
+/** Undefined when the project hasn't had the migration for it, so that the rest still syncs. */
+const readWord = async () => {
+  const { data, error } = await client.from("profiles").select("word");
+  if (error?.code === "42703") return undefined;
+  if (error) throw error;
+  return (data[0]?.word as string | undefined) ?? "";
+};
+
 /** What the signed-in person's account holds. */
 export const pull = async (): Promise<Saved> => {
-  const [confessions, days, profiles] = await Promise.all([
+  const [confessions, days, profiles, word] = await Promise.all([
     readAll<ConfessionRow>("confessions", "id,text,categories,created_at", "id"),
     readAll<{ day: string }>("confessed_days", "day", "day"),
     readAll<{ name: string; avatar: string }>("profiles", "name,avatar", "user_id"),
+    readWord(),
   ]);
   return {
     confessions: confessions.map(
@@ -59,6 +68,7 @@ export const pull = async (): Promise<Saved> => {
     days: days.map(({ day }) => day),
     name: profiles[0]?.name ?? "",
     avatar: profiles[0]?.avatar ?? "",
+    word,
   };
 };
 
@@ -98,6 +108,12 @@ export const push = async (userId: string, changes: Changes) => {
     const { error } = await client
       .from("profiles")
       .upsert({ user_id: userId, ...changes.profile });
+    if (error) throw error;
+  }
+  if (changes.word !== null) {
+    const { error } = await client
+      .from("profiles")
+      .upsert({ user_id: userId, word: changes.word });
     if (error) throw error;
   }
 };

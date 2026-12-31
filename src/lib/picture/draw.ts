@@ -46,6 +46,8 @@ interface Options {
   shape: Shape;
   /** Their own photo, when that's the background. */
   photo?: ImageBitmap | null;
+  /** A line over the words, such as "My word for 2027". */
+  title?: string;
   /** How wide to draw it, in pixels. */
   width?: number;
   /** Leave the words out, for a page that lays its own over the picture. */
@@ -115,6 +117,7 @@ export const drawPicture = async ({
   design,
   shape,
   photo,
+  title,
   width: outputWidth = SHAPES[shape].width,
   wordless = false,
 }: Options): Promise<{ canvas: HTMLCanvasElement; words: Words }> => {
@@ -143,7 +146,8 @@ export const drawPicture = async ({
   const scripture = isBuiltIn(confession) ? confession.scripture : "";
   const foot = height - top;
   const below = scripture ? 92 : 0;
-  const space = foot - top - FOOT - 70 - below;
+  const above = title ? 96 : 0;
+  const space = foot - top - FOOT - 70 - below - above;
   const fit = (max: number, min: number) =>
     fitText({
       text,
@@ -163,7 +167,7 @@ export const drawPicture = async ({
 
   const step = size * font.leading;
   const tall = lines.length * step;
-  const start = top + (space - tall) * { top: 0, middle: 0.5, bottom: 1 }[design.place];
+  const start = top + above + (space - tall) * { top: 0, middle: 0.5, bottom: 1 }[design.place];
   const centred = design.align === "center";
   const x = centred ? width / 2 : margin;
   const baseline = (line: number) => start + (line + 0.5) * step + size * font.drop;
@@ -185,7 +189,7 @@ export const drawPicture = async ({
     const { rgb, on } = INKS[design.ink];
     const look = (y: number, tallness: number) =>
       sample(canvas, scale, { x: margin, y, width: width - margin * 2, height: tallness });
-    const wordsOn = look(start, tall + below);
+    const wordsOn = look(start - above, above + tall + below);
     const shade = shadeOf(wordsOn, on);
     const behindWords = shadeNeeded(wordsOn, rgb, shade);
     const behindFoot = shadeNeeded(look(foot - FOOT, FOOT), rgb, shade);
@@ -195,8 +199,8 @@ export const drawPicture = async ({
     const stop = (y: number, amount: number) =>
       gradient.addColorStop(Math.min(1, Math.max(0, y / height)), css(shade, amount));
     stop(0, edge);
-    stop(start - 170, edge);
-    stop(start - 10, behindWords);
+    stop(start - above - 170, edge);
+    stop(start - above - 10, behindWords);
     stop(start + tall + below, behindWords);
     const gap = foot - FOOT - 10;
     if (gap > start + tall + below + 170) stop(start + tall + below + 170, edge);
@@ -239,6 +243,11 @@ export const drawPicture = async ({
     ctx.shadowBlur = size * 0.35 * scale;
   }
   if (!wordless) lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
+
+  if (title) {
+    ctx.font = `600 42px ${SMALL}`;
+    ctx.fillText(title, x, start - 48, width - margin * 2);
+  }
 
   ctx.font = `500 36px ${SMALL}`;
   ctx.fillStyle = quiet;

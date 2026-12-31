@@ -103,6 +103,7 @@ describe("confessions", () => {
         addDays: [],
         removeDays: [],
         profile: null,
+        word: null,
       });
     }
   });
@@ -133,5 +134,33 @@ describe("days and profile", () => {
   it("can clear a name", () => {
     const last = saved({ name: "Ada" });
     expect(merge(saved(), last, last).result.name).toBe("");
+  });
+});
+
+describe("the word for the year", () => {
+  const [old, mine, theirs] = ["2026 faith-1", "2027 psalm-65-11", "2027 joshua-1-9"];
+  const word = (local?: string, last?: string | null, remote?: string) => {
+    const before = last === null ? null : saved({ word: last });
+    const { result, changes } = merge(saved({ word: local }), before, saved({ word: remote }));
+    return [result.word, changes.word];
+  };
+
+  it("follows whichever side changed it, and can be removed", () => {
+    expect(word(mine, old, old)).toEqual([mine, mine]);
+    expect(word(old, old, theirs)).toEqual([theirs, null]);
+    expect(word("", old, old)).toEqual(["", ""]);
+    expect(word(old, old, "")).toEqual(["", null]);
+  });
+
+  it("keeps the later year's the first time, and the account's for the same year", () => {
+    expect(word("", null, theirs)).toEqual([theirs, null]);
+    expect(word(mine, null, "")).toEqual([mine, mine]);
+    expect(word(mine, null, old)).toEqual([mine, mine]);
+    expect(word(mine, null, theirs)).toEqual([theirs, null]);
+  });
+
+  it("stays on the device while the account can't keep it, then goes up", () => {
+    expect(word(mine, undefined, undefined)).toEqual([mine, null]);
+    expect(word(mine, undefined, "")).toEqual([mine, mine]);
   });
 });

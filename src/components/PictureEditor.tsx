@@ -101,9 +101,11 @@ const Choices = <T extends string>({
 const PictureEditor = ({
   confession,
   design: initial,
+  title,
 }: {
   confession: Confession;
   design?: Design;
+  title?: string;
 }) => {
   const [number, setNumber] = useState(() => seedFrom(confession.id));
   const [design, setDesign] = useState(() => initial ?? designFor(number));
@@ -128,7 +130,7 @@ const PictureEditor = ({
     let url = "";
     let timer: ReturnType<typeof setTimeout> | undefined;
     setReady(false);
-    drawPicture({ confession, design, shape, photo })
+    drawPicture({ confession, design, shape, photo, title })
       .then(({ canvas }) => {
         if (left) return;
         canvas.className = "h-full w-full";
@@ -149,7 +151,7 @@ const PictureEditor = ({
       clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [confession, design, shape, photo]);
+  }, [confession, design, shape, photo, title]);
 
   // Brings the chosen picture into view, at first and after a shuffle.
   useEffect(() => {

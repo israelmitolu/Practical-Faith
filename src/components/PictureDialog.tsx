@@ -15,6 +15,7 @@ export const PictureDialog = ({
   onOpenChange,
   confession,
   design,
+  title,
   returnTo,
 }: {
   open: boolean;
@@ -22,6 +23,8 @@ export const PictureDialog = ({
   confession: Confession;
   /** What to start from. Left out, the confession gets one of its own. */
   design?: Design;
+  /** Goes on the image, over the words. */
+  title?: string;
   /** What to focus afterwards. A menu item that opened this is gone by then. */
   returnTo: RefObject<HTMLElement>;
 }) => (
@@ -38,7 +41,7 @@ export const PictureDialog = ({
         <DialogTitle>Share image</DialogTitle>
       </DialogHeader>
       <Suspense fallback={<div className="h-[34rem] max-h-[72dvh]" />}>
-        <PictureEditor confession={confession} design={design} />
+        <PictureEditor confession={confession} design={design} title={title} />
       </Suspense>
     </DialogContent>
   </Dialog>

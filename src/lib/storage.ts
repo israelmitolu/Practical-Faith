@@ -27,6 +27,8 @@ const SETTINGS = {
   notesRead: "notes_read",
   /** The verses they've hearted, for reading offline. The account has the real list. */
   hearted: "hearted",
+  /** Their word for the year, such as "2027 psalm-65-11". */
+  word: "year_word",
 };
 
 type Setting = keyof typeof SETTINGS;
@@ -37,6 +39,7 @@ const PERSONAL: string[] = [
   SETTINGS.confessedDays,
   SETTINGS.name,
   SETTINGS.avatar,
+  SETTINGS.word,
 ];
 
 const listeners = new Set<() => void>();
@@ -150,14 +153,16 @@ export const readSaved = (): Saved => ({
   days: readConfessedDays(),
   name: readSetting("name"),
   avatar: readSetting("avatar"),
+  word: readSetting("word"),
 });
 
 /** Throws if the browser refuses, so that sync never mistakes it for a deletion. */
-export const writeSaved = ({ confessions, days, name, avatar }: Saved) => {
+export const writeSaved = ({ confessions, days, name, avatar, word = "" }: Saved) => {
   if (!writeConfessions(confessions)) throw new Error("Storage is full or blocked");
   writeConfessedDays(days);
   writeSetting("name", name);
   writeSetting("avatar", avatar);
+  writeSetting("word", word);
   if (readConfessedDays().length !== days.length) {
     throw new Error("Storage is full or blocked");
   }

@@ -8,12 +8,13 @@ const saved = (part: Partial<Saved> = {}): Saved => ({
   days: [],
   name: "",
   avatar: "",
+  word: "",
   ...part,
 });
 const pack = (value: unknown) => `#moved=${encodeURIComponent(JSON.stringify(value))}`;
 
 describe("moving from an old address", () => {
-  const old = saved({ confessions: [c("1")], days: ["2026-12-19"], name: "Ọlá 🙌", avatar: "x" });
+  const old = saved({ confessions: [c("1")], days: ["2026-12-19"], name: "Ọlá 🙌", avatar: "x", word: "2027 joshua-1-9" });
 
   it("brings everything to an empty address", () => {
     expect(unpack(pack(old), null, saved())?.result).toEqual(old);
@@ -37,7 +38,7 @@ describe("moving from an old address", () => {
   });
 
   it("ignores anything it can't read", () => {
-    for (const bad of ["#moved=%", "#moved={", pack(null), pack({ ...old, confessions: [1] })]) {
+    for (const bad of ["#moved=%", "#moved={", pack(null), pack({ ...old, confessions: [1] }), pack({ ...old, word: 1 })]) {
       expect(unpack(bad, null, saved())).toBeNull();
     }
   });

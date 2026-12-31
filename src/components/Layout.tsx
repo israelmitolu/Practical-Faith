@@ -25,9 +25,11 @@ export const Layout = () => {
   const own = useUserConfessions();
   const profile = useProfile();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [writing, setWriting] = useState<{ open: boolean; confession?: UserConfession }>({
-    open: false,
-  });
+  const [writing, setWriting] = useState<{
+    open: boolean;
+    confession?: UserConfession;
+    onSaved?: (id: string) => void;
+  }>({ open: false });
   const [signInOpen, setSignInOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -36,7 +38,7 @@ export const Layout = () => {
     own,
     profile,
     openProfile: () => setProfileOpen(true),
-    openWrite: (confession) => setWriting({ open: true, confession }),
+    openWrite: (confession, onSaved) => setWriting({ open: true, confession, onSaved }),
     openSignIn: () => setSignInOpen(true),
     hasReminder: reminder !== "",
     openReminder: () => setReminderOpen(true),
@@ -113,6 +115,7 @@ export const Layout = () => {
       <WriteDialog
         open={writing.open}
         confession={writing.confession}
+        onSaved={writing.onSaved}
         onOpenChange={(open) => setWriting((current) => ({ ...current, open }))}
         own={own}
         profile={profile}

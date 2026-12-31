@@ -21,8 +21,8 @@ const Privacy = () => {
       <div className="space-y-12">
         <Section title="Without an account">
           <p>
-            Your name, avatar or photo, confessions and the days you've confessed stay on
-            your device. They are never sent to us. Clearing your browser's data deletes them.
+            Your name, avatar or photo, confessions, word for the year and the days you've
+            confessed stay on your device. They are never sent to us. Clearing your browser's data deletes them.
           </p>
         </Section>
 
@@ -109,7 +109,7 @@ const Privacy = () => {
             </a>
             , where everything is public, so leave personal details out.
           </p>
-          <p className="text-muted-foreground">Last updated 21 December 2026.</p>
+          <p className="text-muted-foreground">Last updated 31 December 2026.</p>
         </Section>
       </div>
     </div>

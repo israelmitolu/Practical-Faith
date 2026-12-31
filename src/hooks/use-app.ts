@@ -7,8 +7,8 @@ export interface AppContext {
   own: ReturnType<typeof useUserConfessions>;
   profile: Profile;
   openProfile: () => void;
-  /** Opens the editor, on something they wrote or on a clean page. */
-  openWrite: (confession?: UserConfession) => void;
+  /** Opens the editor, on something they wrote or on a clean page. `onSaved` gets its id. */
+  openWrite: (confession?: UserConfession, onSaved?: (id: string) => void) => void;
   openSignIn: () => void;
   /** Whether a daily reminder was added from this device. */
   hasReminder: boolean;
