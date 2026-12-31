@@ -6,6 +6,11 @@ export interface Saved {
   days: string[];
   name: string;
   avatar: string;
+  /**
+   * Their word for the year. Undefined where it couldn't be kept: in an account without the
+   * column for it, or in what an older version of the app saved.
+   */
+  word?: string;
 }
 
 /** What has to change in the account to match the result. */
@@ -15,6 +20,7 @@ export interface Changes {
   addDays: string[];
   removeDays: string[];
   profile: { name: string; avatar: string } | null;
+  word: string | null;
 }
 
 const same = (a?: UserConfession, b?: UserConfession) =>
@@ -39,6 +45,13 @@ const byId = (confessions: UserConfession[]) => {
 const pick = (local: string, last: string | undefined, remote: string) => {
   if (last === undefined) return remote || local;
   return local === last ? remote : local;
+};
+
+/** As above, except that the first time, the word for the later year is kept. */
+const pickWord = (local = "", last: string | undefined, remote: string | undefined) => {
+  if (remote === undefined) return local;
+  if (last !== undefined) return pick(local, last, remote);
+  return remote.slice(0, 4) >= local.slice(0, 4) ? remote : local;
 };
 
 /**
@@ -102,7 +115,9 @@ export const merge = (local: Saved, last: Saved | null, remote: Saved) => {
   const name = pick(local.name, last?.name, remote.name);
   const avatar = pick(local.avatar, last?.avatar, remote.avatar) || local.avatar;
 
-  const result: Saved = { confessions, days, name, avatar };
+  const word = pickWord(local.word, last?.word, remote.word);
+
+  const result: Saved = { confessions, days, name, avatar, word };
   const changes: Changes = {
     saveConfessions,
     removeConfessions,
@@ -110,6 +125,7 @@ export const merge = (local: Saved, last: Saved | null, remote: Saved) => {
     removeDays,
     profile:
       name === remote.name && avatar === remote.avatar ? null : { name, avatar },
+    word: remote.word === undefined || word === remote.word ? null : word,
   };
   return { result, changes };
 };

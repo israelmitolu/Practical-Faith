@@ -62,6 +62,36 @@ describe("an avatar", () => {
   });
 });
 
+describe("a word for the year", () => {
+  const save = (word: string) => as(ADA, `update profiles set word = '${word}'`);
+
+  it("is a year, what was chosen and a theme, or nothing", async () => {
+    await save("2027 0b6f3c1e-6c0a-4f0e-9d53-0d8f4f1f2a11");
+    await save("");
+    await save("2027 psalm-65-11");
+    await save("2027 - Ọdún ayọ̀ 🎉");
+    await save(`2027 ${"x".repeat(64)} ${"y".repeat(60)}`);
+    const long = `2027 - ${"y".repeat(61)}`;
+    for (const bad of ["psalm-65-11", "2027 ", `2027 ${"x".repeat(65)}`, long]) {
+      await expect(save(bad)).rejects.toThrow(/profiles_word_check/);
+    }
+  });
+
+  it("can be saved before a name is, without losing either", async () => {
+    const [{ id }] = (await db.query("select gen_random_uuid() as id")).rows as { id: string }[];
+    await db.exec(`insert into auth.users values ('${id}')`);
+    const upsert = (column: string, value: string) =>
+      as(id, `insert into profiles (user_id, ${column}) values ('${id}', '${value}')
+        on conflict (user_id) do update set ${column} = excluded.${column}`);
+    await upsert("word", "2027 joshua-1-9");
+    await upsert("name", "Grace");
+    expect(await as(id, "select name, word from profiles")).toEqual([
+      { name: "Grace", word: "2027 joshua-1-9" },
+    ]);
+    await db.exec(`delete from auth.users where id = '${id}'`);
+  });
+});
+
 describe.each(["confessions", "confessed_days", "profiles"])("%s", (table) => {
   it("shows people only their own rows", async () => {
     expect(await as(ADA, `select * from ${table}`)).toHaveLength(1);

@@ -48,7 +48,9 @@ export const unpack = (hash: string, last: Saved | null, here: Saved) => {
     Array.isArray(sent.days) &&
     sent.days.every(isText) &&
     isText(sent.name) &&
-    isText(sent.avatar);
+    isText(sent.avatar) &&
+    // Left out by older versions.
+    (sent.word === undefined || isText(sent.word));
   if (!readable) return null;
   // The old address is one side of a sync, and this one is the other.
   return { sent, result: merge(sent, last, here).result };

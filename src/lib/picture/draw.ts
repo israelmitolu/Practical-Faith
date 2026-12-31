@@ -5,6 +5,7 @@ import { categoriesOf } from "@/lib/data";
 import { fitText } from "@/lib/fit-text";
 import { seedFrom, strokePath } from "@/lib/marker";
 import { plain } from "@/lib/rich-text";
+import type { Around } from "@/lib/share";
 import { isBuiltIn, type Confession } from "@/lib/types";
 import { shadeNeeded, shadeOf, type Rgb } from "./contrast";
 import {
@@ -26,6 +27,11 @@ import { pictureUrl } from "./pictures";
 
 const SMALL = '"Figtree Variable"';
 const FOOT = 46;
+/** The words under a theme, and the room between them. */
+const SUPPORT_LEADING = 1.42;
+const SUPPORT_GAP = 36;
+/** A theme, not a sentence. */
+const SHORT = 60;
 
 const loaded = new Map<string, Promise<HTMLImageElement>>();
 const loadImage = (url: string) => {
@@ -40,7 +46,7 @@ const loadImage = (url: string) => {
   return image;
 };
 
-interface Options {
+interface Options extends Around {
   confession: Confession;
   design: Design;
   shape: Shape;
@@ -109,19 +115,24 @@ const sample = (
   return pixels;
 };
 
+const tidy = (text: string) => plain(text).replace(/\s*\n\s*/g, "\n").trim();
+
 /** Resolves to a finished canvas. Without its picture, offline, it falls back to paper. */
 export const drawPicture = async ({
   confession,
   design,
   shape,
   photo,
+  title,
+  support,
   width: outputWidth = SHAPES[shape].width,
   wordless = false,
 }: Options): Promise<{ canvas: HTMLCanvasElement; words: Words }> => {
   const { width, height, margin, top } = SHAPES[shape];
   const font: Font = FONTS[design.font];
   const fontAt = (size: number) => `${font.style} ${size}px "${font.family}"`.trim();
-  const typed = plain(confession.text).replace(/\s*\n\s*/g, "\n").trim();
+  const typed = tidy(confession.text);
+  const under = support ? tidy(support.text) : "";
   const text = font.capitals ? typed.toLocaleUpperCase() : typed;
 
   const url = pictureUrl(design.background, outputWidth);
@@ -129,7 +140,7 @@ export const drawPicture = async ({
   const [image] = await Promise.all([
     url ? loadImage(url).catch(() => null) : null,
     document.fonts.load(fontAt(40), `${text}…`).catch(() => {}),
-    document.fonts.load(`40px ${SMALL}`).catch(() => {}),
+    document.fonts.load(`40px ${SMALL}`, `${title ?? ""}${under} `).catch(() => {}),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -140,10 +151,30 @@ export const drawPicture = async ({
   ctx.imageSmoothingQuality = "high";
   ctx.scale(scale, scale);
 
-  const scripture = isBuiltIn(confession) ? confession.scripture : "";
+  const source = support ?? confession;
+  const scripture = isBuiltIn(source) ? source.scripture : "";
+  const smallAt = (size: number) => `500 ${size}px ${SMALL}`;
+  const measureIn = (fontFor: (size: number) => string) => (line: string, at: number) => {
+    ctx.font = fontFor(at);
+    return ctx.measureText(line).width;
+  };
   const foot = height - top;
-  const below = scripture ? 92 : 0;
-  const space = foot - top - FOOT - 70 - below;
+  const supporting = under
+    ? fitText({
+        text: under,
+        width: width - margin * 2,
+        height: (height - top * 2) * 0.42,
+        max: 42,
+        min: 30,
+        leading: SUPPORT_LEADING,
+        measure: measureIn(smallAt),
+      })
+    : { size: 0, lines: [] };
+  const supportStep = supporting.size * SUPPORT_LEADING;
+  const supportTall = under ? SUPPORT_GAP + supporting.lines.length * supportStep : 0;
+  const below = supportTall + (scripture ? 92 : 0);
+  const above = title ? 96 : 0;
+  const space = foot - top - FOOT - 70 - below - above;
   const fit = (max: number, min: number) =>
     fitText({
       text,
@@ -152,18 +183,21 @@ export const drawPicture = async ({
       max,
       min,
       leading: font.leading,
-      measure: (line, at) => {
-        ctx.font = fontAt(at);
-        return ctx.measureText(line).width;
-      },
+      measure: measureIn(fontAt),
     });
-  const largest = fit(font.max, 32);
+  // A few words under a title can be bigger than usual, but not so big that one is cut.
+  const longest = Math.max(...text.split(/\s+/).map((word) => measureIn(fontAt)(word, 100)));
+  const max =
+    title && text.length <= SHORT
+      ? Math.floor(Math.min(font.max * 1.5, ((width - margin * 2) * 100) / longest))
+      : font.max;
+  const largest = fit(max, 32);
   const chosen = Math.max(28, Math.round(largest.size * design.size));
   const { size, lines } = design.size === SIZE.max ? largest : fit(chosen, chosen);
 
   const step = size * font.leading;
   const tall = lines.length * step;
-  const start = top + (space - tall) * { top: 0, middle: 0.5, bottom: 1 }[design.place];
+  const start = top + above + (space - tall) * { top: 0, middle: 0.5, bottom: 1 }[design.place];
   const centred = design.align === "center";
   const x = centred ? width / 2 : margin;
   const baseline = (line: number) => start + (line + 0.5) * step + size * font.drop;
@@ -185,7 +219,7 @@ export const drawPicture = async ({
     const { rgb, on } = INKS[design.ink];
     const look = (y: number, tallness: number) =>
       sample(canvas, scale, { x: margin, y, width: width - margin * 2, height: tallness });
-    const wordsOn = look(start, tall + below);
+    const wordsOn = look(start - above, above + tall + below);
     const shade = shadeOf(wordsOn, on);
     const behindWords = shadeNeeded(wordsOn, rgb, shade);
     const behindFoot = shadeNeeded(look(foot - FOOT, FOOT), rgb, shade);
@@ -195,8 +229,8 @@ export const drawPicture = async ({
     const stop = (y: number, amount: number) =>
       gradient.addColorStop(Math.min(1, Math.max(0, y / height)), css(shade, amount));
     stop(0, edge);
-    stop(start - 170, edge);
-    stop(start - 10, behindWords);
+    stop(start - above - 170, edge);
+    stop(start - above - 10, behindWords);
     stop(start + tall + below, behindWords);
     const gap = foot - FOOT - 10;
     if (gap > start + tall + below + 170) stop(start + tall + below + 170, edge);
@@ -240,9 +274,19 @@ export const drawPicture = async ({
   }
   if (!wordless) lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
 
+  if (title) {
+    ctx.font = `600 42px ${SMALL}`;
+    ctx.fillText(title, x, start - 48, width - margin * 2);
+  }
+
   ctx.font = `500 36px ${SMALL}`;
   ctx.fillStyle = quiet;
-  if (scripture) ctx.fillText(scripture, x, start + tall + 74, width - margin * 2);
+  if (scripture) ctx.fillText(scripture, x, start + tall + supportTall + 74, width - margin * 2);
+  ctx.font = smallAt(supporting.size);
+  ctx.fillStyle = ink;
+  supporting.lines.forEach((line, i) =>
+    ctx.fillText(line, x, start + tall + SUPPORT_GAP + (i + 0.5) * supportStep + supporting.size * 0.33)
+  );
 
   const host = new URL(HOME).host;
   ctx.font = `500 32px ${SMALL}`;

@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Filters } from "@/components/Filters";
 import { PageHeader } from "@/components/PageHeader";
+import { YearWord } from "@/components/YearWord";
 import { AddIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
@@ -76,6 +77,7 @@ const Mine = () => {
     <div>
       <PageHeader title={title} />
       <ProfileCard />
+      <YearWord on="mine" />
       {(mine.length > 0 || show === "hearted") && (
         <Filters
           options={[

@@ -11,6 +11,12 @@ and run it once. Then do the same with
 [`supabase/migrations/20261219220000_photos.sql`](../supabase/migrations/20261219220000_photos.sql),
 which lets people use a photo as their avatar.
 
+For the word for the year to follow people between devices, do the same with
+[`supabase/migrations/20261231120000_year_word.sql`](../supabase/migrations/20261231120000_year_word.sql),
+and then with
+[`supabase/migrations/20261231170000_year_theme.sql`](../supabase/migrations/20261231170000_year_theme.sql).
+Supabase warns that the second is destructive because it replaces a rule. No data changes.
+
 For hearts on verses, do the same with
 [`supabase/migrations/20261220090000_verse_hearts.sql`](../supabase/migrations/20261220090000_verse_hearts.sql).
 

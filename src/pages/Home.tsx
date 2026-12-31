@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
 import { TodaysConfession } from "@/components/TodaysConfession";
+import { YearWord } from "@/components/YearWord";
 import { useApp } from "@/hooks/use-app";
 import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
@@ -61,6 +62,8 @@ const Home = () => {
           </>
         }
       />
+
+      <YearWord on="home" />
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-4 md:mb-6">

@@ -41,7 +41,7 @@ import { drawPicture, toFile } from "@/lib/picture/draw";
 import { pictures, pictureUrl } from "@/lib/picture/pictures";
 import { openPhoto } from "@/lib/photo";
 import { plain } from "@/lib/rich-text";
-import { getShareText, SHARE_TO } from "@/lib/share";
+import { getShareText, SHARE_TO, type Around } from "@/lib/share";
 import type { Confession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -101,10 +101,12 @@ const Choices = <T extends string>({
 const PictureEditor = ({
   confession,
   design: initial,
+  title,
+  support,
 }: {
   confession: Confession;
   design?: Design;
-}) => {
+} & Around) => {
   const [number, setNumber] = useState(() => seedFrom(confession.id));
   const [design, setDesign] = useState(() => initial ?? designFor(number));
   const [shape, setShape] = useState<Shape>("post");
@@ -128,7 +130,7 @@ const PictureEditor = ({
     let url = "";
     let timer: ReturnType<typeof setTimeout> | undefined;
     setReady(false);
-    drawPicture({ confession, design, shape, photo })
+    drawPicture({ confession, design, shape, photo, title, support })
       .then(({ canvas }) => {
         if (left) return;
         canvas.className = "h-full w-full";
@@ -149,7 +151,7 @@ const PictureEditor = ({
       clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [confession, design, shape, photo]);
+  }, [confession, design, shape, photo, title, support]);
 
   // Brings the chosen picture into view, at first and after a shuffle.
   useEffect(() => {
@@ -211,7 +213,7 @@ const PictureEditor = ({
   /** Copied first: once the other tab opens, this one isn't allowed to. */
   const shareTo = async (address: (text: string) => string) => {
     await copy();
-    window.open(address(getShareText(confession)), "_blank", "noopener");
+    window.open(address(getShareText(confession, { title, support })), "_blank", "noopener");
   };
 
   const { width, height } = SHAPES[shape];
@@ -237,7 +239,9 @@ const PictureEditor = ({
         <div
           ref={preview}
           role="img"
-          aria-label={plain(confession.text)}
+          aria-label={[title, plain(confession.text), support && plain(support.text)]
+            .filter(Boolean)
+            .join(". ")}
           className="h-full max-w-full overflow-hidden rounded-xl bg-accent shadow-lg ring-1 ring-foreground/10"
           style={{ aspectRatio: `${width} / ${height}` }}
         />
