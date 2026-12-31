@@ -37,8 +37,6 @@ interface WriteFormProps {
   /** Closes the dialog. `saved` is false if they've only gone to read something. */
   onDone: (saved: boolean) => void;
   onSignIn: () => void;
-  /** Does something with what was saved, instead of saying that it was. */
-  onSaved?: (id: string) => void;
 }
 
 interface Draft {
@@ -86,7 +84,6 @@ const WriteForm = ({
   onDraft,
   onDone,
   onSignIn,
-  onSaved,
 }: WriteFormProps) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -130,12 +127,11 @@ const WriteForm = ({
     if (draft.public && needsName) profile.setName(name);
     if (canPost) setPublic(id, draft.public);
     onDone(true);
-    onSaved?.(id);
     if (draft.public && !email) onSignIn();
     // Posting has its own news.
     else if (confession && !draft.public) toast("Changes saved");
     // On the Mine page it appears in front of them.
-    else if (!confession && !onSaved && !draft.public && pathname !== "/mine") {
+    else if (!confession && !draft.public && pathname !== "/mine") {
       toast("Saved", {
         action: { label: "View", onClick: () => navigate("/mine") },
       });
@@ -285,7 +281,7 @@ export const WriteDialog = ({
   onOpenChange: (open: boolean) => void;
   /** What to edit. Nothing means something new. */
   confession?: UserConfession;
-} & Pick<FormProps, "own" | "profile" | "onSignIn" | "onSaved">) => {
+} & Pick<FormProps, "own" | "profile" | "onSignIn">) => {
   // Something new is kept if the dialog is closed by accident.
   const [draft, setDraft] = useState(EMPTY);
   // Changes to something saved aren't, so closing asks first.

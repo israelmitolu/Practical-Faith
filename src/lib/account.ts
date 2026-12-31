@@ -179,10 +179,10 @@ const syncOnce = async () => {
           applying = false;
         }
       }
-      await push(id, changes);
+      const keptWord = (await push(id, changes)) && remote.word !== undefined;
       // An account that can't keep the word yet doesn't have it. Saying it did would look
       // like a deletion once it can.
-      const both = remote.word === undefined ? { ...result, word: undefined } : result;
+      const both = keptWord ? result : { ...result, word: last?.word };
       if (userId === id) writeSynced({ userId: id, saved: both });
     };
     await (navigator.locks ? navigator.locks.request("sync", work) : work());

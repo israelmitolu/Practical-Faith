@@ -82,7 +82,11 @@ const inBatches = async <T>(
   }
 };
 
-/** Sends changes to the account. Safe to repeat if it is cut off halfway. */
+/**
+ * Sends changes to the account. Safe to repeat if it is cut off halfway. Resolves to whether
+ * the word for the year could be kept: a project without the latest migration refuses some,
+ * and that mustn't hold up everything else.
+ */
 export const push = async (userId: string, changes: Changes) => {
   await inBatches(
     changes.saveConfessions.map(({ id, text, categories, createdAt }) => ({
@@ -114,6 +118,8 @@ export const push = async (userId: string, changes: Changes) => {
     const { error } = await client
       .from("profiles")
       .upsert({ user_id: userId, word: changes.word });
+    if (error?.code === "23514") return false;
     if (error) throw error;
   }
+  return true;
 };
