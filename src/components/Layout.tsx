@@ -48,11 +48,13 @@ export const Layout = () => {
 
   usePostNews(context.openProfile);
 
-  // Writing is a tap away on the main pages. Mine with nothing written says it in the
+  // Writing is a tap away on the main pages. A profile with nothing written says it in the
   // page instead.
-  const isMain = pathname === "/" || pathname === "/mine" || pathname.startsWith("/explore");
+  const isMain = pathname === "/" || pathname === "/profile" || pathname.startsWith("/explore");
   const saysItInPage =
-    pathname === "/mine" && own.confessions.length === 0 && !search.includes("show=hearted");
+    pathname === "/profile" &&
+    own.confessions.length === 0 &&
+    /^(written)?$/.test(new URLSearchParams(search).get("show") ?? "");
   const canWrite = isMain && !saysItInPage;
 
   // Each day has its own ink: the colour of that day's confession.
@@ -67,7 +69,6 @@ export const Layout = () => {
       <Header
         inDaylight={pathname === "/"}
         avatar={profile.avatar}
-        onOpenProfile={() => setProfileOpen(true)}
         onSignIn={() => context.openSignIn()}
       />
       <MainNav
@@ -89,18 +90,6 @@ export const Layout = () => {
         open={profileOpen}
         onOpenChange={setProfileOpen}
         profile={profile}
-        onSignIn={() => {
-          setProfileOpen(false);
-          context.openSignIn();
-        }}
-        onReminder={() => {
-          setProfileOpen(false);
-          setReminderOpen(true);
-        }}
-        onFeedback={() => {
-          setProfileOpen(false);
-          setFeedbackOpen(true);
-        }}
       />
       <ReminderDialog
         open={reminderOpen}

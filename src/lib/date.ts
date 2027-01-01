@@ -25,6 +25,20 @@ export const weekOf = (key: string) => {
   );
 };
 
+/** The weeks of a month such as "2027-01", from Sunday, with null outside it. */
+export const monthOf = (month: string): (Date | null)[][] => {
+  const first = fromDayKey(`${month}-01`);
+  const [year, index] = [first.getFullYear(), first.getMonth()];
+  const last = new Date(year, index + 1, 0).getDate();
+  const before = first.getDay();
+  return Array.from({ length: Math.ceil((before + last) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const day = week * 7 + i - before + 1;
+      return day >= 1 && day <= last ? new Date(year, index, day) : null;
+    })
+  );
+};
+
 const ago = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const STEPS = [
   ["minute", 60],

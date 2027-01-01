@@ -78,7 +78,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: "Explore", url: "/explore" },
-          { name: "Your confessions", url: "/mine" },
+          { name: "Your confessions", url: "/profile?show=written" },
         ],
         screenshots: [
           {

@@ -29,7 +29,7 @@ const Guidelines = () => {
           <h2 className="heading mb-3">What happens if you do</h2>
           <p>
             Anyone can report a post, and one that several people report is hidden until we've
-            looked at it. If we send a post back, a note under it in Mine says why, and you can
+            looked at it. If we send a post back, a note under it in your profile says why, and you can
             change it and post again. We block accounts that keep breaking these guidelines.
           </p>
         </section>

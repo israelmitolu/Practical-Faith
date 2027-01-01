@@ -1,7 +1,10 @@
+import { byTime, isVerseMark, type VerseMark } from "./marks";
 import type { Saved } from "./sync/merge";
 import type { UserConfession } from "./types";
 
 const CONFESSIONS_KEY = "confessions";
+/** What they've highlighted and noted in their Bible. */
+const MARKS_KEY = "bible_marks";
 /** Where unreadable data is set aside, so it can still be recovered by hand. */
 const UNREADABLE_KEY = "confessions:unreadable";
 
@@ -40,6 +43,7 @@ type Setting = keyof typeof SETTINGS;
 /** The keys that hold what someone saved, and so follow them to their account. */
 const PERSONAL: string[] = [
   CONFESSIONS_KEY,
+  MARKS_KEY,
   SETTINGS.confessedDays,
   SETTINGS.name,
   SETTINGS.avatar,
@@ -143,6 +147,27 @@ export const writeConfessions = (confessions: UserConfession[]): boolean => {
   return true;
 };
 
+/** Never throws, like readConfessions. */
+export const readMarks = (): VerseMark[] => {
+  try {
+    const marks: unknown = JSON.parse(localStorage.getItem(MARKS_KEY) ?? "[]");
+    return Array.isArray(marks) ? marks.filter(isVerseMark).sort(byTime) : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Returns false when the browser refuses to save. */
+export const writeMarks = (marks: VerseMark[]): boolean => {
+  try {
+    localStorage.setItem(MARKS_KEY, JSON.stringify(marks));
+  } catch {
+    return false;
+  }
+  saved(MARKS_KEY);
+  return true;
+};
+
 const setAside = (raw: string) => {
   try {
     localStorage.setItem(UNREADABLE_KEY, raw);
@@ -158,11 +183,14 @@ export const readSaved = (): Saved => ({
   name: readSetting("name"),
   avatar: readSetting("avatar"),
   word: readSetting("word"),
+  marks: readMarks(),
 });
 
 /** Throws if the browser refuses, so that sync never mistakes it for a deletion. */
-export const writeSaved = ({ confessions, days, name, avatar, word = "" }: Saved) => {
-  if (!writeConfessions(confessions)) throw new Error("Storage is full or blocked");
+export const writeSaved = ({ confessions, days, name, avatar, word = "", marks = [] }: Saved) => {
+  if (!writeConfessions(confessions) || !writeMarks(marks)) {
+    throw new Error("Storage is full or blocked");
+  }
   writeConfessedDays(days);
   writeSetting("name", name);
   writeSetting("avatar", avatar);
@@ -226,8 +254,13 @@ export const isSavedIntact = (last: Saved) => {
   };
   const confessions = read(CONFESSIONS_KEY, last.confessions.length === 0);
   const days = read(SETTINGS.confessedDays, last.days.length === 0);
+  const marks = read(MARKS_KEY, !last.marks?.length);
   return (
-    Array.isArray(confessions) && confessions.every(isUserConfession) && Array.isArray(days)
+    Array.isArray(confessions) &&
+    confessions.every(isUserConfession) &&
+    Array.isArray(days) &&
+    Array.isArray(marks) &&
+    marks.every(isVerseMark)
   );
 };
 

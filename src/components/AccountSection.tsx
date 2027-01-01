@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LogOut } from "lucide-react";
-import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
@@ -11,8 +10,7 @@ import { deleteAccount, explain, signOut } from "@/lib/account";
 const linkClass =
   "rounded-sm underline underline-offset-4 decoration-input hover:decoration-foreground disabled:opacity-50";
 
-const SignedIn = ({ onDone }: { onDone: () => void }) => {
-  const { email, sync } = useAccount();
+const SignedIn = () => {
   const { moderator } = useOwnPosts();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -30,7 +28,6 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
               duration: 10_000,
             }
       );
-      onDone();
     } catch (error) {
       toast.error(explain(error));
     } finally {
@@ -43,7 +40,6 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
     try {
       await deleteAccount();
       toast.success("Account deleted");
-      onDone();
     } catch (error) {
       toast.error(explain(error));
     } finally {
@@ -75,35 +71,27 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
   }
 
   return (
-    <div>
-      <p className="break-words font-medium">{email}</p>
-      {sync === "waiting" && (
-        <p role="status" className="mt-1 text-muted-foreground">
-          Not synced yet
-        </p>
-      )}
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Button variant="outline" disabled={busy} onClick={handleSignOut}>
-          <LogOut />
-          Sign out
-        </Button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => setConfirming(true)}
-          className={linkClass}
-        >
-          Delete account
-        </button>
-        <Link to="/privacy" onClick={onDone} className={linkClass}>
-          Privacy
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <Button variant="outline" disabled={busy} onClick={handleSignOut}>
+        <LogOut />
+        Sign out
+      </Button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => setConfirming(true)}
+        className={linkClass}
+      >
+        Delete account
+      </button>
+      <Link to="/privacy" className={linkClass}>
+        Privacy
+      </Link>
+      {moderator && (
+        <Link to="/review" className={linkClass}>
+          Review posts and feedback
         </Link>
-        {moderator && (
-          <Link to="/review" onClick={onDone} className={linkClass}>
-            Review posts and feedback
-          </Link>
-        )}
-      </div>
+      )}
     </div>
   );
 };
@@ -122,34 +110,8 @@ export const SignInButton = ({
     </Button>
   );
 
-const SignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
-  if (!useSignInOptions()) return null;
-
-  return (
-    <>
-      <Rule seed={6} />
-      <div>
-        <p>Sign in to sync your devices, give hearts and post publicly</p>
-        <SignInButton onSignIn={onSignIn} className="mt-3" />
-      </div>
-    </>
-  );
-};
-
-/** The account, at the foot of the profile. Shows nothing if signing in isn't possible. */
-export const AccountSection = ({
-  onSignIn,
-  onDone,
-}: {
-  onSignIn: () => void;
-  onDone: () => void;
-}) => {
+/** The account, at the foot of the profile. Signing in is at the top of it. */
+export const AccountSection = () => {
   const { email } = useAccount();
-  if (!email) return <SignedOut onSignIn={onSignIn} />;
-  return (
-    <>
-      <Rule seed={6} />
-      <SignedIn onDone={onDone} />
-    </>
-  );
+  return email ? <SignedIn /> : null;
 };

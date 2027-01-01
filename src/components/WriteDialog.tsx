@@ -130,10 +130,10 @@ const WriteForm = ({
     if (draft.public && !email) onSignIn();
     // Posting has its own news.
     else if (confession && !draft.public) toast("Changes saved");
-    // On the Mine page it appears in front of them.
-    else if (!confession && !draft.public && pathname !== "/mine") {
+    // On the profile it appears in front of them.
+    else if (!confession && !draft.public && pathname !== "/profile") {
       toast("Saved", {
-        action: { label: "View", onClick: () => navigate("/mine") },
+        action: { label: "View", onClick: () => navigate("/profile?show=written") },
       });
     }
   };

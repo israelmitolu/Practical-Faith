@@ -91,6 +91,7 @@ ${["/", ...pages.map((p) => p.path)].map((path) => `  <url><loc>${url(path)}</lo
 
 export const robots = () => `User-agent: *
 Disallow: /review
+Disallow: /profile
 Disallow: /mine
 Disallow: /api/
 

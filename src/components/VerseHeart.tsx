@@ -5,7 +5,7 @@ import { useVerseHearts } from "@/hooks/use-verse-hearts";
 import { heartVerse } from "@/lib/verse-hearts";
 
 /**
- * A heart for something that came with the app. It's saved in Mine too. `onTakeBack`
+ * A heart for something that came with the app. It's saved in the profile too. `onTakeBack`
  * is for a list of what they've hearted, which loses this one when it's taken back.
  */
 export const VerseHeart = ({ id, onTakeBack }: { id: string; onTakeBack?: () => void }) => {
@@ -19,8 +19,8 @@ export const VerseHeart = ({ id, onTakeBack }: { id: string; onTakeBack?: () => 
     const isFirst = mine.length === 0;
     await heartVerse(id);
     if (isFirst) {
-      toast("Saved in Mine", {
-        action: { label: "View", onClick: () => navigate("/mine?show=hearted") },
+      toast("Saved in your profile", {
+        action: { label: "View", onClick: () => navigate("/profile?show=hearted") },
       });
     }
   };

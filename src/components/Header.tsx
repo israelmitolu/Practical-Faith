@@ -15,11 +15,10 @@ interface HeaderProps {
   /** The top of the home page has the day's light on it. */
   inDaylight: boolean;
   avatar: string;
-  onOpenProfile: () => void;
   onSignIn: () => void;
 }
 
-export const Header = ({ inDaylight, avatar, onOpenProfile, onSignIn }: HeaderProps) => {
+export const Header = ({ inDaylight, avatar, onSignIn }: HeaderProps) => {
   const { email } = useAccount();
   const { scrolled, down } = useScrollState();
   // Toasts come out below it while it's there. See index.css.
@@ -50,16 +49,11 @@ export const Header = ({ inDaylight, avatar, onOpenProfile, onSignIn }: HeaderPr
           <MainNav className="max-md:hidden" />
           <StreakButton />
           <ThemeMenu />
-          {/* A phone has no room for it here. It's on Mine and in the profile. */}
+          {/* A phone has no room for it here. It's on the profile. */}
           {!email && <SignInButton onSignIn={onSignIn} className="mx-2 h-9 px-4 max-md:hidden" />}
-          <button
-            type="button"
-            aria-label="Your profile"
-            onClick={onOpenProfile}
-            className="rounded-full"
-          >
+          <Link to="/profile" aria-label="Your profile" className="rounded-full">
             <Avatar avatar={avatar} />
-          </button>
+          </Link>
         </div>
       </div>
     </header>

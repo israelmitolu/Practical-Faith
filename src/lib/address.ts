@@ -1,4 +1,5 @@
 import { HOME } from "./home";
+import { isVerseMark } from "./marks";
 import { readSaved, writeSaved } from "./storage";
 import { merge, type Saved } from "./sync/merge";
 
@@ -50,7 +51,9 @@ export const unpack = (hash: string, last: Saved | null, here: Saved) => {
     isText(sent.name) &&
     isText(sent.avatar) &&
     // Left out by older versions.
-    (sent.word === undefined || isText(sent.word));
+    (sent.word === undefined || isText(sent.word)) &&
+    (sent.marks === undefined ||
+      (Array.isArray(sent.marks) && sent.marks.every(isVerseMark)));
   if (!readable) return null;
   // The old address is one side of a sync, and this one is the other.
   return { sent, result: merge(sent, last, here).result };

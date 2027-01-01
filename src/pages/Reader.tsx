@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, NotebookPen, X } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Glass } from "@/components/Glass";
+import { NoteDialog } from "@/components/NoteDialog";
 import { PageHeader } from "@/components/PageHeader";
 import { ShareActions } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useChapter } from "@/hooks/use-bible";
+import { useMarks } from "@/hooks/use-marks";
 import { useTitle } from "@/hooks/use-title";
 import {
   addressOf,
   findBySlug,
   nameOf,
   neighbour,
+  parsePassageId,
   readPassage,
   titleAndVerse,
   type Chapters,
   type Reference,
 } from "@/lib/bible";
+import {
+  COLOURS,
+  highlightsIn,
+  inkOf,
+  noteId,
+  notesIn,
+  paint,
+  type Colour,
+  type Passage,
+  type VerseMark,
+} from "@/lib/marks";
 import { readSetting, writeSetting } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { findVersion, VERSIONS, type Version } from "@/lib/versions";
@@ -51,23 +64,65 @@ const pick = (now: Range | null, verse: number): Range | null => {
   return { first: Math.min(now.first, verse), last: Math.max(now.last, verse) };
 };
 
+interface ChapterMarks {
+  /** By verse. */
+  colours: Map<number, string>;
+  notes: Passage[];
+}
+
+const marksOf = (marks: VerseMark[], { book, chapter }: Reference): ChapterMarks => {
+  const here = marks.filter(({ id }) => id.startsWith(`${book.slug}-${chapter}:`));
+  const colours = new Map<number, string>();
+  for (const { reference, colour } of highlightsIn(here)) {
+    for (let verse = reference.first; verse <= reference.last; verse++) {
+      colours.set(verse, colour);
+    }
+  }
+  return { colours, notes: notesIn(here) };
+};
+
+/** The note on these verses, or the one that a single verse is part of. */
+const noteFor = (notes: Passage[], { first, last }: Range) =>
+  notes.find(({ reference: r }) => r.first === first && r.last === last) ??
+  (first === last
+    ? notes.find(({ reference: r }) => r.first <= first && r.last >= first)
+    : undefined);
+
 /** What to do with the verses that are picked, in reach of a thumb. */
 const Picked = ({
   chapters,
   reference,
   version,
+  marks,
+  onPaint,
+  onNote,
   onClear,
 }: {
   chapters: Chapters;
-  reference: Reference;
+  reference: Reference & Range;
   version: Version;
+  marks: ChapterMarks;
+  onPaint: (colour: Colour | "") => void;
+  onNote: () => void;
   onClear: () => void;
 }) => {
   const passage = readPassage(chapters, reference, version.id);
+  if (!passage) return null;
+  const colours = new Set<string | undefined>();
+  for (let verse = reference.first; verse <= reference.last; verse++) {
+    colours.add(marks.colours.get(verse));
+  }
+  /** What's on all of them. */
+  const current = colours.size === 1 ? [...colours][0] : undefined;
+  const note = noteFor(marks.notes, reference);
+
   return (
-    passage && (
-      <div className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom)-0.5rem)+4.75rem)] isolate z-40 mx-auto flex max-w-md items-center justify-between gap-2 py-1.5 pl-5 pr-2 duration-200 animate-in slide-in-from-bottom-3 md:bottom-6">
-        <Glass />
+    <div
+      role="group"
+      aria-label={nameOf(reference)}
+      className="glass glass-thick fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom)-0.5rem)+4.75rem)] z-40 mx-auto max-w-md rounded-[1.75rem] p-2 duration-200 animate-in slide-in-from-bottom-3 md:bottom-6"
+    >
+      <div className="flex items-center justify-between gap-2 pl-3">
         <p role="status" className="min-w-0 truncate font-medium">
           {nameOf(reference)}
         </p>
@@ -78,7 +133,41 @@ const Picked = ({
           </Button>
         </div>
       </div>
-    )
+      {note && (
+        <p className="line-clamp-2 break-words px-3 pb-1.5 text-muted-foreground">{note.note}</p>
+      )}
+      <div className="flex items-center justify-between gap-1">
+        <div role="group" aria-label="Highlight" className="flex">
+          {(Object.keys(COLOURS) as Colour[]).map((colour) => (
+            <button
+              key={colour}
+              type="button"
+              aria-label={colour[0].toUpperCase() + colour.slice(1)}
+              aria-pressed={colour === current}
+              // Once more takes it off.
+              onClick={() => onPaint(colour === current ? "" : colour)}
+              className="flex h-11 w-9 items-center justify-center rounded-full min-[380px]:w-11"
+            >
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-full ring-1 ring-foreground/15 transition-transform active:scale-90"
+                style={{ background: inkOf(colour) }}
+              >
+                {colour === current && <Check className="h-5 w-5" aria-hidden="true" />}
+              </span>
+            </button>
+          ))}
+        </div>
+        <Button
+          variant="ghost"
+          onClick={onNote}
+          aria-label={note ? "Edit note" : undefined}
+          className="px-3"
+        >
+          <NotebookPen />
+          Note
+        </Button>
+      </div>
+    </div>
   );
 };
 
@@ -96,6 +185,17 @@ const Verses = ({
   const [range, setRange] = useState(() => parseRange(params.get("v"), verses.length));
   const [asked] = useState(range?.first);
   const start = useRef<HTMLLIElement>(null);
+  const { marks, change } = useMarks();
+  const here = useMemo(() => marksOf(marks, reference), [marks, reference]);
+  const [noting, setNoting] = useState<string | null>(null);
+  /** Goes back to the verse, since what was pressed may have gone. */
+  const returnTo = useRef<HTMLElement | null>(null);
+  const note = (id: string, first: number) => {
+    returnTo.current = list.current?.querySelector(`[data-verse="${first}"]`) ?? null;
+    setNoting(id);
+  };
+  const list = useRef<HTMLOListElement>(null);
+  const noted = noting ? parsePassageId(noting) : null;
   const [title] = titleAndVerse(verses[0]);
 
   // Someone who came for a verse is taken to it, after the page has gone to its top.
@@ -116,18 +216,25 @@ const Verses = ({
   return (
     <>
       {title && <p className="mb-5 font-confession text-lg italic text-muted-foreground">{title}</p>}
-      <ol className="-mx-3 font-confession text-[1.3125rem] leading-[1.6] md:text-2xl md:leading-[1.65]">
+      <ol ref={list} className="-mx-3 font-confession text-[1.3125rem] leading-[1.6] md:text-2xl md:leading-[1.65]">
         {verses.map((text, i) => {
           const number = i + 1;
           const verse = titleAndVerse(text)[1];
           const picked = !!range && number >= range.first && number <= range.last;
+          const colour = here.colours.get(number);
+          // Shown after the last of the verses it's on.
+          const notes = here.notes.filter(({ reference: r }) => r.last === number);
           return (
             verse && (
-              <li key={number} ref={number === asked ? start : undefined}>
+              <li key={number} ref={number === asked ? start : undefined} className="relative">
                 <button
                   type="button"
+                  data-verse={number}
                   aria-pressed={picked}
-                  onClick={() => setRange(pick(range, number))}
+                  onClick={() => {
+                    // Choosing words to copy isn't a tap.
+                    if (getSelection()?.isCollapsed !== false) setRange(pick(range, number));
+                  }}
                   className={cn(
                     "grid w-full select-text grid-cols-[1.75rem_minmax(0,1fr)] rounded-xl px-3 py-1.5 text-left transition-colors",
                     picked
@@ -141,8 +248,28 @@ const Verses = ({
                   <span className="pt-[0.3em] font-sans text-sm leading-none tabular-nums text-muted-foreground md:pt-[0.45em]">
                     {number}
                   </span>
-                  <span className="text-pretty">{verse}</span>
+                  <span className={cn("text-pretty", notes.length > 0 && "pr-8")}>
+                    <span
+                      className={cn(colour && "marked")}
+                      style={colour ? ({ "--mark": inkOf(colour) } as CSSProperties) : undefined}
+                    >
+                      {verse}
+                    </span>
+                    {colour && <span className="sr-only">, highlighted</span>}
+                  </span>
                 </button>
+                {notes.map(({ id, reference: r }, i) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label={`Note on ${nameOf(r)}`}
+                    onClick={() => note(id, r.first)}
+                    className="absolute -right-1 flex h-11 w-11 items-center justify-center rounded-full text-primary hover:bg-foreground/5"
+                    style={{ bottom: `${i * 2.5}rem` }}
+                  >
+                    <NotebookPen className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                ))}
               </li>
             )
           );
@@ -153,9 +280,27 @@ const Verses = ({
           chapters={chapters}
           reference={{ ...reference, ...range }}
           version={version}
+          marks={here}
+          onPaint={(colour) => {
+            // Done with them, so the colour can be seen for what it is.
+            if (change((now) => paint(now, { ...reference, ...range }, colour))) setRange(null);
+          }}
+          onNote={() => {
+            const passage = { ...reference, ...range };
+            note(noteFor(here.notes, range)?.id ?? noteId(passage), range.first);
+          }}
           onClear={() => setRange(null)}
         />
       )}
+      <NoteDialog
+        id={noting}
+        quote={noted ? readPassage(chapters, noted, version.id)?.text : undefined}
+        onClose={() => {
+          setNoting(null);
+          setRange(null);
+        }}
+        returnTo={returnTo}
+      />
     </>
   );
 };

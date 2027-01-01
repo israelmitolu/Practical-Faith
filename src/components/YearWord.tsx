@@ -99,10 +99,10 @@ const sizeOf = (theme: string) => {
 /**
  * What someone is holding on to this year: a theme, scriptures, or both. Or an offer to
  * choose one. The theme is on a picture, the one its share image starts with. Once chosen it
- * stays on Home all year. The offer is there around the new year, and on Mine the rest of the
- * time.
+ * stays on Home all year. The offer is there around the new year, and on the profile the
+ * rest of the time.
  */
-export const YearWord = ({ on }: { on: "home" | "mine" }) => {
+export const YearWord = ({ on }: { on: "home" | "profile" }) => {
   const { own, openYearWord } = useApp();
   const today = useToday();
   const { word, year, inSeason } = useYearWord();
@@ -131,7 +131,7 @@ export const YearWord = ({ on }: { on: "home" | "mine" }) => {
   return (
     <section
       id={main ? YEAR_WORD_ID : undefined}
-      className={cn("scroll-mt-24", on === "mine" && "mb-10")}
+      className={cn("scroll-mt-24", on === "profile" && "mt-14 md:mt-20")}
     >
       {main && picture ? (
         <>
