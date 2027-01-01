@@ -61,7 +61,7 @@ src/
 | `/explore/feeling/:mood` | One mood                               |
 | `/bible`                 | The books of the Bible, going to a reference, and carrying on reading |
 | `/bible/:book/:chapter`  | One chapter. `?v=16-18` picks out verses |
-| `/mine`                  | Your own confessions                   |
+| `/profile`               | Who you are, your streak and calendar, what you've saved, and settings. `?show=notes` opens part of it. `/mine` leads here |
 | `/privacy`               | What is kept, and who can see it       |
 | `/guidelines`            | What can be posted publicly            |
 | `/review`                | First and reported posts, for moderators |
@@ -91,6 +91,7 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `posting`          | Confessions to make public or private once the account can be reached |
 | `reading`          | The chapter of the Bible last read, such as `john-3`. Not synced |
 | `bible_version`    | The version of the Bible they read, such as `kjv`. Not synced |
+| `bible_marks`      | What they've highlighted and noted in the Bible |
 | `hearted`          | Verses they've hearted, for reading offline. The account has the real list |
 | `year_word`        | The year, up to three scriptures' ids or `-`, and a theme, such as `2027 isaiah-43-1-2,joshua-1-9 The Becoming` |
 | `notes_read`       | When the latest note about their posts that they've read was written |
@@ -129,8 +130,8 @@ such as a preview, it goes through Supabase.
 ## My word for the year
 
 Someone can hold on to a theme for a year, up to three confessions or verses, or a theme with them under it. `lib/year-word.ts` says which year
-it's for and when to bring it up: on Home from 26 December to the end of January, and on Mine
-the rest of the year. In that season it's also offered in the celebration after confessing the
+it's for and when to bring it up: on Home from 26 December to the end of January, and on the
+profile the rest of the year. In that season it's also offered in the celebration after confessing the
 day. Once chosen it stays on Home until the year is over. The theme is on the
 picture its share image starts with, and each day another of its scriptures comes first. Someone can
 type any reference, such as "1 cor 13:4-7", and `lib/bible.ts` finds it in the Berean Standard
@@ -140,8 +141,8 @@ stays on the device and everything else still syncs.
 
 ## Versions of the Bible
 
-`lib/versions.ts` lists them, and each has a folder in `public/`. The reader remembers which
-one someone picked. Everything else uses the Berean Standard Bible. Only add one that is public
+`lib/versions.ts` lists them, and each has a folder in `public/`. The reader starts with
+the first, the King James Version, and remembers which one someone picked. Everything else uses the Berean Standard Bible. Only add one that is public
 domain or that we have permission for. [DEVELOPMENT.md](DEVELOPMENT.md) says how.
 
 Publishers' versions, such as the NIV, come from
@@ -150,6 +151,14 @@ Publishers' versions, such as the NIV, come from
 licence has been accepted there. Their terms: the app stays free and without ads, the
 publisher's credit is shown, and the text is never stored, so these aren't there offline.
 YouVersion is only asked once someone opens the menu or has picked one of these.
+
+## Highlights and notes
+
+Tapping verses in the reader offers a colour or a note. `lib/marks.ts` keeps colours on single
+verses, such as `john-15:5`, so any of them can be changed alone, and a note on the verses that
+were picked, such as `john-15:5-7`. They belong to the place, not the version. The profile
+lists them, with verses that run on shown as one. A note changed on two devices keeps both. If
+the account has no `bible_marks` table yet, they stay on the device and the rest still syncs.
 
 ## Public posts
 
@@ -165,7 +174,7 @@ the rules are, and `supabase/posts.test.ts` tries them out.
 - Someone's own posts show the words on their device, because the server only has an edit
   after the next sync.
 - Moderators can send a post back with a note. Its author finds it under the confession in
-  Mine, with a dot on the tab, and can edit and post again. A second try always waits for a
+  their profile, with a dot on the tab, and can edit and post again. A second try always waits for a
   moderator.
 - A post that three people report is hidden until a moderator has looked at it.
 - Five new posts a day for each person. Reporting and blocking need an account, reading

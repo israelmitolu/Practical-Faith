@@ -48,9 +48,9 @@ export const usePostNews = (openProfile: () => void) => {
             });
             return;
           case "returned":
-            if (location.pathname === "/mine") return;
+            if (location.pathname === "/profile") return;
             toast("There's a note about your post", {
-              action: { label: "Read", onClick: () => latest.current.navigate("/mine") },
+              action: { label: "Read", onClick: () => latest.current.navigate("/profile?show=written") },
               duration: 12_000,
             });
             return;

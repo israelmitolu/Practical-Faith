@@ -1,38 +1,16 @@
 import { useRef, useState, type FormEvent } from "react";
-import {
-  Bell,
-  BellPlus,
-  Download,
-  ImagePlus,
-  MessageSquare,
-  Plus,
-  Send,
-  Shuffle,
-  Smartphone,
-} from "lucide-react";
-import { AccountSection } from "@/components/AccountSection";
+import { ImagePlus, Shuffle } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { PhotoCrop } from "@/components/PhotoCrop";
-import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
-import { useInstall } from "@/hooks/use-install";
 import type { Profile } from "@/hooks/use-profile";
 import { randomSeed } from "@/lib/avatar";
 import { MAX_ZOOM, openPhoto, toAvatar, type Crop } from "@/lib/photo";
 import { cn } from "@/lib/utils";
-
-interface ProfileDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  profile: Profile;
-  onSignIn: () => void;
-  onReminder: () => void;
-  onFeedback: () => void;
-}
 
 const CHOICES = 10;
 const MIDDLE: Crop = { x: 0.5, y: 0.5, zoom: 1 };
@@ -166,76 +144,30 @@ const ProfileForm = ({ profile, onDone }: { profile: Profile; onDone: () => void
   );
 };
 
-/** Putting the app on the home screen, for as long as it isn't. */
-const InstallRow = ({ onOffer }: { onOffer: () => void }) => {
-  const { can, ready, offer } = useInstall();
-  if (!can) return null;
-  return (
-    <div className="-mt-2 flex items-center justify-between gap-4">
-      <p className="flex items-center gap-3">
-        <Smartphone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-        On your home screen
-      </p>
-      <Button
-        variant="outline"
-        onClick={() => {
-          onOffer();
-          offer();
-        }}
-      >
-        {ready ? <Download /> : <Plus />}
-        {ready ? "Install" : "Add"}
-      </Button>
-    </div>
-  );
-};
-
 export const ProfileDialog = ({
   open,
   onOpenChange,
   profile,
-  onSignIn,
-  onReminder,
-  onFeedback,
-}: ProfileDialogProps) => (
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  profile: Profile;
+}) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent
       aria-describedby={undefined}
       className="sm:max-w-md"
-      // Opening the profile isn't always to rename: the name isn't selected, and a phone's
-      // keyboard stays down until they tap it.
+      // It isn't always to rename: the name isn't selected, and a phone's keyboard stays
+      // down until they tap it.
       onOpenAutoFocus={(e) => {
         e.preventDefault();
         (e.currentTarget as HTMLElement).focus();
       }}
     >
       <DialogHeader>
-        <DialogTitle>Profile</DialogTitle>
+        <DialogTitle>Edit profile</DialogTitle>
       </DialogHeader>
       <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
-      <Rule seed={4} />
-      <div className="flex items-center justify-between gap-4">
-        <p className="flex items-center gap-3">
-          <Bell className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          Daily reminder
-        </p>
-        <Button variant="outline" onClick={onReminder}>
-          <BellPlus />
-          Set
-        </Button>
-      </div>
-      <InstallRow onOffer={() => onOpenChange(false)} />
-      <div className="-mt-2 flex items-center justify-between gap-4">
-        <p className="flex items-center gap-3">
-          <MessageSquare className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          Feedback
-        </p>
-        <Button variant="outline" onClick={onFeedback}>
-          <Send />
-          Send
-        </Button>
-      </div>
-      <AccountSection onSignIn={onSignIn} onDone={() => onOpenChange(false)} />
     </DialogContent>
   </Dialog>
 );

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { UserConfession } from "@/lib/types";
+import { byTime } from "@/lib/marks";
 import { SESSION_KEY, SUPABASE_KEY, SUPABASE_URL } from "./config";
 import type { Changes, Saved } from "./merge";
 
@@ -50,13 +51,35 @@ const readWord = async () => {
   return (data[0]?.word as string | undefined) ?? "";
 };
 
+interface MarkRow {
+  id: string;
+  colour: string;
+  note: string;
+  updated_at: string;
+}
+
+/** Undefined when the project hasn't had the migration for them, as with the word. */
+const readMarks = async () => {
+  try {
+    const rows = await readAll<MarkRow>("bible_marks", "id,colour,note,updated_at", "id");
+    return rows
+      .map(({ updated_at, ...rest }) => ({ ...rest, at: toIso(updated_at) ?? "" }))
+      .sort(byTime);
+  } catch (error) {
+    const { code } = error as { code?: string };
+    if (code === "42P01" || code === "PGRST205") return undefined;
+    throw error;
+  }
+};
+
 /** What the signed-in person's account holds. */
 export const pull = async (): Promise<Saved> => {
-  const [confessions, days, profiles, word] = await Promise.all([
+  const [confessions, days, profiles, word, marks] = await Promise.all([
     readAll<ConfessionRow>("confessions", "id,text,categories,created_at", "id"),
     readAll<{ day: string }>("confessed_days", "day", "day"),
     readAll<{ name: string; avatar: string }>("profiles", "name,avatar", "user_id"),
     readWord(),
+    readMarks(),
   ]);
   return {
     confessions: confessions.map(
@@ -69,6 +92,7 @@ export const pull = async (): Promise<Saved> => {
     name: profiles[0]?.name ?? "",
     avatar: profiles[0]?.avatar ?? "",
     word,
+    marks,
   };
 };
 
@@ -107,6 +131,19 @@ export const push = async (userId: string, changes: Changes) => {
   );
   await inBatches(changes.removeDays, (days) =>
     client.from("confessed_days").delete().in("day", days)
+  );
+  await inBatches(
+    changes.saveMarks.map(({ id, colour, note, at }) => ({
+      user_id: userId,
+      id,
+      colour,
+      note,
+      updated_at: toIso(at) ?? new Date().toISOString(),
+    })),
+    (rows) => client.from("bible_marks").upsert(rows)
+  );
+  await inBatches(changes.removeMarks, (ids) =>
+    client.from("bible_marks").delete().in("id", ids)
   );
   if (changes.profile) {
     const { error } = await client

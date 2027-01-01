@@ -11,22 +11,22 @@ export interface Version {
 
 /*
  * The versions of the Bible that come with the app. All are public domain. Each has a folder
- * in public/ named after its id.
+ * in public/ named after its id. The first is the one people read until they choose another.
  */
 export const VERSIONS = [
-  {
-    id: "bsb",
-    short: "BSB",
-    name: "Berean Standard Bible",
-    about: "Clear, modern English",
-    home: "https://berean.bible",
-  },
   {
     id: "kjv",
     short: "KJV",
     name: "King James Version",
     about: "The classic, in older English",
     home: "https://ebible.org/eng-kjv2006/",
+  },
+  {
+    id: "bsb",
+    short: "BSB",
+    name: "Berean Standard Bible",
+    about: "Clear, modern English",
+    home: "https://berean.bible",
   },
   {
     id: "web",

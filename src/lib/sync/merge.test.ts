@@ -104,6 +104,8 @@ describe("confessions", () => {
         removeDays: [],
         profile: null,
         word: null,
+        saveMarks: [],
+        removeMarks: [],
       });
     }
   });
@@ -134,6 +136,77 @@ describe("days and profile", () => {
   it("can clear a name", () => {
     const last = saved({ name: "Ada" });
     expect(merge(saved(), last, last).result.name).toBe("");
+  });
+});
+
+describe("highlights and notes", () => {
+  const m = (id: string, colour: string, note = "", at = "2027-01-01T08:00:00.000Z") => ({
+    id,
+    colour,
+    note,
+    at,
+  });
+  const join = (here: Saved["marks"], last: Saved["marks"] | null, there: Saved["marks"]) => {
+    const before = last === null ? null : saved({ marks: last });
+    const { result, changes } = merge(saved({ marks: here }), before, saved({ marks: there }));
+    return { marks: result.marks, save: changes.saveMarks, remove: changes.removeMarks };
+  };
+  const one = m("john-3:16", "yellow");
+  const two = m("psalm-23:1", "blue", "He leads me");
+
+  it("joins both sides the first time, and deletes nothing", () => {
+    expect(join([one], null, [two])).toEqual({ marks: [one, two], save: [one], remove: [] });
+  });
+
+  it("tells a deletion from an addition, on either side", () => {
+    expect(join([two], [one, two], [one, two])).toEqual({
+      marks: [two],
+      save: [],
+      remove: ["john-3:16"],
+    });
+    expect(join([one, two], [one, two], [two])).toEqual({ marks: [two], save: [], remove: [] });
+  });
+
+  it("lets a change win over a deletion", () => {
+    const changed = m("john-3:16", "yellow", "So loved");
+    expect(join([changed], [one], [])).toEqual({ marks: [changed], save: [changed], remove: [] });
+    expect(join([], [one], [changed])).toEqual({ marks: [changed], save: [], remove: [] });
+  });
+
+  it("never drops a note written in two places", () => {
+    const { marks, save } = join(
+      [m("john-3:16", "pink", "phone")],
+      [m("john-3:16", "yellow", "old")],
+      [m("john-3:16", "yellow", "laptop")]
+    );
+    expect(marks).toMatchObject([{ colour: "pink", note: "laptop\n\nphone" }]);
+    expect(save).toEqual(marks);
+  });
+
+  it("takes a colour from one side and a note from the other", () => {
+    expect(
+      join([m("john-3:16", "pink")], [one], [m("john-3:16", "yellow", "laptop")]).marks
+    ).toMatchObject([{ colour: "pink", note: "laptop" }]);
+  });
+
+  it("settles, without repeating a joined note", () => {
+    const here = [m("john-3:16", "pink", "phone"), two];
+    const first = join(here, null, [m("john-3:16", "yellow", "laptop")]);
+    for (const base of [null, here, first.marks!]) {
+      expect(join(first.marks, base, first.marks)).toEqual({
+        marks: first.marks,
+        save: [],
+        remove: [],
+      });
+    }
+    // Cut off after it was sent, before this device heard.
+    expect(join(here, null, first.marks).marks).toMatchObject([{ note: "laptop\n\nphone" }, two]);
+  });
+
+  it("stays on the device while the account has nowhere for it", () => {
+    expect(join([one], undefined, undefined)).toEqual({ marks: [one], save: [], remove: [] });
+    // And is sent, not deleted, once it has.
+    expect(join([one], undefined, [])).toEqual({ marks: [one], save: [one], remove: [] });
   });
 });
 

@@ -137,6 +137,8 @@ export const subscribeToSynced = (listener: () => void) => {
   return () => void syncedListeners.delete(listener);
 };
 
+/** Whether the account had a place for everything at the last sync. */
+let keptAll = true;
 let running: Promise<boolean> | null = null;
 let applying = false;
 
@@ -181,9 +183,14 @@ const syncOnce = async () => {
         }
       }
       const keptWord = (await push(id, changes)) && remote.word !== undefined;
-      // An account that can't keep the word yet doesn't have it. Saying it did would look
-      // like a deletion once it can.
-      const both = keptWord ? result : { ...result, word: last?.word };
+      // An account that can't keep the word or marks yet doesn't have them. Saying it did
+      // would look like a deletion once it can.
+      const both = {
+        ...result,
+        word: keptWord ? result.word : last?.word,
+        marks: remote.marks ? result.marks : last?.marks,
+      };
+      keptAll = (keptWord || !result.word) && (!!remote.marks || !result.marks?.length);
       if (userId === id) writeSynced({ userId: id, saved: both });
     };
     await (navigator.locks ? navigator.locks.request("sync", work) : work());
@@ -368,7 +375,8 @@ export const signOut = async () => {
   clearTimeout(timer);
   timer = undefined;
   await running;
-  const safe = await sync();
+  // Some may have nowhere to go but this device.
+  const safe = (await sync()) && keptAll;
   await endSession();
   if (safe) {
     clearSaved();

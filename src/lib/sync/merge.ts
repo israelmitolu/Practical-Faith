@@ -1,3 +1,4 @@
+import { byTime, type VerseMark } from "@/lib/marks";
 import type { UserConfession } from "@/lib/types";
 
 /** Everything that follows someone from device to device. */
@@ -11,6 +12,8 @@ export interface Saved {
    * column for it, or in what an older version of the app saved.
    */
   word?: string;
+  /** What they've highlighted and noted in their Bible. Undefined in the same cases. */
+  marks?: VerseMark[];
 }
 
 /** What has to change in the account to match the result. */
@@ -21,6 +24,8 @@ export interface Changes {
   removeDays: string[];
   profile: { name: string; avatar: string } | null;
   word: string | null;
+  saveMarks: VerseMark[];
+  removeMarks: string[];
 }
 
 const same = (a?: UserConfession, b?: UserConfession) =>
@@ -52,6 +57,50 @@ const pickWord = (local = "", last: string | undefined, remote: string | undefin
   if (remote === undefined) return local;
   if (last !== undefined) return pick(local, last, remote);
   return remote.slice(0, 4) >= local.slice(0, 4) ? remote : local;
+};
+
+const sameMark = (a?: VerseMark, b?: VerseMark) =>
+  a === b || (!!a && !!b && a.colour === b.colour && a.note === b.note);
+
+/** Changed in both places. The colour is this device's; a note is never dropped. */
+const joinMarks = (local: VerseMark, last: VerseMark | undefined, remote: VerseMark) => {
+  const colour = last
+    ? pick(local.colour, last.colour, remote.colour)
+    : local.colour || remote.colour;
+  const [ours, theirs, before] = [local.note, remote.note, last?.note ?? ""];
+  const note =
+    ours === before || theirs.includes(ours)
+      ? theirs
+      : theirs === before || ours.includes(theirs)
+        ? ours
+        : `${theirs}\n\n${ours}`;
+  return { ...local, colour, note };
+};
+
+const mergeMarks = (local: VerseMark[], last?: VerseMark[], remote?: VerseMark[]) => {
+  const saveMarks: VerseMark[] = [];
+  const removeMarks: string[] = [];
+  if (!remote) return { marks: local, saveMarks, removeMarks };
+
+  const [here, before, there] = [local, last ?? [], remote].map(
+    (marks) => new Map(marks.map((mark) => [mark.id, mark]))
+  );
+  const marks: VerseMark[] = [];
+  const save = (mark: VerseMark) => {
+    marks.push(mark);
+    saveMarks.push(mark);
+  };
+  for (const id of new Set([...here.keys(), ...there.keys()])) {
+    const [l, b, r] = [here.get(id), before.get(id), there.get(id)];
+    if (r && (sameMark(l, r) || sameMark(l, b) || !l)) {
+      // Taken off here, and left as it was there.
+      if (!l && b && sameMark(r, b)) removeMarks.push(id);
+      else marks.push(r);
+    } else if (l && !r) {
+      if (!sameMark(l, b)) save(l);
+    } else if (l && r) save(sameMark(r, b) ? l : joinMarks(l, b, r));
+  }
+  return { marks: marks.sort(byTime), saveMarks, removeMarks };
 };
 
 /**
@@ -117,7 +166,13 @@ export const merge = (local: Saved, last: Saved | null, remote: Saved) => {
 
   const word = pickWord(local.word, last?.word, remote.word);
 
-  const result: Saved = { confessions, days, name, avatar, word };
+  const { marks, saveMarks, removeMarks } = mergeMarks(
+    local.marks ?? [],
+    last?.marks,
+    remote.marks
+  );
+
+  const result: Saved = { confessions, days, name, avatar, word, marks };
   const changes: Changes = {
     saveConfessions,
     removeConfessions,
@@ -126,6 +181,8 @@ export const merge = (local: Saved, last: Saved | null, remote: Saved) => {
     profile:
       name === remote.name && avatar === remote.avatar ? null : { name, avatar },
     word: remote.word === undefined || word === remote.word ? null : word,
+    saveMarks,
+    removeMarks,
   };
   return { result, changes };
 };

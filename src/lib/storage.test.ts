@@ -3,8 +3,10 @@ import {
   isSavedIntact,
   readConfessedDays,
   readConfessions,
+  readMarks,
   writeConfessedDays,
   writeConfessions,
+  writeMarks,
 } from "./storage";
 
 const saved = {
@@ -85,6 +87,21 @@ describe("telling lost from deleted", () => {
     expect(isSavedIntact(last)).toBe(true);
     store.set("confessions", "{oops");
     expect(isSavedIntact(last)).toBe(false);
+  });
+
+  it("knows when highlights and notes were lost, not deleted", () => {
+    writeConfessions([saved]);
+    writeConfessedDays(last.days);
+    const marked = {
+      ...last,
+      marks: [{ id: "john-3:16", colour: "", note: "So loved", at: "" }],
+    };
+    expect(isSavedIntact(marked)).toBe(false);
+    writeMarks([]);
+    expect(isSavedIntact(marked)).toBe(true);
+    store.set("bible_marks", "{oops");
+    expect(isSavedIntact(marked)).toBe(false);
+    expect(readMarks()).toEqual([]);
   });
 
   it("doesn't miss what was never there", () => {

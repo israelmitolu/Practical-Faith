@@ -59,21 +59,21 @@ export const useChapter = (reference: Reference, version: Version) => {
 const NONE: string[] = [];
 
 /** The passages among some ids, once their books are here. Others are left out. */
-export const usePassages = (ids: string[] = NONE) => {
+export const usePassages = (ids: string[] = NONE, version: VersionId = "bsb") => {
   const shelf = useSyncExternalStore(subscribeToShelf, getShelf);
   useEffect(() => {
     for (const id of ids) {
       const book = parsePassageId(id)?.book;
-      if (book) void loadBook(book.slug);
+      if (book) void loadBook(book.slug, version);
     }
-  }, [ids]);
+  }, [ids, version]);
   return useMemo(
     () =>
       ids.flatMap((id) => {
         const reference = parsePassageId(id);
-        const chapters = reference && shelf.get(onShelf(reference.book.slug));
-        return (chapters && readPassage(chapters, reference)) ?? [];
+        const chapters = reference && shelf.get(onShelf(reference.book.slug, version));
+        return (chapters && readPassage(chapters, reference, version)) ?? [];
       }),
-    [ids, shelf]
+    [ids, shelf, version]
   );
 };

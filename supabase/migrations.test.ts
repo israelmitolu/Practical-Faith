@@ -39,6 +39,7 @@ beforeAll(async () => {
   await as(ADA, "insert into confessions (id, text) values ('1', 'I am loved')");
   await as(ADA, "insert into confessed_days (day) values ('2026-12-19')");
   await as(ADA, "insert into profiles (name) values ('Ada')");
+  await as(ADA, "insert into bible_marks (id, colour) values ('john-15:5', 'yellow')");
 }, 30_000);
 
 describe("an avatar", () => {
@@ -93,7 +94,7 @@ describe("a word for the year", () => {
   });
 });
 
-describe.each(["confessions", "confessed_days", "profiles"])("%s", (table) => {
+describe.each(["confessions", "confessed_days", "profiles", "bible_marks"])("%s", (table) => {
   it("shows people only their own rows", async () => {
     expect(await as(ADA, `select * from ${table}`)).toHaveLength(1);
     expect(await as(TOBI, `select * from ${table}`)).toHaveLength(0);
@@ -115,6 +116,31 @@ it("protects every table in the schema", async () => {
     "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"
   );
   expect(open.rows).toEqual([]);
+});
+
+describe("a mark in the Bible", () => {
+  const save = (id: string, colour: string, note = "") =>
+    as(
+      TOBI,
+      `insert into bible_marks (id, colour, note) values ('${id}', '${colour}', '${note}')
+       on conflict (user_id, id) do update set colour = excluded.colour, note = excluded.note`
+    );
+
+  it("is a colour, a note or both, on a verse or a few", async () => {
+    await save("john-15:5", "pink");
+    await save("john-15:5", "", "Remain");
+    await save("1-corinthians-13:4-7", "", "Love");
+    expect(await as(TOBI, "select id, colour, note from bible_marks order by id")).toEqual([
+      { id: "1-corinthians-13:4-7", colour: "", note: "Love" },
+      { id: "john-15:5", colour: "", note: "Remain" },
+    ]);
+    await as(TOBI, "delete from bible_marks");
+  });
+
+  it("can't be on anything else", async () => {
+    await expect(save("john 15", "pink")).rejects.toThrow(/bible_marks_id_check/);
+    await expect(save("john-15:5", "red;x")).rejects.toThrow(/bible_marks_colour_check/);
+  });
 });
 
 describe("writing", () => {

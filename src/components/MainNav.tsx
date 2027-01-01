@@ -4,7 +4,7 @@ import {
   BibleIcon,
   ExploreIcon,
   HomeIcon,
-  MineIcon,
+  ProfileIcon,
   type Icon,
 } from "@/components/icons";
 import { useOwnPosts } from "@/hooks/use-posts";
@@ -20,7 +20,7 @@ const labelClass =
   "decoration-2 underline-offset-4 md:group-hover:underline";
 
 /** Where each tab is along the bar on phones, so the ink can slide between them. */
-const TABS = ["/", "/explore", "/bible", "/mine"];
+const TABS = ["/", "/explore", "/bible", "/profile"];
 
 /** The current page, marked in today's ink. */
 const Here = ({ label, className }: { label: string; className: string }) => (
@@ -98,7 +98,7 @@ export const MainNav = ({ className }: { className: string }) => {
         <NavItem to="/" label="Home" Icon={HomeIcon} />
         <NavItem to="/explore" label="Explore" Icon={ExploreIcon} />
         <NavItem to="/bible" label="Bible" Icon={BibleIcon} />
-        <NavItem to="/mine" label="Mine" Icon={MineIcon} news={news} />
+        <NavItem to="/profile" label="Profile" Icon={ProfileIcon} news={news} />
       </ul>
     </nav>
   );

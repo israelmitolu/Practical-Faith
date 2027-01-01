@@ -22,7 +22,8 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
   - Provision & Abundance
   - Protection & Safety
 - **Scripture**: Over 450 passages from the [Berean Standard Bible](https://berean.bible), by category and mood. Heart one to save it. Type any reference to find that verse, wherever it is in the Bible
-- **Bible**: Read all 66 books in the Berean Standard Bible, King James Version or World English Bible, carry on where you stopped, and copy or share any verses
+- **Bible**: Read all 66 books in the King James Version, Berean Standard Bible or World English Bible, and carry on where you stopped. Highlight verses in five colours, write notes, and copy or share them
+- **Profile**: Your streak, a calendar of the days you've confessed, and everything you've written, hearted, highlighted and noted
 - **Explore and Search**: Browse by mood or category, or search by word or scripture
 - **My Word for the Year**: Give your year a theme and scriptures to stand on, and share it
 - **Your Own Confessions**: Write, edit and keep your own

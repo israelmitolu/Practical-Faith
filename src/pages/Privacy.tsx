@@ -21,8 +21,9 @@ const Privacy = () => {
       <div className="space-y-12">
         <Section title="Without an account">
           <p>
-            Your name, avatar or photo, confessions, word for the year and the days you've
-            confessed stay on your device. They are never sent to us. Clearing your browser's data deletes them.
+            Your name, avatar or photo, confessions, word for the year, highlights and notes in
+            the Bible, and the days you've confessed stay on your device. They are never sent to
+            us. Clearing your browser's data deletes them.
           </p>
         </Section>
 
@@ -98,7 +99,7 @@ const Privacy = () => {
 
         <Section title="Leaving">
           <p>
-            Open your profile and choose Delete account. Your account and everything saved
+            Open your profile and choose Delete account under Settings. Your account and everything saved
             in it are deleted straight away. Copies in our provider's backups, if there
             are any, disappear as those expire.
           </p>

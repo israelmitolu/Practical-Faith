@@ -14,10 +14,10 @@ import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
 import Guidelines from "./pages/Guidelines";
 import Home from "./pages/Home";
-import Mine from "./pages/Mine";
 import MoodPage from "./pages/MoodPage";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
+import Profile, { OldAddress } from "./pages/Profile";
 import Reader from "./pages/Reader";
 import Review from "./pages/Review";
 
@@ -32,7 +32,8 @@ const router = createBrowserRouter([
       { path: "/bible", element: <Bible /> },
       { path: "/bible/:book", element: <BookAddress /> },
       { path: "/bible/:book/:chapter", element: <Reader /> },
-      { path: "/mine", element: <Mine /> },
+      { path: "/profile", element: <Profile /> },
+      { path: "/mine", element: <OldAddress /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/guidelines", element: <Guidelines /> },
       { path: "/review", element: <Review /> },
