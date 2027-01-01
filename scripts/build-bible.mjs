@@ -1,5 +1,5 @@
 /*
- * Writes public/bible/, the whole Berean Standard Bible with a file for each book, so that
+ * Writes public/bsb/, the whole Berean Standard Bible with a file for each book, so that
  * someone can use any verse. The text is public domain:
  *
  *   curl -L https://bereanbible.com/bsb.txt -o bsb.txt
@@ -56,7 +56,7 @@ for (const line of readFileSync(bible, "utf8").split(/\r?\n/)) {
 }
 if (books.size !== 66) throw new Error(`has ${books.size} books`);
 
-const folder = path.join(import.meta.dirname, "../public/bible");
+const folder = path.join(import.meta.dirname, "../public/bsb");
 mkdirSync(folder, { recursive: true });
 for (const [book, chapters] of books) {
   const file = `${book.toLowerCase().replace(/ /g, "-")}.json`;

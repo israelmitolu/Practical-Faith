@@ -29,7 +29,7 @@ src/
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── verses.ts    # Bible passages, fetched after the page. verses.json is generated
-│   ├── bible.ts     # The whole Bible, by reference. public/bible/ has a generated file for each book
+│   ├── bible.ts     # The whole Bible, by reference. public/bsb/ has a generated file for each book
 │   ├── verse-hearts.ts # Hearts on what comes with the app, and the saved list
 │   ├── remote.ts    # Asking the database for things
 │   ├── share.ts     # Text used when copying or sharing

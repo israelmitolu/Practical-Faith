@@ -14,7 +14,7 @@ import {
 import type { BuiltInConfession } from "./types";
 import file from "./verses.json";
 
-const folder = path.join(import.meta.dirname, "../../public/bible");
+const folder = path.join(import.meta.dirname, "../../public/bsb");
 const bible = new Map<string, Chapters>(
   allBooks.map(({ slug }) => [
     slug,

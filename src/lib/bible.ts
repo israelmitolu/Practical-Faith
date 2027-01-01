@@ -277,7 +277,7 @@ export const loadBook = async (slug: string) => {
   if (shelf.get(slug) || loading.has(slug)) return;
   loading.add(slug);
   try {
-    const response = await fetch(`/bible/${slug}.json`);
+    const response = await fetch(`/bsb/${slug}.json`);
     if (!response.ok) throw new Error(String(response.status));
     put(slug, (await response.json()) as Chapters);
   } catch {
