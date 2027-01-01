@@ -9,6 +9,7 @@ import { toast, Toaster } from "@/components/ui/sonner";
 import { startAccount } from "@/lib/account";
 import { startPosts } from "@/lib/posts";
 import { startVerseHearts } from "@/lib/verse-hearts";
+import Bible, { BookAddress } from "./pages/Bible";
 import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
 import Guidelines from "./pages/Guidelines";
@@ -17,6 +18,7 @@ import Mine from "./pages/Mine";
 import MoodPage from "./pages/MoodPage";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
+import Reader from "./pages/Reader";
 import Review from "./pages/Review";
 
 const router = createBrowserRouter([
@@ -27,6 +29,9 @@ const router = createBrowserRouter([
       { path: "/explore", element: <Explore /> },
       { path: "/explore/:category", element: <CategoryPage /> },
       { path: "/explore/feeling/:mood", element: <MoodPage /> },
+      { path: "/bible", element: <Bible /> },
+      { path: "/bible/:book", element: <BookAddress /> },
+      { path: "/bible/:book/:chapter", element: <Reader /> },
       { path: "/mine", element: <Mine /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/guidelines", element: <Guidelines /> },

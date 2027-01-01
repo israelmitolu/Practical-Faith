@@ -29,6 +29,10 @@ const SETTINGS = {
   hearted: "hearted",
   /** Their word for the year, such as "2027 psalm-65-11". */
   word: "year_word",
+  /** The chapter of the Bible they last read, such as "john-3". Kept on this device only. */
+  reading: "reading",
+  /** The version of the Bible they read, such as "kjv". Kept on this device only. */
+  version: "bible_version",
 };
 
 type Setting = keyof typeof SETTINGS;

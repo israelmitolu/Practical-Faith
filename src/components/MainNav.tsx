@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { Glass } from "@/components/Glass";
 import {
+  BibleIcon,
   ExploreIcon,
   HomeIcon,
   MineIcon,
@@ -19,7 +20,7 @@ const labelClass =
   "decoration-2 underline-offset-4 md:group-hover:underline";
 
 /** Where each tab is along the bar on phones, so the ink can slide between them. */
-const TABS = ["/", "/explore", "/mine"];
+const TABS = ["/", "/explore", "/bible", "/mine"];
 
 /** The current page, marked in today's ink. */
 const Here = ({ label, className }: { label: string; className: string }) => (
@@ -88,7 +89,7 @@ export const MainNav = ({ className }: { className: string }) => {
         {tab >= 0 && (
           <li
             aria-hidden="true"
-            className="nav-ink absolute inset-y-0 left-0 -z-10 flex w-1/3 justify-center md:hidden"
+            className="nav-ink absolute inset-y-0 left-0 -z-10 flex w-1/4 justify-center md:hidden"
             style={{ transform: `translateX(${tab * 100}%)` }}
           >
             <Here label="tab" className="top-0.5 w-16" />
@@ -96,6 +97,7 @@ export const MainNav = ({ className }: { className: string }) => {
         )}
         <NavItem to="/" label="Home" Icon={HomeIcon} />
         <NavItem to="/explore" label="Explore" Icon={ExploreIcon} />
+        <NavItem to="/bible" label="Bible" Icon={BibleIcon} />
         <NavItem to="/mine" label="Mine" Icon={MineIcon} news={news} />
       </ul>
     </nav>

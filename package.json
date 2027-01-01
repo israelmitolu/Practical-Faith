@@ -11,6 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "verses": "node scripts/build-verses.mjs",
     "bible": "node scripts/build-bible.mjs",
+    "bible:version": "node scripts/build-version.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

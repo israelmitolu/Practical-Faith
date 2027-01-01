@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CategoryLinks } from "@/components/CategoryLinks";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Feed } from "@/components/Feed";
 import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
+import { BibleIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useBook } from "@/hooks/use-bible";
 import { useApp } from "@/hooks/use-app";
 import { usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
 import { useVerses } from "@/hooks/use-verses";
-import { nameOf, parseReference, readPassage, whyMissing } from "@/lib/bible";
+import { addressOf, nameOf, parseReference, readPassage, whyMissing } from "@/lib/bible";
 import { searchConfessions } from "@/lib/data";
 import { exploreTitle } from "@/lib/seo";
 import { isBuiltIn } from "@/lib/types";
@@ -29,10 +31,9 @@ const Explore = () => {
   const searching = query.trim() !== "";
 
   // A reference, such as "Habakkuk 2:2", finds that verse wherever it is in the Bible.
-  const reference = useMemo(() => {
-    const asked = parseReference(query);
-    return asked?.first ? asked : null;
-  }, [query]);
+  const asked = useMemo(() => parseReference(query), [query]);
+  const reference = asked?.first ? asked : null;
+  const canRead = asked && asked.chapter >= 1 && asked.chapter <= asked.book.chapters;
   const chapters = useBook(reference?.book);
   const passage = reference && chapters ? readPassage(chapters, reference) : undefined;
   const found = searching ? searchConfessions(query, own.confessions, verses) : [];
@@ -90,6 +91,15 @@ const Explore = () => {
         {searching &&
           (results.length === 1 ? "1 result" : `${results.length} results`)}
       </p>
+
+      {canRead && (
+        <Button asChild variant="outline" className="mb-9">
+          <Link to={addressOf(asked)}>
+            <BibleIcon />
+            Read {nameOf({ book: asked.book, chapter: asked.chapter })}
+          </Link>
+        </Button>
+      )}
 
       {searching ? (
         <ConfessionList

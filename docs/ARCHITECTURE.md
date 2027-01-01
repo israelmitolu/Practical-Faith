@@ -59,6 +59,8 @@ src/
 | `/explore`               | Search (`?q=`), moods, categories and the latest public posts |
 | `/explore/:category`     | One category                           |
 | `/explore/feeling/:mood` | One mood                               |
+| `/bible`                 | The books of the Bible, going to a reference, and carrying on reading |
+| `/bible/:book/:chapter`  | One chapter. `?v=16-18` picks out verses |
 | `/mine`                  | Your own confessions                   |
 | `/privacy`               | What is kept, and who can see it       |
 | `/guidelines`            | What can be posted publicly            |
@@ -87,6 +89,8 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `install_dismissed`| The day the install offer was put off; it comes back two weeks later |
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
+| `reading`          | The chapter of the Bible last read, such as `john-3`. Not synced |
+| `bible_version`    | The version of the Bible they read, such as `kjv`. Not synced |
 | `hearted`          | Verses they've hearted, for reading offline. The account has the real list |
 | `year_word`        | The year, up to three scriptures' ids or `-`, and a theme, such as `2027 isaiah-43-1-2,joshua-1-9 The Becoming` |
 | `notes_read`       | When the latest note about their posts that they've read was written |
@@ -129,6 +133,19 @@ type any reference, such as "1 cor 13:4-7", and `lib/bible.ts` finds it in the B
 Bible, fetching only that book. Only ids are saved,
 so an edit to their own words shows there too. If the account has no `word` column yet, the word
 stays on the device and everything else still syncs.
+
+## Versions of the Bible
+
+`lib/versions.ts` lists them, and each has a folder in `public/`. The reader remembers which
+one someone picked. Everything else uses the Berean Standard Bible. Only add one that is public
+domain or that we have permission for. [DEVELOPMENT.md](DEVELOPMENT.md) says how.
+
+Publishers' versions, such as the NIV, come from
+[YouVersion Platform](https://developers.youversion.com) a chapter at a time
+(`lib/youversion.ts`). They need `VITE_YOUVERSION_KEY`, and the menu offers only the ones whose
+licence has been accepted there. Their terms: the app stays free and without ads, the
+publisher's credit is shown, and the text is never stored, so these aren't there offline.
+YouVersion is only asked once someone opens the menu or has picked one of these.
 
 ## Public posts
 

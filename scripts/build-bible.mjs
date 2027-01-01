@@ -6,8 +6,8 @@
  *   pnpm bible bsb.txt
  *
  * Each file is a list of chapters, and each chapter a list of verses. The words aren't
- * changed: only psalm titles, which come before a first verse, and "Selah" are left out. A
- * verse this Bible leaves out is "".
+ * changed. A psalm's title comes before its first verse, on a line of its own. A verse this
+ * Bible leaves out is "".
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -35,10 +35,11 @@ const TITLE = new RegExp(
   ].join("|")}).*?[.?]”?(?: He said:)? `
 );
 
-const withoutTitle = (words) => {
+const titleApart = (words) => {
   let text = words;
   while (TITLE.test(text)) text = text.replace(TITLE, "");
-  return text;
+  const title = words.slice(0, words.length - text.length).trim();
+  return title ? `${title}\n${text}` : text;
 };
 
 const books = new Map();
@@ -50,8 +51,8 @@ for (const line of readFileSync(bible, "utf8").split(/\r?\n/)) {
   const chapters = books.get(book);
   const verses = (chapters[chapter - 1] ??= []);
   if (verses.length !== verse - 1) throw new Error(`${reference} is out of order`);
-  let text = words.replace(/\s*\bSelah\b/g, "").replace(/— /g, "—").trim();
-  if (book === "Psalm" && verse === "1") text = withoutTitle(text);
+  let text = words.replace(/— /g, "—").trim();
+  if (book === "Psalm" && verse === "1") text = titleApart(text);
   verses.push(text);
 }
 if (books.size !== 66) throw new Error(`has ${books.size} books`);

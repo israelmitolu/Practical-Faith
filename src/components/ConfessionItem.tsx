@@ -9,7 +9,7 @@ import { VerseHeart } from "@/components/VerseHeart";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
-import { parsePassageId } from "@/lib/bible";
+import { parsePassageId, placeOf } from "@/lib/bible";
 import { categoriesOf } from "@/lib/data";
 import { seedFrom } from "@/lib/marker";
 import { keepPrivate, type PostStatus } from "@/lib/posts";
@@ -86,6 +86,7 @@ export const ConfessionItem = ({
   const note = wanted[confession.id] === undefined && posts[confession.id]?.note;
   // Any verse can be looked up, but only the app's own are filed and can be hearted.
   const isPassage = !!parsePassageId(confession.id);
+  const place = isBuiltIn(confession) ? placeOf(confession.scripture) : undefined;
   const marks = isPassage ? [] : categoriesOf(confession).filter((c) => c.value !== within);
 
   return (
@@ -101,7 +102,18 @@ export const ConfessionItem = ({
       <div className="mt-auto flex items-end justify-between gap-4">
         <div className="min-w-0 space-y-1 py-1.5 text-sm">
           {isBuiltIn(confession) ? (
-            <p className="text-muted-foreground">{sourceOf(confession)}</p>
+            <p className="text-muted-foreground">
+              {place ? (
+                <Link
+                  to={place}
+                  className="rounded-sm underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  {sourceOf(confession)}
+                </Link>
+              ) : (
+                sourceOf(confession)
+              )}
+            </p>
           ) : (
             <PostState id={confession.id} />
           )}

@@ -86,7 +86,12 @@ const Privacy = () => {
               Vercel
             </a>{" "}
             hosts the app and counts page visits without cookies. We remove searches from
-            those counts.
+            those counts.{" "}
+            <a href="https://www.bible.com/privacy" className={linkClass}>
+              YouVersion
+            </a>{" "}
+            sends some versions of the Bible, such as the NIV. If you choose one, it can see
+            which chapters are asked for and your internet address, but not who you are.
           </p>
         </Section>
 
@@ -109,7 +114,7 @@ const Privacy = () => {
             </a>
             , where everything is public, so leave personal details out.
           </p>
-          <p className="text-muted-foreground">Last updated 31 December 2026.</p>
+          <p className="text-muted-foreground">Last updated 1 January 2027.</p>
         </Section>
       </div>
     </div>
