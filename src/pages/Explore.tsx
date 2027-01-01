@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { CategoryLinks } from "@/components/CategoryLinks";
@@ -7,12 +7,15 @@ import { Feed } from "@/components/Feed";
 import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
+import { useBook } from "@/hooks/use-bible";
 import { useApp } from "@/hooks/use-app";
 import { usePosts } from "@/hooks/use-posts";
 import { useTitle } from "@/hooks/use-title";
 import { useVerses } from "@/hooks/use-verses";
+import { nameOf, parseReference, readPassage, whyMissing } from "@/lib/bible";
 import { searchConfessions } from "@/lib/data";
 import { exploreTitle } from "@/lib/seo";
+import { isBuiltIn } from "@/lib/types";
 
 const Explore = () => {
   useTitle(exploreTitle);
@@ -24,7 +27,26 @@ const Explore = () => {
   const urlQuery = params.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
   const searching = query.trim() !== "";
-  const results = searching ? searchConfessions(query, own.confessions, verses) : [];
+
+  // A reference, such as "Habakkuk 2:2", finds that verse wherever it is in the Bible.
+  const reference = useMemo(() => {
+    const asked = parseReference(query);
+    return asked?.first ? asked : null;
+  }, [query]);
+  const chapters = useBook(reference?.book);
+  const passage = reference && chapters ? readPassage(chapters, reference) : undefined;
+  const found = searching ? searchConfessions(query, own.confessions, verses) : [];
+  // The app's own copy can be hearted, so that one is shown if it says the same.
+  const copy = found.find((c) => isBuiltIn(c) && c.text === passage?.text);
+  const first = copy ?? passage;
+  const results = first ? [first, ...found.filter((c) => c !== first)] : found;
+  const nothing = !reference
+    ? `No results for “${query.trim()}”`
+    : chapters
+      ? whyMissing(chapters, reference)
+      : chapters === null
+        ? `Couldn’t get ${nameOf(reference)}. Check your connection and try again.`
+        : `Finding ${nameOf(reference)}…`;
 
   // The input has its own state because URL updates land a moment later, which
   // would drop letters. The URL still follows, so a search survives a reload.
@@ -53,11 +75,11 @@ const Explore = () => {
         />
         <Input
           type="search"
-          aria-label="Search confessions"
-          placeholder="Try “peace” or “Psalm 91”"
+          aria-label="Search, or type a Bible verse"
+          placeholder="Try “peace” or “John 3:16”"
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
-          className="h-12 pl-11"
+          className="h-12 rounded-full pl-11"
         />
       </search>
 
@@ -72,7 +94,7 @@ const Explore = () => {
       {searching ? (
         <ConfessionList
           confessions={results}
-          emptyMessage={`No results for “${query.trim()}”`}
+          emptyMessage={nothing}
         />
       ) : feed.state === "off" ? (
         <div className="space-y-20">

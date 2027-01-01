@@ -43,6 +43,14 @@ export const isBuiltIn = (
   confession: Confession
 ): confession is BuiltInConfession => "scripture" in confession;
 
+/** Whether it's scripture word for word. The app's own confessions only draw on it. */
+export const isVerse = (confession: Confession) =>
+  isBuiltIn(confession) && confession.scripture.endsWith(" BSB");
+
+/** Where it's from, without passing off a confession as the verse itself. */
+export const sourceOf = (confession: BuiltInConfession) =>
+  isVerse(confession) ? confession.scripture : `Confession from ${confession.scripture}`;
+
 export interface CategoryOption {
   value: Category;
   label: string;

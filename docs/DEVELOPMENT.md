@@ -32,6 +32,7 @@ VITE_SUPABASE_KEY=sb_publishable_...
 | `pnpm lint`       | Lint, with warnings treated as errors    |
 | `pnpm test`           | Run the tests once                       |
 | `pnpm verses bsb.txt` | Write the verses in the app from `scripts/verses.txt` |
+| `pnpm bible bsb.txt` | Write the whole Bible to `public/bible/`, a file for each book |
 | `pnpm test:watch` | Run the tests on every change            |
 
 ## Workflow

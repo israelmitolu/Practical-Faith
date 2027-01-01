@@ -41,7 +41,7 @@ it("puts the passages in the page, safely", () => {
   const html = renderPage(shell, page);
   expect(html).toContain("<h1>When you feel anxious</h1>");
   expect(html).toContain("He said, &quot;Peace&quot; &lt;be still&gt;");
-  expect(html).toContain("<cite>Mark 4:39</cite>");
+  expect(html).toContain("<cite>Confession from Mark 4:39</cite>");
   expect(html).toContain('<a href="/explore/feeling/fearful">');
   expect(html).not.toContain('<a href="/explore/feeling/anxious">');
 });

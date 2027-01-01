@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint . --max-warnings 0",
     "verses": "node scripts/build-verses.mjs",
+    "bible": "node scripts/build-bible.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

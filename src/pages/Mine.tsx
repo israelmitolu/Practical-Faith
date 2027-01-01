@@ -28,7 +28,7 @@ const ProfileCard = () => {
     <section aria-label="Your profile" className="-mt-6 mb-10 max-w-xl">
       {/* The button goes under the name when there isn't room beside it. */}
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex min-w-0 flex-[1_1_13rem] items-center gap-4">
+        <div className="flex min-w-0 flex-[1_1_13rem] items-center gap-4 md:mr-6 md:flex-[0_1_auto]">
           <Avatar avatar={profile.avatar} className="h-14 w-14" />
           <div className="min-w-0 flex-1">
             <p className={cn("truncate font-medium", !profile.name && "text-muted-foreground")}>

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Plus, Search, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -6,13 +6,30 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
+import { useBook, usePassages } from "@/hooks/use-bible";
 import { useVerseHearts } from "@/hooks/use-verse-hearts";
 import { useVerses } from "@/hooks/use-verses";
 import { useYearWord } from "@/hooks/use-year-word";
-import { categoriesOf, getByIds, searchConfessions } from "@/lib/data";
+import {
+  loadBook,
+  nameOf,
+  parsePassageId,
+  parseReference,
+  readChapter,
+  readPassage,
+  whyMissing,
+  type Reference,
+} from "@/lib/bible";
+import { getByIds, searchConfessions } from "@/lib/data";
 import { prefersReducedMotion } from "@/lib/motion";
 import { plain } from "@/lib/rich-text";
-import { isBuiltIn, type Confession, type UserConfession } from "@/lib/types";
+import {
+  isBuiltIn,
+  isVerse,
+  sourceOf,
+  type Confession,
+  type UserConfession,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 import {
   findScriptures,
@@ -30,12 +47,19 @@ const MOST = 30;
 /** Scrolls up and down only. The margins leave room for focus rings, which it would cut off. */
 const SCROLLS = "-mx-3 min-h-0 overflow-y-auto overflow-x-hidden px-3 py-1";
 
-const Words = ({ confession }: { confession: Confession }) => (
+const Words = ({ confession, whole }: { confession: Confession; whole?: boolean }) => (
   <span className="block min-w-0 flex-1">
     {isBuiltIn(confession) && (
-      <span className="mb-0.5 block text-sm text-muted-foreground">{confession.scripture}</span>
+      <span className="mb-0.5 block text-sm text-muted-foreground">
+        {sourceOf(confession)}
+      </span>
     )}
-    <span className="line-clamp-2 break-words font-confession text-lg leading-snug">
+    <span
+      className={cn(
+        "break-words font-confession text-lg leading-snug",
+        whole ? "block" : "line-clamp-2"
+      )}
+    >
       {plain(confession.text)}
     </span>
   </span>
@@ -49,9 +73,15 @@ interface Choosing {
 const Choices = ({
   title,
   confessions,
+  whole,
   ids,
   onChange,
-}: { title?: string; confessions: Confession[] } & Choosing) =>
+}: {
+  title?: string;
+  confessions: Confession[];
+  /** Shows all the words, not just the first few. */
+  whole?: boolean;
+} & Choosing) =>
   confessions.length > 0 && (
     <section aria-label={title ?? "Results"}>
       {title && <h3 className="mb-1 text-muted-foreground">{title}</h3>}
@@ -71,7 +101,7 @@ const Choices = ({
                 }
                 className="flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left hover:bg-foreground/5 disabled:pointer-events-none disabled:opacity-50"
               >
-                <Words confession={confession} />
+                <Words confession={confession} whole={whole} />
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -91,7 +121,54 @@ const Choices = ({
     </section>
   );
 
-/** Finds scriptures, or something of their own. */
+/** The verses someone typed the reference of, or each one in a chapter. */
+const FromBible = ({ reference, ...choosing }: { reference: Reference } & Choosing) => {
+  const { book, chapter, first } = reference;
+  const chapters = useBook(book);
+  const name = nameOf(reference);
+
+  if (chapters === undefined) {
+    return (
+      <p role="status" className="text-muted-foreground">
+        Finding {name}…
+      </p>
+    );
+  }
+  if (chapters === null) {
+    return (
+      <div role="status">
+        <p className="text-muted-foreground">
+          Couldn’t get {name}. Check your connection and try again.
+        </p>
+        <Button variant="outline" className="mt-3" onClick={() => void loadBook(book.slug)}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
+  const verses = chapters[chapter - 1];
+  const passage = first ? readPassage(chapters, reference) : undefined;
+  if (first && passage) return <Choices confessions={[passage]} whole {...choosing} />;
+  if (!first && verses) {
+    return (
+      <>
+        <p className="text-muted-foreground">
+          For verses together, type them like “{book.name} {chapter}:1-{Math.min(3, verses.length)}”.
+        </p>
+        <Choices title={name} confessions={readChapter(chapters, reference)} whole {...choosing} />
+      </>
+    );
+  }
+
+  return (
+    <p role="status" className="text-muted-foreground">
+      {whyMissing(chapters, reference)}
+    </p>
+  );
+};
+
+/** Finds any verse by its reference, or searches what's in the app and what's their own. */
 const Finder = ({
   own,
   ids,
@@ -102,7 +179,13 @@ const Finder = ({
   const { mine } = useVerseHearts();
   const [query, setQuery] = useState("");
   const searching = query.trim() !== "";
-  const results = searching ? searchConfessions(query, own, verses) : [];
+  const reference = useMemo(() => parseReference(query), [query]);
+  // Their own first, then scripture, then what's only drawn from it.
+  const rank = (c: Confession) => (!isBuiltIn(c) ? 0 : isVerse(c) ? 1 : 2);
+  const results =
+    searching && !reference
+      ? searchConfessions(query, own, verses).sort((a, b) => rank(a) - rank(b))
+      : [];
   const choosing = { ids, onChange };
 
   return (
@@ -129,20 +212,23 @@ const Finder = ({
         />
         <Input
           type="search"
-          aria-label="Search scriptures and confessions"
-          placeholder="Try “strength” or “Psalm 91”"
+          aria-label="Type a Bible verse, or a word to search for"
+          placeholder="Type a verse, like John 3:16"
+          autoComplete="off"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="h-12 rounded-full pl-11"
         />
       </search>
       <div className={cn(SCROLLS, "flex-1 space-y-4")}>
-        {searching ? (
+        {reference ? (
+          <FromBible reference={reference} {...choosing} />
+        ) : searching ? (
           <>
             <p role="status" className={results.length ? "sr-only" : "text-muted-foreground"}>
               {results.length
                 ? `${results.length} ${results.length === 1 ? "result" : "results"}`
-                : `No results for “${query.trim()}”`}
+                : `No results for “${query.trim()}”. For any verse in the Bible, type where it is, like “Romans 8:28”.`}
             </p>
             <Choices confessions={results.slice(0, MOST)} {...choosing} />
           </>
@@ -192,14 +278,16 @@ const WordForm = ({
   const verses = useVerses();
   const [theme, setTheme] = useState(word?.theme ?? "");
   const [saved, setIds] = useState(word?.ids ?? []);
+  const passages = usePassages(saved);
   const [finding, setFinding] = useState(false);
   const wasFinding = useRef(false);
 
-  const scriptures = findScriptures(saved, own, verses);
-  // One that isn't found is gone, unless the verses just haven't loaded.
-  const ids = verses.length ? scriptures.map((c) => c.id) : saved;
+  const scriptures = findScriptures(saved, own, [...verses, ...passages]);
+  // One that isn't found is gone, unless it just hasn't loaded.
+  const ids = verses.length
+    ? saved.filter((id) => parsePassageId(id) || scriptures.some((c) => c.id === id))
+    : saved;
   const ready = !!theme.trim() || ids.length > 0;
-  const category = (scriptures[0] && categoriesOf(scriptures[0])[0]?.value) ?? "faith";
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -227,11 +315,11 @@ const WordForm = ({
       </DialogHeader>
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-col gap-6">
         <div className={cn(SCROLLS, "space-y-7")}>
-          <div style={{ "--mark": `var(--mark-${category})` } as CSSProperties}>
+          <div>
             <Label htmlFor="year-theme" className="block text-muted-foreground">
               Theme
             </Label>
-            {/* Written over a highlighter stroke, with a line of ink under it while they type. */}
+            {/* Written on a line, which darkens while they type. */}
             <input
               id="year-theme"
               autoComplete="off"
@@ -239,7 +327,7 @@ const WordForm = ({
               placeholder="Such as “Overflow”"
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
-              className="block h-14 w-full border-b-[6px] border-[var(--mark)] bg-transparent font-confession text-3xl placeholder:text-muted-foreground/70 focus-visible:shadow-[0_2px_0_rgb(var(--foreground))] focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="block h-14 w-full border-b-2 border-foreground/20 bg-transparent font-confession text-3xl placeholder:text-muted-foreground/70 focus-visible:border-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
           <div>
