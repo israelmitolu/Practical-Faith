@@ -2,16 +2,21 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  addressOf,
   allBooks,
   nameOf,
+  neighbour,
   parsePassageId,
   parseReference,
+  placeOf,
   readChapter,
   readPassage,
+  titleAndVerse,
   whyMissing,
   type Chapters,
 } from "./bible";
-import type { BuiltInConfession } from "./types";
+import { sourceOf, type BuiltInConfession } from "./types";
+import { VERSIONS, type VersionId } from "./versions";
 import file from "./verses.json";
 
 const folder = path.join(import.meta.dirname, "../../public/bsb");
@@ -113,6 +118,18 @@ describe("the Bible", () => {
     }
   });
 
+  it("keeps a psalm's title and Selah for reading, and not for quoting", () => {
+    const psalms = bible.get("psalm")!;
+    expect(titleAndVerse(psalms[22][0])).toEqual([
+      "A Psalm of David.",
+      "The LORD is my shepherd; I shall not want.",
+    ]);
+    expect(titleAndVerse(psalms[90][0])[0]).toBe("");
+    expect(psalms.filter(([first]) => first.includes("\n"))).toHaveLength(116);
+    expect(psalms[45][2]).toMatch(/Selah$/);
+    expect(read("ps 46:3")?.text).not.toContain("Selah");
+  });
+
   it("has nothing for a verse that isn't there", () => {
     for (const typed of ["John 3:37", "John 3:30-40", "John 22:1", "John 3:0", "Acts 8:37"]) {
       expect(read(typed), typed).toBeUndefined();
@@ -125,5 +142,72 @@ describe("the Bible", () => {
     expect(why("Jonah 9:1")).toBe("Jonah has 4 chapters.");
     expect(why("Acts 8:37")).toBe("The Berean Standard Bible leaves out Acts 8:37.");
     expect(readChapter(bible.get("john")!, parseReference("john 5")!)).toHaveLength(46);
+  });
+});
+
+describe("the other versions", () => {
+  const open = (version: VersionId, slug: string): Chapters =>
+    JSON.parse(
+      readFileSync(path.join(import.meta.dirname, `../../public/${version}/${slug}.json`), "utf8")
+    );
+  const say = (version: VersionId, typed: string) => {
+    const reference = parseReference(typed)!;
+    return readPassage(open(version, reference.book.slug), reference, version);
+  };
+
+  it.each(VERSIONS.map(({ id }) => id))("%s has every book and chapter, and no marks", (id) => {
+    let verses = 0;
+    for (const { slug, chapters } of allBooks) {
+      const book = open(id, slug);
+      expect(book, slug).toHaveLength(chapters);
+      verses += book.flat().length;
+      expect(JSON.stringify(book), slug).not.toMatch(/[¶{}<>|*]|\[[^"[]| {2}/);
+    }
+    expect(verses).toBeGreaterThan(31100);
+    const psalms = open(id, "psalm");
+    expect(psalms.filter(([first]) => first.includes("\n"))).toHaveLength(116);
+    for (const psalm of psalms) {
+      const passage = readPassage([psalm], { ...parseReference("ps 1")!, first: 1, last: psalm.length });
+      expect(passage?.text).not.toMatch(/\bSelah\b|^(A Psalm|To the chief|For the)/);
+    }
+  });
+
+  it("says which one it's from, and never calls it a confession", () => {
+    expect(say("kjv", "ps 23:1")).toMatchObject({
+      text: "The LORD is my shepherd; I shall not want.",
+      scripture: "Psalm 23:1 KJV",
+    });
+    expect(sourceOf(say("kjv", "ps 23:1")!)).toBe("Psalm 23:1 KJV");
+    expect(say("web", "ps 23:1")?.text).toBe("The LORD is my shepherd; I shall lack nothing.");
+    expect(say("kjv", "acts 8:37")?.text).toMatch(/^And Philip said/);
+    expect(placeOf("Psalm 23:1 KJV")).toBe("/bible/psalm/23?v=1");
+  });
+
+  it("leaves the town called Selah where it is", () => {
+    expect(say("kjv", "2 kings 14:7")?.text).toContain("took Selah by war");
+    expect(say("web", "isaiah 16:1")?.text).toContain("from Selah to the wilderness");
+  });
+});
+
+describe("finding the way around", () => {
+  const go = (typed: string, step: 1 | -1) => {
+    const to = neighbour(parseReference(typed)!, step);
+    return to && nameOf(to);
+  };
+
+  it("turns the page, into the next book if need be", () => {
+    expect(go("John 3", 1)).toBe("John 4");
+    expect(go("Malachi 4", 1)).toBe("Matthew 1");
+    expect(go("Matthew 1", -1)).toBe("Malachi 4");
+    expect(go("Genesis 1", -1)).toBeUndefined();
+    expect(go("Revelation 22", 1)).toBeUndefined();
+  });
+
+  it("has an address for a chapter and for verses", () => {
+    expect(addressOf(parseReference("1 John 4")!)).toBe("/bible/1-john/4");
+    expect(addressOf(parseReference("John 3:16-17")!)).toBe("/bible/john/3?v=16-17");
+    expect(placeOf("Psalm 23:1-3 BSB")).toBe("/bible/psalm/23?v=1-3");
+    // The app's own confessions draw on more than one place.
+    expect(placeOf("2 Corinthians 5:7, Romans 4:21")).toBeUndefined();
   });
 });

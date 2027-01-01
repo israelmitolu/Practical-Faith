@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { Pencil, Share2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { PictureDialog } from "@/components/PictureDialog";
 import { RichText } from "@/components/RichText";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { usePassages } from "@/hooks/use-bible";
 import { useToday } from "@/hooks/use-today";
 import { useVerses } from "@/hooks/use-verses";
 import { useYearWord } from "@/hooks/use-year-word";
-import { parsePassageId } from "@/lib/bible";
+import { parsePassageId, placeOf } from "@/lib/bible";
 import { fromDayKey } from "@/lib/date";
 import { seedFrom } from "@/lib/marker";
 import { dayNumber, designFor } from "@/lib/picture/design";
@@ -34,6 +35,7 @@ const Scriptures = ({ scriptures, today }: { scriptures: Confession[]; today: st
   const index = picked !== null && picked < scriptures.length ? picked : turn;
   const scripture = scriptures[index];
   const several = scriptures.length > 1;
+  const place = isBuiltIn(scripture) ? placeOf(scripture.scripture) : undefined;
   const id = useId();
 
   return (
@@ -71,8 +73,16 @@ const Scriptures = ({ scriptures, today }: { scriptures: Confession[]; today: st
           confession={scripture}
           className="line-clamp-[16] text-pretty break-words font-confession text-xl leading-snug md:text-2xl md:leading-snug"
         />
-        {!several && isBuiltIn(scripture) && (
-          <p className="mt-3 text-muted-foreground">{scripture.scripture}</p>
+        {isBuiltIn(scripture) && (
+          <p className="mt-3 text-muted-foreground">
+            {place ? (
+              <Link to={place} className="rounded-sm underline underline-offset-4">
+                {several ? "Read the chapter" : scripture.scripture}
+              </Link>
+            ) : (
+              scripture.scripture
+            )}
+          </p>
         )}
       </div>
     </div>

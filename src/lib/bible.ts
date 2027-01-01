@@ -1,8 +1,11 @@
 import type { BuiltInConfession } from "./types";
+import { ANY_VERSION, findVersion, namesVersion, type VersionId } from "./versions";
 
 /*
- * The whole Berean Standard Bible, for using any verse by typing its reference. There's a
- * file for each book, fetched when it's needed. scripts/build-bible.mjs writes them.
+ * The whole Bible, for reading it and for using any verse by typing its reference. There's a
+ * file for each book, fetched when it's needed. scripts/build-bible.mjs writes them for the
+ * Berean Standard Bible, which the app uses everywhere unless someone picks another to read,
+ * and scripts/build-version.mjs for the others.
  */
 
 /** Each book, how many chapters it has, and what it's called for short. */
@@ -149,7 +152,7 @@ const REFERENCE = new RegExp(
     /([a-z][a-z ]*?)\s*/, // the book
     /(\d{1,3})/, // the chapter
     /(?:\s*(?:[:,\s]|v(?:erses?|v|s)?\b\s*|v(?=\d))\s*(\d{1,3})(?:\s*(?:-|to)\s*(\d{1,3}))?)?/, // verses
-    /[\s:-]*(?:bsb)?$/, // they may still be typing
+    new RegExp(`[\\s:-]*(?:${ANY_VERSION.toLowerCase()})?$`), // they may still be typing
   ]
     .map(({ source }) => source)
     .join("")
@@ -197,8 +200,17 @@ export const parsePassageId = (id: string): Reference | null => {
     : null;
 };
 
-/** A book's chapters, each a list of verses. One that this Bible leaves out is "". */
+/**
+ * A book's chapters, each a list of verses. One that this Bible leaves out is "". A psalm's
+ * title is on a line of its own before its first verse.
+ */
 export type Chapters = string[][];
+
+/** A verse, apart from the psalm's title if it has one. */
+export const titleAndVerse = (text: string): [title: string, verse: string] => {
+  const end = text.indexOf("\n");
+  return [text.slice(0, Math.max(0, end)), text.slice(end + 1)];
+};
 
 /**
  * Changes only what any quotation would: a passage that starts or stops inside a sentence
@@ -218,19 +230,30 @@ const quote = (words: string) => {
   return open ? `${text}”` : text;
 };
 
+/** Takes out the pause in a psalm, and not the town that someone "took" or came "from". */
+const withoutSelah = (words: string) =>
+  words.replace(/(\b(?:took|from))?\s*\bSelah\b[.:—]?/g, (found, town) => (town ? found : ""));
+
 /** Undefined if there's no such verse. */
 export const readPassage = (
   chapters: Chapters,
-  reference: Reference
+  reference: Reference,
+  version = "bsb"
 ): BuiltInConfession | undefined => {
   const { chapter, first = 1, last = first } = reference;
   const verses = chapters[chapter - 1] ?? [];
-  const words = verses.slice(first - 1, last).filter(Boolean).join(" ").replace(/— /g, "—");
+  // Nobody says "Selah" or a title when they quote a psalm.
+  const words = withoutSelah(
+    verses
+      .slice(first - 1, last)
+      .flatMap((verse) => titleAndVerse(verse)[1] || [])
+      .join(" ")
+  ).replace(/— /g, "—");
   if (!words || first < 1 || last > verses.length) return undefined;
   return {
     id: idOf({ ...reference, first, last }),
     text: quote(words),
-    scripture: `${nameOf({ ...reference, first, last })} BSB`,
+    scripture: `${nameOf({ ...reference, first, last })} ${findVersion(version).short}`,
     category: "faith",
     moods: [],
   };
@@ -254,7 +277,29 @@ export const readChapter = (chapters: Chapters, reference: Reference) =>
     (_, i) => readPassage(chapters, { ...reference, first: i + 1, last: i + 1 }) ?? []
   );
 
-/** The books fetched so far, by slug. One that couldn't be is null. */
+/** Where a chapter is read, with some of its verses picked out if they're given. */
+export const addressOf = ({ book, chapter, first, last }: Reference) => {
+  const verses = first ? `?v=${first}${last && last !== first ? `-${last}` : ""}` : "";
+  return `/bible/${book.slug}/${chapter}${verses}`;
+};
+
+/** Where a passage is in the Bible. Undefined for a confession that draws on several. */
+export const placeOf = (scripture: string) => {
+  const reference = namesVersion(scripture) ? parseReference(scripture) : null;
+  return reference ? addressOf(reference) : undefined;
+};
+
+export const findBySlug = (slug = "") => bySlug.get(slug);
+
+/** The chapter before or after, which can be in the next book. */
+export const neighbour = ({ book, chapter }: Reference, step: 1 | -1): Reference | undefined => {
+  const next = chapter + step;
+  if (next >= 1 && next <= book.chapters) return { book, chapter: next };
+  const other = allBooks[allBooks.indexOf(book) + step];
+  return other && { book: other, chapter: step === 1 ? 1 : other.chapters };
+};
+
+/** The books fetched so far, such as "bsb/john". One that couldn't be is null. */
 type Shelf = ReadonlyMap<string, Chapters | null>;
 let shelf: Shelf = new Map();
 const loading = new Set<string>();
@@ -267,22 +312,25 @@ export const subscribeToShelf = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-const put = (slug: string, chapters: Chapters | null) => {
-  shelf = new Map(shelf).set(slug, chapters);
+const put = (key: string, chapters: Chapters | null) => {
+  shelf = new Map(shelf).set(key, chapters);
   listeners.forEach((listener) => listener());
 };
 
+export const onShelf = (slug: string, version: VersionId = "bsb") => `${version}/${slug}`;
+
 /** Fetches a book, unless it's here. After a failure it can be asked for again. */
-export const loadBook = async (slug: string) => {
-  if (shelf.get(slug) || loading.has(slug)) return;
-  loading.add(slug);
+export const loadBook = async (slug: string, version?: VersionId) => {
+  const key = onShelf(slug, version);
+  if (shelf.get(key) || loading.has(key)) return;
+  loading.add(key);
   try {
-    const response = await fetch(`/bsb/${slug}.json`);
+    const response = await fetch(`/${key}.json`);
     if (!response.ok) throw new Error(String(response.status));
-    put(slug, (await response.json()) as Chapters);
+    put(key, (await response.json()) as Chapters);
   } catch {
-    put(slug, null);
+    put(key, null);
   } finally {
-    loading.delete(slug);
+    loading.delete(key);
   }
 };

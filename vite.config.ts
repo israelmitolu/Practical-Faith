@@ -108,7 +108,7 @@ export default defineConfig({
         // Pictures and the fonts on them are kept once they've been seen.
         runtimeCaching: [
           {
-            urlPattern: /\/bsb\/.+\.json$/,
+            urlPattern: /\/(bsb|kjv|web)\/.+\.json$/,
             handler: "StaleWhileRevalidate",
             options: { cacheName: "bible" },
           },

@@ -19,6 +19,7 @@
     "src/lib/data.ts",
     "src/lib/special-days.ts",
     "src/lib/rich-text.ts",
-    "src/lib/types.ts"
+    "src/lib/types.ts",
+    "src/lib/versions.ts"
   ]
 }

@@ -19,6 +19,7 @@ then put its address and publishable key in `.env.local`:
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_KEY=sb_publishable_...
+VITE_YOUVERSION_KEY=... # Optional, for versions such as the NIV. It ends up in the browser
 ```
 
 ## Scripts
@@ -46,6 +47,15 @@ VITE_SUPABASE_KEY=sb_publishable_...
 Add an entry to `confessions` in `src/lib/data.ts` with a unique `id`, the scripture
 it comes from, a category and the moods it speaks to. The tests check that every mood
 and category still has something to show.
+
+## Adding a version of the Bible
+
+One that YouVersion lends, such as the NIV, is a line in `LICENSED` in `src/lib/versions.ts`.
+One that comes with the app must be in the public domain:
+
+1. Download its verse-per-line text and USFM from [eBible.org](https://ebible.org), then run
+   `pnpm bible:version`. The top of `scripts/build-version.mjs` shows how.
+2. Add it to `src/lib/versions.ts`, and its folder to the `bible` cache in `vite.config.ts`.
 
 ## Adding a verse
 

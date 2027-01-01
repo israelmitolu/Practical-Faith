@@ -1,3 +1,5 @@
+import { namesVersion } from "./versions";
+
 export type Category =
   | "faith"
   | "peace"
@@ -45,7 +47,7 @@ export const isBuiltIn = (
 
 /** Whether it's scripture word for word. The app's own confessions only draw on it. */
 export const isVerse = (confession: Confession) =>
-  isBuiltIn(confession) && confession.scripture.endsWith(" BSB");
+  isBuiltIn(confession) && namesVersion(confession.scripture);
 
 /** Where it's from, without passing off a confession as the verse itself. */
 export const sourceOf = (confession: BuiltInConfession) =>
