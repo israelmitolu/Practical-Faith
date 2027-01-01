@@ -66,3 +66,12 @@ it("lists the home page and every page in the sitemap", () => {
   expect(xml).toContain("<loc>https://faith.mitolu.dev/explore/feeling/anxious</loc>");
   expect(robots()).toContain("Sitemap: https://faith.mitolu.dev/sitemap.xml");
 });
+
+// With cleanUrls, Vercel serves index.html at / and has nothing at /index.html.
+it("sends every other address to the app, where Vercel serves it", () => {
+  const { cleanUrls, rewrites } = JSON.parse(
+    readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")
+  );
+  expect(cleanUrls).toBe(true);
+  expect(rewrites.map((r: { destination: string }) => r.destination)).toEqual(["/"]);
+});
