@@ -222,11 +222,19 @@ export const PostItem = ({ post }: { post: Post }) => {
             </>
           ) : (
             <>
-              <DropdownMenuItem onClick={() => (email ? setReporting(true) : openSignIn())}>
+              <DropdownMenuItem
+                onClick={() =>
+                  email ? setReporting(true) : openSignIn("Sign in to report a post.")
+                }
+              >
                 <Flag />
                 Report
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => (email ? void handleBlock() : openSignIn())}>
+              <DropdownMenuItem
+                onClick={() =>
+                  email ? void handleBlock() : openSignIn(`Sign in to block ${post.name}.`)
+                }
+              >
                 <Ban />
                 Block {post.name}
               </DropdownMenuItem>

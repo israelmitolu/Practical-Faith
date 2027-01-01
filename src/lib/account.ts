@@ -1,3 +1,4 @@
+import { askGoogle, canAskGoogle, googleAnswer } from "./google";
 import {
   clearSaved,
   isSavedIntact,
@@ -227,7 +228,15 @@ export const startAccount = (onReturn: (signedIn: boolean) => void) => {
   });
 
   const params = new URLSearchParams(location.search);
-  if (params.has("error_description")) {
+  const answer = googleAnswer;
+  if (answer === "failed") {
+    onReturn(false);
+  } else if (answer) {
+    void loadCloud()
+      .then(({ client }) => client.auth.signInWithIdToken({ provider: "google", ...answer }))
+      .then(({ error }) => onReturn(!error))
+      .catch(() => onReturn(false));
+  } else if (params.has("error_description")) {
     history.replaceState(history.state, "", location.pathname);
     onReturn(false);
   } else if (params.has("code")) {
@@ -276,6 +285,7 @@ export const getSignInOptions = () =>
 
 /** Leaves for Google. They come back to the home page, signed in. */
 export const signInWithGoogle = async () => {
+  if (canAskGoogle()) return askGoogle();
   const { client } = await loadCloud();
   const { error } = await client.auth.signInWithOAuth({
     provider: "google",
@@ -284,13 +294,55 @@ export const signInWithGoogle = async () => {
   if (error) throw error;
 };
 
-export const sendCode = async (email: string) => {
+export const PASSWORD_LENGTH = 8;
+
+export const signInWithPassword = async (email: string, password: string) => {
   const { client } = await loadCloud();
-  const { error } = await client.auth.signInWithOtp({
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+};
+
+/** Resolves to whether they still have to enter the code they've been sent. */
+export const createAccount = async (email: string, password: string) => {
+  const { client } = await loadCloud();
+  const { data, error } = await client.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${location.origin}/` },
+  });
+  if (error) throw error;
+  // How Supabase says the address is taken. It sends nothing, so they'd wait for ever.
+  if (data.user?.identities?.length === 0) throw { code: "user_already_exists" };
+  return !data.session;
+};
+
+/** Sends another code to someone who's creating an account. */
+export const resendCode = async (email: string) => {
+  const { client } = await loadCloud();
+  const { error } = await client.auth.resend({
+    type: "signup",
     email,
     options: { emailRedirectTo: `${location.origin}/` },
   });
   if (error) throw error;
+};
+
+/** Sends a code to someone who's forgotten their password, or never had one. */
+export const sendCode = async (email: string) => {
+  const { client } = await loadCloud();
+  const { error } = await client.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: `${location.origin}/`, shouldCreateUser: false },
+  });
+  if (error) throw error;
+};
+
+/** For whoever is signed in. */
+export const setPassword = async (password: string) => {
+  const { client } = await loadCloud();
+  const { error } = await client.auth.updateUser({ password });
+  // It's what they wanted.
+  if (error && error.code !== "same_password") throw error;
 };
 
 export const signInWithCode = async (email: string, token: string) => {
@@ -346,6 +398,16 @@ export const explain = (error: unknown) => {
   switch (code) {
     case "otp_expired":
       return "That code is wrong or has expired. Check it, or send another.";
+    case "invalid_credentials":
+      return "That email and password don't match. Check them, or choose Forgot password.";
+    case "user_already_exists":
+    case "email_exists":
+      return "There's already an account with that email. Sign in instead, or choose Forgot password.";
+    case "otp_disabled":
+    case "user_not_found":
+      return "There's no account with that email yet.";
+    case "weak_password":
+      return "That password is too easy to guess. Try a longer one.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return "That's a lot of tries. Wait a few minutes and try again.";

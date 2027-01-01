@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { SignInButton } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
 import { Glass } from "@/components/Glass";
 import { Logo } from "@/components/Logo";
 import { MainNav } from "@/components/MainNav";
 import { StreakButton } from "@/components/StreakButton";
 import { ThemeMenu } from "@/components/ThemeMenu";
+import { useAccount } from "@/hooks/use-account";
 import { useScrollState } from "@/hooks/use-scroll-state";
 import { cn } from "@/lib/utils";
 
@@ -14,9 +16,11 @@ interface HeaderProps {
   inDaylight: boolean;
   avatar: string;
   onOpenProfile: () => void;
+  onSignIn: () => void;
 }
 
-export const Header = ({ inDaylight, avatar, onOpenProfile }: HeaderProps) => {
+export const Header = ({ inDaylight, avatar, onOpenProfile, onSignIn }: HeaderProps) => {
+  const { email } = useAccount();
   const { scrolled, down } = useScrollState();
   // Toasts come out below it while it's there. See index.css.
   useEffect(() => {
@@ -46,6 +50,8 @@ export const Header = ({ inDaylight, avatar, onOpenProfile }: HeaderProps) => {
           <MainNav className="max-md:hidden" />
           <StreakButton />
           <ThemeMenu />
+          {/* A phone has no room for it here. It's on Mine and in the profile. */}
+          {!email && <SignInButton onSignIn={onSignIn} className="mx-2 h-9 px-4 max-md:hidden" />}
           <button
             type="button"
             aria-label="Your profile"

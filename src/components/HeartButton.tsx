@@ -33,7 +33,7 @@ export const HeartButton = ({
   const [tapped, setTapped] = useState(false);
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
-    if (!email) return openSignIn();
+    if (!email) return openSignIn("Sign in to give a heart.");
     setTapped(true);
     if (!hearted) {
       const { left, top, width, height } = e.currentTarget.getBoundingClientRect();

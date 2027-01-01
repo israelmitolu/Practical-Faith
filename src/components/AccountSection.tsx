@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LogOut, Mail } from "lucide-react";
-import { GoogleButton } from "@/components/GoogleButton";
+import { LogOut } from "lucide-react";
 import { Rule } from "@/components/Rule";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { deleteAccount, explain, signOut } from "@/lib/account";
-import { cn } from "@/lib/utils";
 
 const linkClass =
   "rounded-sm underline underline-offset-4 decoration-input hover:decoration-foreground disabled:opacity-50";
@@ -110,35 +108,19 @@ const SignedIn = ({ onDone }: { onDone: () => void }) => {
   );
 };
 
-/** Google first, as most people expect, with email for everyone else. */
-export const SignInChoices = ({
+/** Opens the one place for signing in, whichever way they do it. */
+export const SignInButton = ({
   onSignIn,
   className,
 }: {
   onSignIn: () => void;
   className?: string;
-}) => {
-  const options = useSignInOptions();
-  if (!options) return null;
-
-  return (
-    <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-3", className)}>
-      {options.google ? (
-        <GoogleButton />
-      ) : (
-        <Button variant="outline" onClick={onSignIn}>
-          <Mail />
-          Sign in with email
-        </Button>
-      )}
-      {options.google && options.email && (
-        <button type="button" onClick={onSignIn} className={linkClass}>
-          Use email instead
-        </button>
-      )}
-    </div>
+}) =>
+  useSignInOptions() && (
+    <Button variant="outline" onClick={() => onSignIn()} className={className}>
+      Sign in
+    </Button>
   );
-};
 
 const SignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
   if (!useSignInOptions()) return null;
@@ -147,8 +129,8 @@ const SignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
     <>
       <Rule seed={6} />
       <div>
-        <p>Sync across your devices</p>
-        <SignInChoices onSignIn={onSignIn} className="mt-3" />
+        <p>Sign in to sync your devices, give hearts and post publicly</p>
+        <SignInButton onSignIn={onSignIn} className="mt-3" />
       </div>
     </>
   );

@@ -29,7 +29,7 @@ export const Layout = () => {
   const [writing, setWriting] = useState<{ open: boolean; confession?: UserConfession }>({
     open: false,
   });
-  const [signInOpen, setSignInOpen] = useState(false);
+  const [signIn, setSignIn] = useState<{ open: boolean; why?: string }>({ open: false });
   const [reminderOpen, setReminderOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [yearWordOpen, setYearWordOpen] = useState(false);
@@ -39,7 +39,7 @@ export const Layout = () => {
     profile,
     openProfile: () => setProfileOpen(true),
     openWrite: (confession) => setWriting({ open: true, confession }),
-    openSignIn: () => setSignInOpen(true),
+    openSignIn: (why) => setSignIn({ open: true, why }),
     hasReminder: reminder !== "",
     openReminder: () => setReminderOpen(true),
     openYearWord: () => setYearWordOpen(true),
@@ -68,6 +68,7 @@ export const Layout = () => {
         inDaylight={pathname === "/"}
         avatar={profile.avatar}
         onOpenProfile={() => setProfileOpen(true)}
+        onSignIn={() => context.openSignIn()}
       />
       <MainNav
         className="fixed inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] isolate z-40 mx-auto max-w-md px-2 py-1.5 md:hidden"
@@ -90,7 +91,7 @@ export const Layout = () => {
         profile={profile}
         onSignIn={() => {
           setProfileOpen(false);
-          setSignInOpen(true);
+          context.openSignIn();
         }}
         onReminder={() => {
           setProfileOpen(false);
@@ -111,7 +112,11 @@ export const Layout = () => {
           setReminderOpen(false);
         }}
       />
-      <SignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
+      <SignInDialog
+        open={signIn.open}
+        why={signIn.why}
+        onOpenChange={(open) => setSignIn((current) => ({ ...current, open }))}
+      />
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <YearWordDialog open={yearWordOpen} onOpenChange={setYearWordOpen} own={own.confessions} />
       <InstallDialog />
@@ -121,7 +126,9 @@ export const Layout = () => {
         onOpenChange={(open) => setWriting((current) => ({ ...current, open }))}
         own={own}
         profile={profile}
-        onSignIn={context.openSignIn}
+        onSignIn={() =>
+          context.openSignIn("Sign in to post it. Until then it's saved on this device.")
+        }
       />
       <ScrollRestoration />
     </div>

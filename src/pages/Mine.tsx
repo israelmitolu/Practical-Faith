@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { UserPen } from "lucide-react";
-import { SignInChoices } from "@/components/AccountSection";
+import { SignInButton } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Filters } from "@/components/Filters";
@@ -47,7 +47,7 @@ const ProfileCard = () => {
           Edit profile
         </Button>
       </div>
-      {!email && <SignInChoices onSignIn={openSignIn} className="mt-5" />}
+      {!email && <SignInButton onSignIn={openSignIn} className="mt-5" />}
     </section>
   );
 };

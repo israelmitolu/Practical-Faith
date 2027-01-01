@@ -9,7 +9,8 @@ export interface AppContext {
   openProfile: () => void;
   /** Opens the editor, on something they wrote or on a clean page. */
   openWrite: (confession?: UserConfession) => void;
-  openSignIn: () => void;
+  /** `why` is what they were about to do, such as "Sign in to give a heart." */
+  openSignIn: (why?: string) => void;
   /** Whether a daily reminder was added from this device. */
   hasReminder: boolean;
   openReminder: () => void;
