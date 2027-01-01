@@ -57,20 +57,24 @@ Your profile then has a **Review posts and feedback** link.
    Under Branding, add the home page and `https://faith.mitolu.dev/privacy`.
 2. Create a client of type **Web application**.
    - Authorized JavaScript origins: `https://faith.mitolu.dev`
-   - Authorized redirect URIs: the callback URL shown in Supabase under
-     **Authentication > Sign In / Providers > Google**. It ends in `/auth/v1/callback`.
+   - Authorized redirect URIs: `https://faith.mitolu.dev/`, with the slash at the end, and
+     the callback URL shown in Supabase under **Authentication > Sign In / Providers >
+     Google**. It ends in `/auth/v1/callback`. The app uses the first, and previews the second.
 3. Paste the client ID and secret into that same Supabase page and switch Google on.
 4. Under **Audience**, publish the app, or only test users can sign in.
+5. Under **Branding**, verify the app, so that Google shows its name and logo.
 
 The secret belongs in Supabase only. Never put it in this repository.
+The client ID goes in `src/lib/sync/config.ts`, or in `VITE_GOOGLE_CLIENT_ID`. It's public.
 
-## 4. Email codes
+## 4. Email and password
 
-Supabase's built-in email is only for testing, so connect a sender first.
+New accounts and forgotten passwords are confirmed with a code by email. Supabase's built-in
+email is only for testing, so connect a sender first.
 
 1. Set one up under **Authentication > Emails > SMTP Settings**, for example with Resend or
    Brevo.
 2. In the **Magic link** and **Confirm sign up** templates, show the code with
    `{{ .Token }}`.
-3. Switch Email on under **Sign In / Providers**. Until then keep it off, and the app
-   offers Google only.
+3. Switch Email on under **Sign In / Providers**, with **Confirm email** on and a minimum
+   password length of 8. Until then keep it off, and the app offers Google only.

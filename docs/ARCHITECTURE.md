@@ -122,6 +122,10 @@ Supabase code is a separate file that loads only for people who sign in.
 Signing out removes a person's things from the device, unless their latest changes
 couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
 
+Signing in with Google goes straight from the app's own address (`lib/google.ts`), so that is
+the address Google shows people. Supabase checks the token that comes back. Anywhere else,
+such as a preview, it goes through Supabase.
+
 ## My word for the year
 
 Someone can hold on to a theme for a year, up to three confessions or verses, or a theme with them under it. `lib/year-word.ts` says which year

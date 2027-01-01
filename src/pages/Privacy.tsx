@@ -31,8 +31,9 @@ const Privacy = () => {
             We keep the same things in our database, so they can follow you to another
             device, along with your email address. If you sign in with Google, we also
             receive your Google name and profile picture link. We never receive your
-            password. We also keep which verses you heart. Everyone sees how many hearts a
-            verse has, but not whose they are.
+            Google password. If you choose a password for Practical Faith instead, it's stored
+            scrambled, so nobody can read it. We also keep which verses you heart. Everyone sees
+            how many hearts a verse has, but not whose they are.
           </p>
           <p>
             Other people using the app can't see any of it, except what you post publicly. The
@@ -50,8 +51,8 @@ const Privacy = () => {
           </p>
           <p>
             A heart you give is counted, but nobody is told it was you. If you report a post or
-            block someone, they aren't told. We read posts that are reported, and people's first
-            ones. The{" "}
+            block someone, they aren't told. We read posts that are reported, and
+            sometimes others. The{" "}
             <Link to="/guidelines" className={linkClass}>
               guidelines
             </Link>{" "}
