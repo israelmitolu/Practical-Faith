@@ -123,7 +123,7 @@ export const NoteDialog = ({
         <DialogHeader>
           <DialogTitle>{reference && nameOf(reference)}</DialogTitle>
           {shown.quote && (
-            <DialogDescription className="line-clamp-3 font-confession text-lg leading-snug">
+            <DialogDescription className="line-clamp-3 font-scripture text-lg leading-relaxed">
               {shown.quote}
             </DialogDescription>
           )}

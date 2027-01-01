@@ -3,9 +3,7 @@ import { Ban, Ellipsis, Flag, Lock, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { HeartButton, HeartCount } from "@/components/HeartButton";
-import { Mark } from "@/components/Mark";
 import { RichText } from "@/components/RichText";
-import { Rule } from "@/components/Rule";
 import { ShareActions } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +23,6 @@ import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
 import { categoriesOf } from "@/lib/data";
 import { timeAgo } from "@/lib/date";
-import { seedFrom } from "@/lib/marker";
 import {
   asConfession,
   block,
@@ -61,12 +58,11 @@ export const PostBody = ({
   }, [post.body, open]);
 
   return (
-    <article>
-      <Rule seed={seedFrom(post.id)} />
-      <div className="mt-5 flex items-center gap-3">
+    <article className="border-t pt-6">
+      <div className="flex items-center gap-3">
         <Avatar avatar={post.avatar || post.name} />
         <div className="min-w-0 leading-tight">
-          <p className="truncate font-medium">{post.name}</p>
+          <p className="truncate font-semibold">{post.name}</p>
           <time dateTime={post.created_at} className="text-sm text-muted-foreground">
             {timeAgo(new Date(post.created_at))}
           </time>
@@ -78,7 +74,7 @@ export const PostBody = ({
       >
         <RichText
           confession={confession}
-          className="text-pretty break-words font-confession text-lg leading-relaxed md:text-[1.375rem] md:leading-relaxed"
+          className="text-pretty break-words font-scripture text-lg leading-relaxed md:text-[1.375rem] md:leading-relaxed"
         />
       </div>
       {long && !open && (
@@ -90,12 +86,12 @@ export const PostBody = ({
           Read more
         </button>
       )}
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <ul className="-ml-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+        <ul className="flex flex-wrap gap-x-3 text-sm">
           {categoriesOf(confession).map(({ value, label }) => (
             <li key={value}>
-              <Link to={`/explore/${value}`} className="group inline-block rounded-sm py-1">
-                <Mark category={value}>{label}</Mark>
+              <Link to={`/explore/${value}`} className="inline-block rounded-sm py-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                {label}
               </Link>
             </li>
           ))}

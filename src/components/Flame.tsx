@@ -1,48 +1,48 @@
+import { Flame as Outline } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const OUTER =
-  "M24.5 3.5C27 11 37.5 16.5 38 29 38.4 38.6 32 45 24 45 15.6 45 9.6 38.8 10 30.4 10.4 23.4 14.6 19.8 17.2 14.6 19.4 18.2 20 21 20.2 24.4 23.6 20.2 25.8 12.6 24.5 3.5Z";
+  "M24.5 2.5C27 10.5 37.5 16 38.5 29 39 39 32.5 46 24 46 15.2 46 9 39.5 9.5 30.4 9.9 23.4 14.2 19.6 17 14 19.4 17.6 20 20.6 20.2 24 23.6 20 25.8 12 24.5 2.5Z";
 const INNER =
-  "M24.8 23C27.6 27.4 31 30.2 30.8 35.4 30.6 39.4 27.8 41.8 24 41.8 20.2 41.8 17.4 39.2 17.6 35.6 17.8 32.4 20.2 30.8 21.4 28.4 22.4 30 22.8 31 23 32.6 24.6 30.4 25.6 27 24.8 23Z";
+  "M24.8 21C27.8 26 32 29.4 31.8 35.6 31.6 40.6 28.4 43.6 24 43.6 19.6 43.6 16.4 40.4 16.6 36 16.8 32.4 19.6 30.4 21 27.6 22.2 29.4 22.6 30.4 22.8 32 24.6 29.6 25.8 25.4 24.8 21Z";
 
 /**
- * The streak's flame, drawn in ink like the faces. Lit once today is confessed, and
- * grey until then. `alive` lets it flicker; `pop` makes it catch as it appears.
+ * The streak: a fire that burns once today is confessed, and only an outline until then.
+ * `catching` makes it flare up as it appears, and `sparks` are for when it's the main thing.
  */
 export const Flame = ({
   lit,
-  alive = false,
-  pop = false,
+  catching = false,
+  sparks = false,
   className,
 }: {
   lit: boolean;
-  alive?: boolean;
-  pop?: boolean;
+  catching?: boolean;
+  sparks?: boolean;
   className?: string;
-}) => (
-  <svg
-    viewBox="0 0 48 48"
-    aria-hidden="true"
-    className={cn("overflow-visible", pop && "flame-pop", className)}
-  >
-    <g className={cn(lit && alive && "flame-flicker")}>
-      <path
-        d={OUTER}
-        fill={lit ? "#ff9640" : "rgb(var(--accent))"}
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      />
-      {lit && (
-        <path
-          d={INNER}
-          fill="#ffd257"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          className={cn(alive && "flame-flicker-inner")}
-        />
-      )}
-    </g>
-  </svg>
-);
+}) =>
+  lit ? (
+    <svg
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      className={cn("overflow-visible", catching && "flame-catch", className)}
+    >
+      {sparks &&
+        [13, 20, 27, 33, 37].map((x, i) => (
+          <circle
+            key={x}
+            cx={x}
+            cy="22"
+            r={i % 2 ? 1.1 : 1.6}
+            fill={i % 2 ? "#ffcf5c" : "#ff8a2b"}
+            className="flame-spark"
+            style={{ animationDelay: `${i * -470}ms`, animationDuration: `${1700 + i * 190}ms` }}
+          />
+        ))}
+      <path d={OUTER} fill="#f26a1b" className="flame-lick" />
+      <path d={INNER} fill="#ff9f2e" className="flame-lick [--lick:1.28] [animation-delay:-700ms] [animation-duration:1500ms]" />
+      <path d={INNER} fill="#ffdf7e" className="flame-lick [--lick:0.78] [animation-delay:-300ms] [animation-duration:1100ms]" />
+    </svg>
+  ) : (
+    <Outline className={cn("opacity-70", className)} strokeWidth={2} aria-hidden="true" />
+  );

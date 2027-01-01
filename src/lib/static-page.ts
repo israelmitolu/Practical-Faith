@@ -32,12 +32,12 @@ const meta = (html: string, attribute: string, name: string, content: string) =>
 /** Plain, readable, and in the app's colours and type, for the moment before it starts. */
 const style = `<style>
   .sent { max-width: 42rem; margin: 0 auto; padding: 8rem 1.25rem 4rem; line-height: 1.6; }
-  .sent h1 { font-family: "Gentium Book Plus", Georgia, serif; font-size: 2.25rem; line-height: 1.1; margin: 0 0 0.75rem; }
+  .sent h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.022em; line-height: 1.1; margin: 0 0 0.75rem; }
   .sent > p { color: rgb(var(--muted-foreground)); margin: 0 0 2.5rem; }
   .sent ol { list-style: none; padding: 0; margin: 0; }
   .sent li { margin: 0 0 2rem; }
-  .sent blockquote { margin: 0; font-family: "Gentium Book Plus", Georgia, serif; font-size: 1.25rem; line-height: 1.45; }
-  .sent cite { display: block; margin-top: 0.75rem; font: 0.875rem "Figtree Variable", system-ui, sans-serif; color: rgb(var(--muted-foreground)); }
+  .sent blockquote { margin: 0; font-family: "Literata Variable", Georgia, serif; font-size: 1.25rem; line-height: 1.45; }
+  .sent cite { display: block; margin-top: 0.75rem; font: 0.875rem "Hanken Grotesk Variable", system-ui, sans-serif; color: rgb(var(--muted-foreground)); }
   .sent nav { margin-top: 3rem; }
   .sent nav a { display: inline-block; margin: 0 1rem 0.5rem 0; color: inherit; }
 </style>`;
@@ -92,6 +92,7 @@ ${["/", ...pages.map((p) => p.path)].map((path) => `  <url><loc>${url(path)}</lo
 export const robots = () => `User-agent: *
 Disallow: /review
 Disallow: /profile
+Disallow: /settings
 Disallow: /mine
 Disallow: /api/
 

@@ -30,7 +30,7 @@ import {
 
 /** A button as it looks on their screen, to find it by. */
 const Key = ({ children, label }: { children: ReactNode; label?: string }) => (
-  <span className="mx-0.5 inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-background px-2 align-middle font-medium shadow-[0_0_0_1px_rgb(var(--foreground)/0.12)] [&_svg]:h-[1.125rem] [&_svg]:w-[1.125rem]">
+  <span className="mx-0.5 inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-background px-2 align-middle font-medium shadow-[0_0_0_1px_rgb(var(--foreground)/0.12)] [&_svg]:h-[18px] [&_svg]:w-[18px]">
     {children}
     {label}
   </span>

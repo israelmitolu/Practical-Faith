@@ -23,13 +23,14 @@ src/
 │   └── ui/          # shadcn/ui primitives, only the ones in use
 ├── hooks/           # useUserConfessions, useConfessedDays: what a person saved
 ├── lib/
-│   ├── marker.ts    # Draws the highlighter strokes, circles and ruled lines
-│   ├── celebrate.ts # The drawings thrown up after confessing, and the hearts after hearting
 │   ├── streak.ts    # Days in a row, with grace, worked out from the confessed days
-│   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── verses.ts    # Bible passages, fetched after the page. verses.json is generated
 │   ├── bible.ts     # The whole Bible, by reference. public/bsb/ has a generated file for each book
+│   ├── layout.ts    # Sets a chapter in paragraphs, poetry, headings and footnotes
+│   ├── study.ts     # Related passages, the Hebrew and Greek, and searching the whole Bible
+│   ├── display.ts   # The font and sizes someone chose in Settings
+│   ├── update.ts    # Looking for a new version, and noticing that this is one
 │   ├── verse-hearts.ts # Hearts on what comes with the app, and the saved list
 │   ├── remote.ts    # Asking the database for things
 │   ├── share.ts     # Text used when copying or sharing
@@ -37,7 +38,10 @@ src/
 │   │                #   each day's, draw.ts draws it. fit-text.ts sets the size of the words
 │   ├── rich-text.ts # Headings, bold, italics and highlighting, kept as plain text
 │   ├── posts.ts     # Public posts: the feed, posting, reporting and reviewing
+│   ├── garden/      # The flowers on the home page: what grows where, drawing them, and watering
 │   ├── glass.ts     # The lens that bends the page at the edges of a glass bar
+│   ├── mirror.ts    # The copy of the page that Safari bends instead
+│   ├── turn.ts      # Which way the next page comes in from
 │   ├── reminder.ts  # Links that add the daily reminder to a calendar
 │   ├── seo.ts       # The title and description of each page search engines should find
 │   ├── static-page.ts # Writes those pages out as HTML at build time, with their verses, and the sitemap
@@ -55,13 +59,15 @@ src/
 
 | Path                     | Page                                   |
 | ------------------------ | -------------------------------------- |
-| `/`                      | Today's confession, moods, your latest, and the garden |
+| `/`                      | Today's confession, the word for the year, moods, and carrying on reading |
 | `/explore`               | Search (`?q=`), moods, categories and the latest public posts |
 | `/explore/:category`     | One category                           |
 | `/explore/feeling/:mood` | One mood                               |
 | `/bible`                 | The books of the Bible, going to a reference, and carrying on reading |
+| `/bible/search`          | Any words, in the whole Bible. `?q=`   |
 | `/bible/:book/:chapter`  | One chapter. `?v=16-18` picks out verses |
-| `/profile`               | Who you are, your streak and calendar, what you've saved, and settings. `?show=notes` opens part of it. `/mine` leads here |
+| `/profile`               | Who you are, your streak and calendar, and what you've saved. `?show=notes` opens part of it. `/mine` leads here |
+| `/settings`              | Theme, text size, font, the reminder, updates and the account |
 | `/privacy`               | What is kept, and who can see it       |
 | `/guidelines`            | What can be posted publicly            |
 | `/review`                | First and reported posts, for moderators |
@@ -79,16 +85,17 @@ There are two kinds of confession, and `isBuiltIn()` tells them apart:
 | `localStorage` key | Contents                          |
 | ------------------ | --------------------------------- |
 | `userName`         | Name used in the greeting         |
-| `user_avatar_seed` | Seed the avatar is drawn from, or a small photo as a `data:` address |
+| `user_avatar_seed` | The seed their face is drawn from, or a small photo as a `data:` address |
+| `garden`, `garden_watered` | How far each flower has grown, and the day they were last watered. Not synced |
 | `confessions`      | JSON array of user confessions    |
 | `confessed_days`   | JSON array of days the daily confession was said |
 | `confessed_on`     | Older versions' single day. Read, then moved into `confessed_days` |
-| `garden`           | How far each flower has grown, from 0 to 1, by day. Not synced |
-| `garden_watered`   | The day the garden was last watered. Its flowers close the next |
-| `greeted`          | The day the greeting last wrote itself out |
 | `install_dismissed`| The day the install offer was put off; it comes back two weeks later |
 | `reminder`         | The time last chosen for the daily reminder |
 | `posting`          | Confessions to make public or private once the account can be reached |
+| `font`, `text_size` | Chosen in Settings. `index.html` reads them too, before anything is drawn. Not synced |
+| `bible_page`       | How the reader is set: size, spacing, letters, and what's shown. Not synced |
+| `build`            | The version of the app last opened |
 | `reading`          | The chapter of the Bible last read, such as `john-3`. Not synced |
 | `bible_version`    | The version of the Bible they read, such as `kjv`. Not synced |
 | `bible_marks`      | What they've highlighted and noted in the Bible |
@@ -152,9 +159,26 @@ licence has been accepted there. Their terms: the app stays free and without ads
 publisher's credit is shown, and the text is never stored, so these aren't there offline.
 YouVersion is only asked once someone opens the menu or has picked one of these.
 
+## Reading and studying
+
+`public/bsb`, `kjv` and `web` hold only verses. `public/study/` holds what makes them a Bible
+to read and study, and `scripts/build-study.mjs` writes all of it:
+
+- `layout/` says where paragraphs, lines of poetry, headings and footnotes go. Each is
+  `[verse, how many letters in, kind, text]`, and `layOut` in `lib/layout.ts` puts them together
+  with the words. A test checks that no chapter loses or splits a word. The King James and
+  World English versions use the Berean Standard Bible's headings. YouVersion sends its own with
+  each chapter, and they're read into the same form.
+- `refs/` has the passages that go with each verse, from OpenBible.info (CC BY).
+- `words/` and `strongs/` have the Hebrew or Greek behind the King James Version, what each word
+  means and every verse it's in, from Open Scriptures (CC BY-SA).
+
+The credits are shown where these are. Each file is fetched when someone first needs it, and kept
+after that, so what has been opened works offline. Searching fetches the whole of a version once.
+
 ## Highlights and notes
 
-Tapping verses in the reader offers a colour or a note. `lib/marks.ts` keeps colours on single
+Tapping verses in the reader offers a colour, a note, or the study sheet. `lib/marks.ts` keeps colours on single
 verses, such as `john-15:5`, so any of them can be changed alone, and a note on the verses that
 were picked, such as `john-15:5-7`. They belong to the place, not the version. The profile
 lists them, with verses that run on shown as one. A note changed on two devices keeps both. If
@@ -185,7 +209,7 @@ after the next sync. If the migration hasn't been run, the app hides everything 
 
 ## Feedback
 
-Anyone can send feedback, from the footer on Home or from their profile, signed in or not.
+Anyone can send feedback, from the footer on Home or from Settings, signed in or not.
 It goes through `send_feedback` in the feedback migration with the page they were on and
 their kind of device, such as "Android, Chrome", and nothing more about them. Ten a day
 from each account, and two hundred a day in all from people without one. Only moderators
@@ -198,17 +222,13 @@ elements by `RichText`. Nothing anyone writes is ever used as HTML.
 
 Home shows today's words on a picture, and each day has another picture and font. A few days,
 such as New Year's Day, have words of their own in `lib/special-days.ts`. The app
-calls these images. `draw.ts` draws the cards, the preview and the shared file on a canvas. It measures what's behind
+calls these images. `draw.ts` draws the preview and the shared file on a canvas. It measures what's behind
 the words and shades it just enough to read them on any picture, including someone's own
 photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.
 
-`Daylight` lights the top of home with the colours of the shown card's picture, blurred. Its
-strength in `index.css` was measured against every picture, so that words on it stay readable:
-check again after adding a very dark or very bright one.
-
-On home they're a stack of cards, moved by `useDeck`: one number says which card is at the
-front and how far it has got. Today's is special. `TodaysCard` draws the picture without its
-words and lays real text in the same place, so that it can be marked.
+On Home the picture is an ordinary image with real text over it, and the last seven days are
+beside it in a strip that scrolls. Each picture has a `shade` in `pictures.ts`: how much black it
+needs for white words to be readable on it. [PICTURES.md](PICTURES.md) says how to find it.
 
 Sharing hands the image to the device's share sheet. Browsers that can't
 share a file get a menu of their own, which copies the image and opens the chat with the words.
@@ -223,34 +243,42 @@ previous address to the list, and update `index.html` and the Supabase and Googl
 
 ## Design
 
-A marked-up Bible: quiet paper, one highlighter colour per category, and notes in
-the margin. Three typefaces, each with one job: Gentium for confessions and headings,
-Mynerve for what is handwritten, Figtree for everything pressed or read. The other fonts are
-only for pictures.
+Two typefaces, each with one job. Literata is for scripture and what people confess. Hanken
+Grotesk is the app talking. The other fonts are for pictures, or chosen in Settings. Colour comes
+from the photographs. Apart from them there's ink, one green for what can be pressed, and gold for
+the streak. The `--ink-*` colours are only for what someone highlights themselves.
 
-Apart from the pictures, nothing drawn is an image file. `lib/marker.ts` makes strokes from a seed, so a word
-always gets the same one. Pressing "I've confessed this" sends a highlighter over today's
-words in `MarkedPassage`, one line after the other. It's only there to show what the button
-did. All motion stops when the device asks for reduced motion.
+Sizes of text are in `rem`, so they grow with the text size in Settings. Spacing is in pixels
+(see `tailwind.config.ts`), so larger words get more of the screen rather than less. Check a new
+page at the largest size on a narrow phone.
+
+On a phone the bar at the bottom can be tapped, or pressed and slid along: `TabBar` moves the pill
+with the finger and opens the tab it's let go on. Pressing "I've confessed this" lights the words
+up one by one.
+
+Motion says where something came from or what was just done. The next tab, and the next chapter,
+slide in from their own side (`useEntrance`, `lib/turn.ts`), each tab's icon acts out what it is, a
+new highlight is drawn on, and confessing throws petals (`lib/celebrate.ts`). Nothing moves by
+itself apart from the streak's fire. All of it stops when the device asks for reduced motion.
+
+The garden is at the foot of the home page: a flower for every day confessed, in a colour for what
+that day was about. It's morning there in the light and night in the dark. Flowers grow when
+they're watered and close overnight, and none of them ever wilts. `lib/garden/scene.ts` only draws
+while something is moving and the garden is on screen.
 
 A streak counts the days confessed in a row, from `confessed_days` alone, so it's the same
 on every synced device. It's there to encourage: today can't break it while it's still
 today, every 7 days in a row earns a day of grace that covers a missed day, and after a
-break it says welcome back rather than counting from zero. Its flame sits in the header, grey
-until today is confessed. Pressing it shows the week, and confessing shows what the day did
+break it says welcome back rather than counting from zero. Its flame sits in the header, an
+outline until today is confessed and burning once it is. Pressing it shows the week, and confessing shows what the day did
 for the streak. Grace isn't mentioned until it means something: when one is earned, while
 some is saved, or when it covers a day.
 
-In the footer of the home page is a garden on a canvas, with a flower for each confessed day in that
-day's colour. Water makes them grow. Each night they close into buds, and the next day's water
-opens them again, but nothing ever wilts: nobody should feel they've let it down. The
-watering can is a real button, so pressing it waters everything. Tapping a flower shows the
-day it grew from.
-
 Whatever floats is glass: the bars, menus and dialogs. The page itself never is,
-because people read aloud from it. `Glass` bends what's behind it in Chromium browsers.
-Safari and Firefox can't do that yet, so there it is frosted, as it is on phones with
-little memory. It turns solid when the device asks for less transparency. Text on glass
+because people read aloud from it. `Glass` bends what's behind it at its edges. Only Chromium can
+do that to the page itself. Safari can only bend what's inside an element, so there the bar holds a
+copy of `#page`, kept over the real one as it scrolls (`lib/mirror.ts`). In Firefox, and on phones
+with little memory, it's frosted. Test changes to it in both engines. It turns solid when the device asks for less transparency. Text on glass
 uses the full ink colour, so that it stays readable over anything.
 
 Toasts aren't glass. Like the island on an iPhone, each is a pill of solid ink that opens
@@ -263,10 +291,11 @@ a confession, and closing an edit that has changes.
 
 `vite-plugin-pwa` builds the manifest and a service worker that keeps the whole app on
 the device, so it opens without internet. It is off in `pnpm dev`; use `pnpm build` and
-`pnpm preview` to try it. A new version waits until the person taps Update. Pictures and
+`pnpm preview` to try it. A new version waits until the person taps Update, and says so the first time it's opened.
+Settings can look for one too. Pictures and
 their fonts are kept once they have been seen.
 
-Putting it on the home screen is offered on the home page, in the profile, and under a
+Putting it on the home screen is offered on the home page, in Settings, and under a
 streak of two days or more. Where the browser can install it in one tap (Chrome and Edge,
 once they decide it's installable), the button does that. Everywhere else it shows the
 steps for that phone and browser, with its buttons drawn as they look: Safari's share menu

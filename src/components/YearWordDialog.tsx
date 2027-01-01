@@ -56,7 +56,7 @@ const Words = ({ confession, whole }: { confession: Confession; whole?: boolean 
     )}
     <span
       className={cn(
-        "break-words font-confession text-lg leading-snug",
+        "break-words font-scripture text-lg leading-snug",
         whole ? "block" : "line-clamp-2"
       )}
     >
@@ -190,7 +190,7 @@ const Finder = ({
 
   return (
     // As tall as it can be from the start, so that it doesn't jump as they search.
-    <div className="flex h-[calc(min(42rem,85dvh)-3rem)] flex-col gap-5">
+    <div className="flex h-[calc(min(672px,85dvh)-48px)] flex-col gap-5">
       <DialogHeader className="flex-row items-center gap-1 space-y-0">
         <Button
           variant="ghost"
@@ -327,7 +327,7 @@ const WordForm = ({
               placeholder="Such as “Overflow”"
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
-              className="block h-14 w-full border-b-2 border-foreground/20 bg-transparent font-confession text-3xl placeholder:text-muted-foreground/70 focus-visible:border-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="block h-14 w-full border-b-2 border-foreground/20 bg-transparent text-3xl font-semibold tracking-[-0.02em] placeholder:text-muted-foreground/70 focus-visible:border-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
           <div>

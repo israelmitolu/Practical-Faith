@@ -47,7 +47,7 @@ export const Filters = <Show extends string>({
       ref={fade}
       role="group"
       aria-label="Show"
-      className="strip edge-fade relative isolate -mt-5 mb-10 gap-x-2"
+      className="strip edge-fade relative isolate mb-8 gap-x-2"
     >
       {pill && (
         <span

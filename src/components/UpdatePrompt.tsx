@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { toast } from "@/components/ui/sonner";
+import { justUpdated, setRegistration } from "@/lib/update";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -14,6 +15,7 @@ export const UpdatePrompt = () => {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW: (_url, registration) => {
+      setRegistration(registration);
       // An installed app is rarely reloaded, so look for updates while open.
       if (!registration) return;
       setInterval(() => {
@@ -21,6 +23,12 @@ export const UpdatePrompt = () => {
       }, HOUR);
     },
   });
+
+  // Once per version. Kept apart from showing it, since an effect can run twice.
+  const [isNew] = useState(justUpdated);
+  useEffect(() => {
+    if (isNew) toast("You’re on the latest version", { id: "updated", duration: 5000 });
+  }, [isNew]);
 
   useEffect(() => {
     if (!needRefresh) return;

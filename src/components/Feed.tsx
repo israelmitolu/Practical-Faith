@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { ChevronDown, RotateCw } from "lucide-react";
+import { ChevronDown, PenLine, RotateCw } from "lucide-react";
 import { PostItem } from "@/components/PostItem";
-import { AddIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useApp } from "@/hooks/use-app";
@@ -57,11 +56,11 @@ export const Feed = ({
   if (posts.length === 0) {
     return (
       <div>
-        <p className="font-hand text-xl leading-snug md:text-[1.75rem]">
+        <p className="text-lg text-muted-foreground">
           {invitation}
         </p>
         <Button size="lg" className="mt-5" onClick={() => openWrite()}>
-          <AddIcon />
+          <PenLine />
           Write something
         </Button>
       </div>
@@ -69,7 +68,7 @@ export const Feed = ({
   }
   return (
     <>
-      <ul className="space-y-9">
+      <ul className="space-y-7">
         {posts.map((post) => (
           <li key={post.id}>
             <PostItem post={post} />

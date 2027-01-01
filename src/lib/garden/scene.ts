@@ -1,6 +1,7 @@
 import { prefersReducedMotion } from "@/lib/motion";
 import {
   drawButterfly,
+  drawFireflies,
   drawPlant,
   groundPath,
   perchOf,
@@ -48,7 +49,7 @@ interface Options {
   onBloom: (inBloom: boolean) => void;
 }
 
-const GROUND = 18;
+const GROUND = 14;
 const DROPS_A_SECOND = 46;
 /** How far to either side of a drop a plant can drink. */
 const REACH = 32;
@@ -77,6 +78,8 @@ export const createGarden = ({
   let width = 0;
   let height = 0;
   let canWidth = 0;
+  /** The ground goes on past the plants and the can, by this much on each side. */
+  let edge = 0;
   let canHeight = 0;
   let palette: Palette = readPalette();
   let earth = new Path2D();
@@ -109,7 +112,7 @@ export const createGarden = ({
     const angle = (at.tilt * Math.PI) / 180;
     const [dx, dy] = [-44 * size, -32 * size];
     return {
-      x: width - canWidth + at.x + 63 * size + dx * Math.cos(angle) - dy * Math.sin(angle),
+      x: can.offsetLeft + at.x + 63 * size + dx * Math.cos(angle) - dy * Math.sin(angle),
       y: can.offsetTop + at.y + 54 * size + dx * Math.sin(angle) + dy * Math.cos(angle),
     };
   };
@@ -134,12 +137,13 @@ export const createGarden = ({
 
   /** Plants whatever belongs here, and keeps what is already standing. */
   const plant = () => {
-    const room = roomFor(width - canWidth);
-    const spacing = (width - canWidth - 8) / room;
+    const row = width - edge * 2 - canWidth;
+    const room = roomFor(row);
+    const spacing = (row - 8) / room;
     const standing = new Map(plants.map((p) => [p.plot.key, p]));
     const first = plants.length === 0;
     plants = arrange(days, room).map((plot, i) => {
-      const x = (i + 0.5) * spacing + ((plot.seed % 11) / 11 - 0.5) * spacing * 0.36;
+      const x = edge + (i + 0.5) * spacing + ((plot.seed % 11) / 11 - 0.5) * spacing * 0.36;
       const before = standing.get(plot.key);
       if (before) return { ...before, plot, x };
       const grown = growth[plot.key] ?? 0;
@@ -310,12 +314,10 @@ export const createGarden = ({
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = palette.ink;
-    ctx.lineWidth = 1.7;
-    ctx.stroke(earth);
-
     const pen = { ctx, palette };
     for (const p of plants) drawPlant(pen, p.plot, pose(p, air()));
+    ctx.fillStyle = palette.ground;
+    ctx.fill(earth);
 
     ctx.strokeStyle = palette.water;
     ctx.lineWidth = 2.5;
@@ -334,6 +336,10 @@ export const createGarden = ({
     }
     ctx.stroke();
 
+    if (palette.dark && inBloom) {
+      drawFireflies(pen, { width, height, time: clock, glow: still ? 0.7 : Math.max(0.45, air()) });
+    }
+
     if (butterfly.here) {
       const moving = Math.min(1, Math.hypot(butterfly.vx, butterfly.vy) / 30);
       const beat = Math.abs(Math.sin(clock * (2 + moving * 11)));
@@ -342,7 +348,6 @@ export const createGarden = ({
         y: butterfly.y,
         flap: air() > 0 ? beat : 0.8,
         tilt: clamp(butterfly.vx * 0.006, -0.5, 0.5),
-        fill: palette.mark("prosperity"),
       });
     }
   };
@@ -382,8 +387,9 @@ export const createGarden = ({
     height = box.clientHeight;
     canWidth = can.offsetWidth;
     canHeight = can.offsetHeight;
+    edge = Math.max(0, width - can.offsetLeft - canWidth);
     if (!width) return;
-    const now = [width, height, canWidth, canHeight, ratio].join();
+    const now = [width, height, canWidth, canHeight, edge, ratio].join();
     if (now === sizedFor) return;
     sizedFor = now;
     canvas.width = Math.round(width * ratio);
@@ -434,7 +440,7 @@ export const createGarden = ({
     hold: (x: number, y: number) => {
       auto = null;
       held = {
-        x: clamp(x, canWidth - width, 0),
+        x: clamp(x, -can.offsetLeft, edge),
         y: clamp(y, canHeight - height - 12, 0),
       };
       wake();
@@ -454,7 +460,7 @@ export const createGarden = ({
         return;
       }
       const from = Math.min(0, canWidth * 0.5 - 20);
-      const to = canWidth - width;
+      const to = edge - can.offsetLeft;
       auto = { time: 0, from, to, length: clamp((from - to) / 250, 1.6, 4.2) };
       wake();
     },

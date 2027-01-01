@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
@@ -10,6 +10,7 @@ import { startAccount } from "@/lib/account";
 import { startPosts } from "@/lib/posts";
 import { startVerseHearts } from "@/lib/verse-hearts";
 import Bible, { BookAddress } from "./pages/Bible";
+import BibleSearch from "./pages/BibleSearch";
 import CategoryPage from "./pages/CategoryPage";
 import Explore from "./pages/Explore";
 import Guidelines from "./pages/Guidelines";
@@ -20,6 +21,7 @@ import Privacy from "./pages/Privacy";
 import Profile, { OldAddress } from "./pages/Profile";
 import Reader from "./pages/Reader";
 import Review from "./pages/Review";
+import Settings from "./pages/Settings";
 
 const router = createBrowserRouter([
   {
@@ -30,9 +32,11 @@ const router = createBrowserRouter([
       { path: "/explore/:category", element: <CategoryPage /> },
       { path: "/explore/feeling/:mood", element: <MoodPage /> },
       { path: "/bible", element: <Bible /> },
+      { path: "/bible/search", element: <BibleSearch /> },
       { path: "/bible/:book", element: <BookAddress /> },
       { path: "/bible/:book/:chapter", element: <Reader /> },
       { path: "/profile", element: <Profile /> },
+      { path: "/settings", element: <Settings /> },
       { path: "/mine", element: <OldAddress /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/guidelines", element: <Guidelines /> },
@@ -41,6 +45,18 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+/** Colours the browser's own bar to match the page. */
+const ThemeColour = () => {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    const colour = resolvedTheme === "dark" ? "#0d1210" : "#ffffff";
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", colour));
+  }, [resolvedTheme]);
+  return null;
+};
 
 /** `moved` is true right after coming from the app's old address with saved things. */
 const App = ({ moved }: { moved: boolean }) => {
@@ -79,6 +95,7 @@ const App = ({ moved }: { moved: boolean }) => {
       <UpdatePrompt />
       <RouterProvider router={router} />
       {/* Addresses can hold a search or a sign-in code. Neither is ours to count. */}
+      <ThemeColour />
       <Analytics beforeSend={(event) => ({ ...event, url: event.url.split("?")[0] })} />
     </ThemeProvider>
   );

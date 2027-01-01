@@ -1,28 +1,30 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
+import { PenLine } from "lucide-react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InstallDialog } from "@/components/InstallDialog";
-import { MainNav } from "@/components/MainNav";
+import { Glass } from "@/components/Glass";
+import { TabBar } from "@/components/MainNav";
 import { ProfileDialog } from "@/components/ProfileDialog";
 import { ReminderDialog } from "@/components/ReminderDialog";
 import { SignInDialog } from "@/components/SignInDialog";
-import { WriteButton } from "@/components/WriteButton";
 import { WriteDialog } from "@/components/WriteDialog";
 import { YearWordDialog } from "@/components/YearWordDialog";
 import type { AppContext } from "@/hooks/use-app";
+import { useEntrance } from "@/hooks/use-entrance";
 import { usePostNews } from "@/hooks/use-post-news";
 import { useProfile } from "@/hooks/use-profile";
+import { useScrollState } from "@/hooks/use-scroll-state";
 import { useToday } from "@/hooks/use-today";
 import { useUserConfessions } from "@/hooks/use-user-confessions";
-import { getDailyConfession } from "@/lib/data";
 import { readSetting, writeSetting } from "@/lib/storage";
 import type { UserConfession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const Layout = () => {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const own = useUserConfessions();
   const profile = useProfile();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -48,44 +50,54 @@ export const Layout = () => {
 
   usePostNews(context.openProfile);
 
-  // Writing is a tap away on the main pages. A profile with nothing written says it in the
-  // page instead.
-  const isMain = pathname === "/" || pathname === "/profile" || pathname.startsWith("/explore");
-  const saysItInPage =
-    pathname === "/profile" &&
-    own.confessions.length === 0 &&
-    /^(written)?$/.test(new URLSearchParams(search).get("show") ?? "");
-  const canWrite = isMain && !saysItInPage;
-
-  // Each day has its own ink: the colour of that day's confession.
+  const isHome = pathname === "/";
+  const isReading = /^\/bible\/(?!search)[^/]+\/\d/.test(pathname);
+  const { down, near, ending } = useScrollState();
+  const page = useEntrance<HTMLElement>();
+  // Midnight changes what's here, such as the day's confession.
   useToday();
-  const ink = `var(--mark-${getDailyConfession().category})`;
 
   return (
-    <div
-      className="min-h-dvh overflow-x-clip pb-28 md:pb-12"
-      style={{ "--mark": ink } as CSSProperties}
-    >
+    <div className={cn("min-h-dvh overflow-x-clip", !isHome && "pb-[calc(var(--tabs)+24px)]")}>
       <Header
-        inDaylight={pathname === "/"}
-        avatar={profile.avatar}
+        overPicture={isHome}
+        reading={isReading}
+        profile={profile}
         onSignIn={() => context.openSignIn()}
+        onWrite={() => context.openWrite()}
       />
-      <MainNav
-        className="fixed inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] isolate z-40 mx-auto max-w-md px-2 py-1.5 md:hidden"
-      />
-      {/* Room at the end, so the last thing's buttons aren't under the write button.
-          The home page ends with the footer, which has room of its own. */}
-      <main
+      {/* While someone reads down a page of the Bible, there's only the page. Over the picture at
+          the top of the home page, and the ground at its foot, the glass is dark. */}
+      <div
         className={cn(
-          "mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-12",
-          canWrite && pathname !== "/" && "pb-20 md:pb-16"
+          "tabs tabs-rise fixed inset-x-3 bottom-[--tabs-at] z-40 mx-auto flex max-w-md gap-2 text-foreground transition-[translate,transform] duration-300 ease-out motion-reduce:transition-none md:hidden",
+          isHome && (near || ending) && "dark",
+          isReading && down && "[&:not(:focus-within)]:translate-y-[200%]"
         )}
       >
-        <Outlet context={context} />
-      </main>
-      {canWrite && <WriteButton onWrite={() => context.openWrite()} />}
-      {pathname === "/" && <Footer onFeedback={context.openFeedback} />}
+        <TabBar avatar={profile.avatar} />
+        {!isReading && (
+          <button
+            type="button"
+            onClick={() => context.openWrite()}
+            aria-label="Write a confession"
+            className="write relative isolate flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.3,1.6,0.45,1)] active:scale-90"
+          >
+            <Glass />
+            <PenLine className="h-6 w-6" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {/* What the glass is over. See mirror.ts. */}
+      <div id="page" className="flow-root">
+        <main
+          ref={page}
+          className={cn("mx-auto max-w-[76rem] px-5 md:px-8", !isHome && !isReading && "pt-4 md:pt-12")}
+        >
+          <Outlet context={context} />
+        </main>
+        {isHome && <Footer onFeedback={context.openFeedback} />}
+      </div>
       <ProfileDialog
         open={profileOpen}
         onOpenChange={setProfileOpen}

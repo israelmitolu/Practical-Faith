@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
@@ -7,10 +8,10 @@ import { YearWord } from "@/components/YearWord";
 import { useApp } from "@/hooks/use-app";
 import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
+import { addressOf, nameOf, parseReference } from "@/lib/bible";
 import { fromDayKey } from "@/lib/date";
 import { specialDay } from "@/lib/special-days";
-import { readSetting, writeSetting } from "@/lib/storage";
-import { cn } from "@/lib/utils";
+import { readSetting } from "@/lib/storage";
 
 const greeting = () => {
   const hour = new Date().getHours();
@@ -19,63 +20,58 @@ const greeting = () => {
   return "Good evening";
 };
 
-const longDate = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
-
-const linkClass =
-  "inline-flex h-11 items-center rounded-md font-medium underline underline-offset-4 decoration-input hover:decoration-foreground";
+/** Back to where they were in the Bible, or to where many people start. */
+const ReadOn = () => {
+  const [last] = useState(() => parseReference(readSetting("reading").replace(/-/g, " ")));
+  const to = last ?? parseReference("John 1")!;
+  return (
+    <Link
+      to={addressOf(to)}
+      className="card flex items-center justify-between gap-4 transition-colors hover:bg-accent"
+    >
+      <span>
+        <span className="block text-muted-foreground">
+          {last ? "Continue reading" : "Start reading the Bible"}
+        </span>
+        <span className="mt-0.5 block text-2xl font-semibold tracking-[-0.015em]">{nameOf(to)}</span>
+      </span>
+      <ArrowRight className="h-6 w-6 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </Link>
+  );
+};
 
 const Home = () => {
   useTitle();
   const today = useToday();
   const { profile } = useApp();
   const special = specialDay(fromDayKey(today));
-  const hello = (special?.greeting ?? greeting()) + (profile.name && `, ${profile.name}`);
-  // The first visit of the day, the greeting is written out as it appears.
-  const [writing] = useState(() => readSetting("greeted") !== today);
-  useEffect(() => writeSetting("greeted", today), [today]);
 
   return (
-    <div className="space-y-16 md:space-y-28">
+    <div className="space-y-14 md:space-y-24">
       <TodaysConfession
         key={today}
         today={today}
-        greeting={
-          <>
-            <h1
-              className={cn(
-                "text-balance font-hand leading-[1.15] max-md:text-[clamp(1.625rem,var(--one-line),2.125rem)] md:text-5xl md:leading-[1.15] lg:text-[4.25rem] lg:leading-[1.15]",
-                writing && "write-in"
-              )}
-              // On a phone it takes one line if it can. A letter is about half as wide as it's tall.
-              style={{ "--one-line": `${172 / hello.length}vw` } as CSSProperties}
-            >
-              {hello}
-            </h1>
-            <p className="mt-0.5 text-muted-foreground md:mt-3 md:text-xl">
-              {longDate.format(fromDayKey(today))}
-            </p>
-            {special?.note && (
-              <p className="mt-2 text-balance text-muted-foreground md:text-lg">{special.note}</p>
-            )}
-          </>
-        }
+        greeting={(special?.greeting ?? greeting()) + (profile.name && `, ${profile.name}`)}
+        note={special?.note}
       />
 
       <YearWord on="home" />
 
-      <section>
-        <div className="mb-4 flex items-center justify-between gap-4 md:mb-8">
-          <h2 className="heading">How do you feel today?</h2>
-          <Link to="/explore" className={cn(linkClass, "shrink-0")}>
-            Explore all
-          </Link>
-        </div>
-        <MoodLinks />
-      </section>
+      <div className="grid grid-cols-1 items-start gap-x-12 gap-y-14 md:grid-cols-2 lg:gap-x-20">
+        <section>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
+            <h2 className="heading">How do you feel today?</h2>
+            <Link to="/explore" className="link shrink-0 font-medium">
+              Explore all
+            </Link>
+          </div>
+          <MoodLinks />
+        </section>
+        <section>
+          <h2 className="heading mb-4">In the Bible</h2>
+          <ReadOn />
+        </section>
+      </div>
 
       <InstallPrompt />
     </div>

@@ -22,7 +22,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { HOME } from "@/lib/address";
-import { seedFrom } from "@/lib/marker";
+import { seedFrom } from "@/lib/seed";
 import {
   designFor,
   FONTS,
@@ -131,7 +131,7 @@ const PictureEditor = ({
     let timer: ReturnType<typeof setTimeout> | undefined;
     setReady(false);
     drawPicture({ confession, design, shape, photo, title, support })
-      .then(({ canvas }) => {
+      .then((canvas) => {
         if (left) return;
         canvas.className = "h-full w-full";
         canvas.setAttribute("aria-hidden", "true");
@@ -219,7 +219,7 @@ const PictureEditor = ({
   const { width, height } = SHAPES[shape];
   const credit = pictures.find((p) => p.id === design.background);
   const thumb =
-    "relative h-[6.5rem] w-[4.4rem] shrink-0 overflow-hidden rounded-lg bg-accent aria-pressed:ring-[3px] aria-pressed:ring-ring aria-pressed:ring-offset-2 aria-pressed:ring-offset-background";
+    "relative h-[104px] w-[70.4px] shrink-0 overflow-hidden rounded-lg bg-accent aria-pressed:ring-[3px] aria-pressed:ring-ring aria-pressed:ring-offset-2 aria-pressed:ring-offset-background";
   const tool =
     "flex h-12 w-12 items-center justify-center rounded-xl bg-foreground/5 hover:bg-foreground/10 aria-pressed:bg-primary aria-pressed:text-primary-foreground [&_svg]:size-5";
 
@@ -268,7 +268,7 @@ const PictureEditor = ({
             />
           </div>
 
-          <div className="h-[9.5rem]">
+          <div className="h-[152px]">
             {tab === "background" ? (
               <>
                 <div className="flex gap-3">
@@ -306,14 +306,12 @@ const PictureEditor = ({
                   >
                     <button
                       type="button"
-                      aria-label="Marker on paper"
+                      aria-label="Plain paper"
                       aria-pressed={design.background === "paper"}
                       onClick={() => change({ background: "paper" })}
                       className={cn(thumb, "flex items-center justify-center bg-background")}
                     >
-                      <span className="bg-[var(--mark-faith)] px-1.5 font-confession text-xl">
-                        Aa
-                      </span>
+                      <span className="font-scripture text-xl">Aa</span>
                     </button>
                     {pictures.map(({ id, title, ink, place }) => (
                       <button

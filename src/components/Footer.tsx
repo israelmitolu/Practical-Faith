@@ -2,31 +2,32 @@ import { Link } from "react-router-dom";
 import { Garden } from "@/components/Garden";
 
 const linkClass =
-  "inline-flex h-11 items-center rounded-md underline-offset-4 hover:text-foreground hover:underline";
+  "inline-flex h-11 items-center rounded-md underline-offset-4 hover:underline";
 
-/** The garden, and the small print under its ground. */
+/** The garden, and the small print on its ground. It goes on under the bar of a phone. */
 export const Footer = ({ onFeedback }: { onFeedback: () => void }) => (
-  <footer className="mx-auto mt-16 max-w-6xl px-5 md:mt-28 md:px-8">
+  <footer className="mt-12 md:mt-20">
     <Garden />
-    {/* On phones the links wrap before they reach the write button in the corner. */}
-    <div className="mt-2 flex flex-wrap gap-x-6 text-muted-foreground max-md:pr-16">
-      <Link to="/privacy" className={linkClass}>
-        Privacy
-      </Link>
-      <Link to="/guidelines" className={linkClass}>
-        Guidelines
-      </Link>
-      <button type="button" onClick={onFeedback} className={linkClass}>
-        Feedback
-      </button>
-      <a
-        href="https://github.com/israelmitolu/Practical-Faith"
-        target="_blank"
-        rel="noreferrer"
-        className={linkClass}
-      >
-        GitHub
-      </a>
+    <div className="bg-[rgb(var(--garden-ground))] pb-[calc(var(--tabs)+20px)] pt-3 text-white/90 md:pb-8">
+      <div className="mx-auto flex max-w-[76rem] flex-wrap justify-center gap-x-6 px-5 md:justify-start md:px-8">
+        <Link to="/privacy" className={linkClass}>
+          Privacy
+        </Link>
+        <Link to="/guidelines" className={linkClass}>
+          Guidelines
+        </Link>
+        <button type="button" onClick={onFeedback} className={linkClass}>
+          Feedback
+        </button>
+        <a
+          href="https://github.com/israelmitolu/Practical-Faith"
+          target="_blank"
+          rel="noreferrer"
+          className={linkClass}
+        >
+          GitHub
+        </a>
+      </div>
     </div>
   </footer>
 );

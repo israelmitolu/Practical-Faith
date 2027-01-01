@@ -49,9 +49,9 @@ const ProfileForm = ({ profile, onDone }: { profile: Profile; onDone: () => void
     <form onSubmit={handleSubmit} className="min-w-0 space-y-5">
       <div className="flex items-center gap-5">
         {photo ? (
-          <PhotoCrop photo={photo} crop={crop} onChange={setCrop} className="h-28 w-28 shrink-0" />
+          <PhotoCrop photo={photo} crop={crop} onChange={setCrop} className="h-24 w-24 shrink-0" />
         ) : (
-          <Avatar avatar={avatar} className="h-28 w-28" />
+          <Avatar avatar={avatar} className="h-24 w-24" />
         )}
         <div className="min-w-0 flex-1">
           <Label htmlFor="name" className="mb-2 block">
@@ -80,10 +80,10 @@ const ProfileForm = ({ profile, onDone }: { profile: Profile; onDone: () => void
         />
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="soft"
           className="flex-1 px-3"
           onClick={() => picker.current?.click()}
         >
@@ -92,7 +92,7 @@ const ProfileForm = ({ profile, onDone }: { profile: Profile; onDone: () => void
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="soft"
           className="flex-1 px-3"
           onClick={() => setFaces(newFaces(CHOICES))}
         >

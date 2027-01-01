@@ -40,7 +40,7 @@ export const PassageList = ({
   if (passages.length === 0) {
     return (
       <>
-        <p className="max-w-prose font-hand text-xl leading-snug md:text-[1.75rem]">
+        <p className="max-w-prose text-lg text-muted-foreground">
           {emptyMessage}
         </p>
         <Button asChild size="lg" className="mt-6">
@@ -72,13 +72,13 @@ export const PassageList = ({
               {text && (
                 <p
                   className={cn(
-                    "text-pretty font-confession text-xl leading-relaxed",
+                    "text-pretty font-scripture text-xl leading-relaxed",
                     note && "line-clamp-4 text-lg text-muted-foreground"
                   )}
                 >
                   <span
                     className={cn(!note && "marked")}
-                    style={note ? undefined : ({ "--mark": inkOf(colour) } as CSSProperties)}
+                    style={note ? undefined : ({ "--ink": inkOf(colour) } as CSSProperties)}
                   >
                     {text}
                   </span>

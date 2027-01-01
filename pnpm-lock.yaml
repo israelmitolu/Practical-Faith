@@ -175,9 +175,18 @@ importers:
       '@dicebear/micah':
         specifier: ^9.4.3
         version: 9.4.3(@dicebear/core@9.4.3)
-      '@fontsource-variable/figtree':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@fontsource-variable/atkinson-hyperlegible-next':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource-variable/hanken-grotesk':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource-variable/lexend':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource-variable/literata':
+        specifier: ^6.0.3
+        version: 6.0.3
       '@fontsource/anton':
         specifier: ^5.3.1
         version: 5.3.1
@@ -187,15 +196,15 @@ importers:
       '@fontsource/dancing-script':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/gentium-book-plus':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@fontsource/josefin-sans':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/mynerve':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/opendyslexic':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/playfair-display':
         specifier: ^5.3.1
         version: 5.3.1
@@ -1074,8 +1083,17 @@ packages:
   '@floating-ui/utils@0.2.9':
     resolution: {integrity: sha512-MDWhGtE+eHw5JW7lq4qhc5yRLS11ERl1c7Z6Xd0a58DozHES6EnNNwUWbMiG4J9Cgj053Bhk8zvlhFYKVhULwg==}
 
-  '@fontsource-variable/figtree@5.3.1':
-    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
+  '@fontsource-variable/atkinson-hyperlegible-next@6.0.1':
+    resolution: {integrity: sha512-otWIsmqLws0zFW/rWBAbwx4O12u3w+Q9qqY8O63YOGrmVGxJ02bdqBLsbxsI4L6jZdq8tbd+9XwxB56tr8/QaA==}
+
+  '@fontsource-variable/hanken-grotesk@6.0.2':
+    resolution: {integrity: sha512-+Gfh8xjP4Tn5gUDwGA10Bi/eA15Wr31ywQFbDasXr15nxsHOnLVivy6BghXwZvsNLNP+L2t4HVSi4igkV0nxdA==}
+
+  '@fontsource-variable/lexend@6.0.2':
+    resolution: {integrity: sha512-+DwIJ+pB3kovNC0kYO5IpoOu1cshq47J0yjFLd6VCibY9bdwDdbua7hwuU3NfVJi9bbliLj7BRUE2e+6tSz8iw==}
+
+  '@fontsource-variable/literata@6.0.3':
+    resolution: {integrity: sha512-WEN+d/U9qlnGgQKlkqvzsGt8/g597AjN5rz2zWXiFykJFkqBV3yndy9kJjsE/o7BgU6mqcikxcv9/wrtIuZJ9A==}
 
   '@fontsource/anton@5.3.1':
     resolution: {integrity: sha512-pwBxmiujC534yqy9tn2AXtBTavn9tXFADurVOSJmcu6W3QFTNr4A9r+u/BP50dJBDljkByH+neXr7ISteKt0Fg==}
@@ -1086,15 +1104,14 @@ packages:
   '@fontsource/dancing-script@5.3.1':
     resolution: {integrity: sha512-BwWzi5Q+zNZkjrGdO0Ttwjnp5VgM6O3tSyeiyZzZFhTmXI2l2CLC3cpqYwBnstcCYezylbgK6dJPbwur6NkW2Q==}
 
-  '@fontsource/gentium-book-plus@5.3.1':
-    resolution: {integrity: sha512-cAIkxRUiHHK8z+wyMyUAPQ/J5gUQX0ALFLxtSHmTweccdYEvkvU/aoGDqwLPxJR0zW8GmIQRMLfhSKo+DJ3ZhQ==}
-    deprecated: This family will no longer receive updates. Use @fontsource/gentium-book instead. https://fontsource.org/fonts/gentium-book-plus
-
   '@fontsource/josefin-sans@5.3.1':
     resolution: {integrity: sha512-wjzZhlR2KVpMXxNiWjF89TpAKiPbz6IRcpJE/7cb9qTb+t8l0dQdLodaLiuTcH5+z/TvqOIHbFIqu5CbuCNXRA==}
 
   '@fontsource/mynerve@5.3.1':
     resolution: {integrity: sha512-LcLl8Z7bS6ayxvxj5r1HlGFRNS4AKa0rVJzG1JUAFL/R6pCDaonSfihfN4OwrAA9+dOby6+OJNu3rcY1irFY0w==}
+
+  '@fontsource/opendyslexic@6.0.1':
+    resolution: {integrity: sha512-fB3jckWWEsS1IVWFbSAV+zXjmj11xrwIQ7RoA0wqgTK+d9JACGvtVP7vhY/HwwsMqec5NilgweDBVb7/ZIc3tg==}
 
   '@fontsource/playfair-display@5.3.1':
     resolution: {integrity: sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==}
@@ -4682,7 +4699,13 @@ snapshots:
 
   '@floating-ui/utils@0.2.9': {}
 
-  '@fontsource-variable/figtree@5.3.1': {}
+  '@fontsource-variable/atkinson-hyperlegible-next@6.0.1': {}
+
+  '@fontsource-variable/hanken-grotesk@6.0.2': {}
+
+  '@fontsource-variable/lexend@6.0.2': {}
+
+  '@fontsource-variable/literata@6.0.3': {}
 
   '@fontsource/anton@5.3.1': {}
 
@@ -4690,11 +4713,11 @@ snapshots:
 
   '@fontsource/dancing-script@5.3.1': {}
 
-  '@fontsource/gentium-book-plus@5.3.1': {}
-
   '@fontsource/josefin-sans@5.3.1': {}
 
   '@fontsource/mynerve@5.3.1': {}
+
+  '@fontsource/opendyslexic@6.0.1': {}
 
   '@fontsource/playfair-display@5.3.1': {}
 

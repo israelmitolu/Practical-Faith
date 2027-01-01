@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Heart } from "lucide-react";
 import { Flame } from "@/components/Flame";
-import { StreakWeek } from "@/components/StreakWeek";
+import { Days } from "@/components/Days";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStreak } from "@/hooks/use-streak";
+import { weekOf } from "@/lib/date";
 import { MOST_GRACE, streakNote } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
@@ -27,12 +28,12 @@ export const StreakButton = () => {
         <button
           type="button"
           aria-label={`Streak, ${days(current)}${done ? "" : ", not yet today"}`}
-          className="flex h-11 items-center gap-1 rounded-full px-2 font-semibold sm:px-2.5 tabular-nums transition-[background-color,transform] duration-150 hover:bg-accent active:scale-95"
+          className="flex h-11 items-center gap-1 rounded-full px-2 font-semibold sm:px-2.5 tabular-nums transition-[background-color,transform] duration-150 hover:bg-foreground/10 active:scale-95"
         >
-          <Flame key={caught ? "caught" : "waiting"} lit={done} pop={caught} className="h-6 w-6" />
+          <Flame lit={done} catching={caught} className="h-6 w-6" />
           <span
             key={current}
-            className={cn(caught && "count-roll", !done && "text-muted-foreground")}
+            className={cn(caught && "count-roll")}
           >
             {current}
           </span>
@@ -40,19 +41,19 @@ export const StreakButton = () => {
       </PopoverTrigger>
       <PopoverContent align="end">
         <div className="flex items-center gap-4">
-          <Flame lit={done} alive className="h-14 w-14 shrink-0" />
+          <Flame lit={done} className="h-12 w-12 shrink-0" />
           <div>
-            <p className="font-confession text-3xl leading-none">
+            <p className="text-2xl font-semibold leading-none tracking-[-0.02em]">
               {current > 0 ? `${days(current)}` : best > 0 ? "Welcome back" : "No streak yet"}
             </p>
-            <p className="mt-1.5 text-muted-foreground">
+            <p className="mt-1.5 text-balance text-muted-foreground">
               {streakNote(streak, today, new Date().getHours())}
             </p>
           </div>
         </div>
 
-        <div className="mt-5 rounded-2xl bg-accent/70 px-3 py-3">
-          <StreakWeek today={today} days={confessed} covered={covered} />
+        <div className="mt-5">
+          <Days dates={weekOf(today)} today={today} days={confessed} covered={covered} />
         </div>
 
         {/* Grace comes up once there's some, not before. */}

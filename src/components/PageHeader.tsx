@@ -1,62 +1,43 @@
 import type { ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Link } from "react-router-dom";
-import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
   title: ReactNode;
-  /** A drawing to stand beside the title. */
-  picture?: ReactNode;
+  /** The address of a picture for the title to sit on. */
+  picture?: string;
   backTo?: { href: string; label: string };
-  /** Something to choose, across from the way back. */
-  choice?: ReactNode;
+  /** Something to do, across from the title. */
+  action?: ReactNode;
 }
 
-/** The title, or its picture, grows out of the link that opened the page. */
-const opened = { viewTransitionName: "page-mark" };
-
-export const PageHeader = ({
-  title,
-  picture,
-  backTo,
-  choice,
-}: PageHeaderProps) => (
-  <div className="mb-12">
+export const PageHeader = ({ title, picture, backTo, action }: PageHeaderProps) => (
+  <div className="mb-7 md:mb-10">
     {backTo && (
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <Link
-          to={backTo.href}
-          viewTransition
-          className="group -ml-1 inline-flex h-10 items-center gap-1.5 rounded-md px-1 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft
-            className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
-            aria-hidden="true"
-          />
-          {backTo.label}
-        </Link>
-        {choice}
+      <Link
+        to={backTo.href}
+        viewTransition
+        className="-ml-2 mb-3 inline-flex h-11 items-center gap-1 rounded-full pl-1.5 pr-3 font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+      >
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        {backTo.label}
+      </Link>
+    )}
+    {picture ? (
+      // It grows out of the tile that opened the page.
+      <div
+        className="relative isolate flex h-44 items-end overflow-hidden rounded-3xl bg-[#15201b] p-5 text-white md:h-64 md:p-8"
+        style={{ viewTransitionName: "page-mark" }}
+      >
+        <img src={picture} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(0_0_0/0.66),rgb(0_0_0/0.3)_60%,rgb(0_0_0/0.1))]" />
+        <h1 className="title">{title}</h1>
+      </div>
+    ) : (
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="title text-balance">{title}</h1>
+        {action}
       </div>
     )}
-    <div className="flex items-center gap-5 md:gap-7">
-      {picture && (
-        <span className="shrink-0" style={opened}>
-          {picture}
-        </span>
-      )}
-      <h1
-        className={cn(
-          "font-confession leading-[1.1] md:text-6xl md:leading-[1.1]",
-          picture ? "text-[1.75rem]" : "text-[2.125rem]"
-        )}
-      >
-        <span
-          className="inline-block"
-          style={backTo && !picture ? opened : undefined}
-        >
-          {title}
-        </span>
-      </h1>
-    </div>
   </div>
 );

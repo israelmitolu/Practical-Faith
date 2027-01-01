@@ -289,6 +289,16 @@ export const placeOf = (scripture: string) => {
   return reference ? addressOf(reference) : undefined;
 };
 
+/** A place as one number, such as 43003016 for John 3:16. It's how public/study has them. */
+export const fromNumber = (n: number): Reference & { first: number } => ({
+  book: allBooks[Math.floor(n / 1e6) - 1],
+  chapter: Math.floor(n / 1e3) % 1e3,
+  first: n % 1e3,
+});
+
+/** The id of a passage, for usePassages. */
+export const passageId = (reference: Reference) => idOf({ first: 1, ...reference });
+
 export const findBySlug = (slug = "") => bySlug.get(slug);
 
 /** The chapter before or after, which can be in the next book. */
@@ -302,7 +312,7 @@ export const neighbour = ({ book, chapter }: Reference, step: 1 | -1): Reference
 /** The books fetched so far, such as "bsb/john". One that couldn't be is null. */
 type Shelf = ReadonlyMap<string, Chapters | null>;
 let shelf: Shelf = new Map();
-const loading = new Set<string>();
+const loading = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 
 export const getShelf = () => shelf;
@@ -320,17 +330,22 @@ const put = (key: string, chapters: Chapters | null) => {
 export const onShelf = (slug: string, version: VersionId = "bsb") => `${version}/${slug}`;
 
 /** Fetches a book, unless it's here. After a failure it can be asked for again. */
-export const loadBook = async (slug: string, version?: VersionId) => {
+export const loadBook = (slug: string, version?: VersionId): Promise<void> => {
   const key = onShelf(slug, version);
-  if (shelf.get(key) || loading.has(key)) return;
-  loading.add(key);
-  try {
-    const response = await fetch(`/${key}.json`);
-    if (!response.ok) throw new Error(String(response.status));
-    put(key, (await response.json()) as Chapters);
-  } catch {
-    put(key, null);
-  } finally {
-    loading.delete(key);
-  }
+  if (shelf.get(key)) return Promise.resolve();
+  const begun = loading.get(key);
+  if (begun) return begun;
+  const load = (async () => {
+    try {
+      const response = await fetch(`/${key}.json`);
+      if (!response.ok) throw new Error(String(response.status));
+      put(key, (await response.json()) as Chapters);
+    } catch {
+      put(key, null);
+    } finally {
+      loading.delete(key);
+    }
+  })();
+  loading.set(key, load);
+  return load;
 };

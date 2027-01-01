@@ -2,7 +2,6 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Feed } from "@/components/Feed";
 import { Filters } from "@/components/Filters";
-import { Mark } from "@/components/Mark";
 import { PageHeader } from "@/components/PageHeader";
 import { useApp } from "@/hooks/use-app";
 import { usePostCounts, usePosts } from "@/hooks/use-posts";
@@ -10,6 +9,7 @@ import { useTitle } from "@/hooks/use-title";
 import { useVerses } from "@/hooks/use-verses";
 import { categories, countIn, getByCategory } from "@/lib/data";
 import { categoryTitle } from "@/lib/seo";
+import { topicPicture } from "@/lib/picture/topics";
 import type { CategoryOption } from "@/lib/types";
 import NotFound from "./NotFound";
 
@@ -86,11 +86,8 @@ const CategoryPage = () => {
   return (
     <>
       <PageHeader
-        title={
-          <Mark category={match.value} drawn>
-            {match.label}
-          </Mark>
-        }
+        title={match.label}
+        picture={topicPicture(match.value, 1080)}
         backTo={{ href: "/explore", label: "Explore" }}
       />
       <CategoryContent key={match.value} {...match} />

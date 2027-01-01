@@ -1,25 +1,32 @@
 import { useEffect } from "react";
+import { PenLine } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SignInButton } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
-import { Glass } from "@/components/Glass";
 import { Logo } from "@/components/Logo";
-import { MainNav } from "@/components/MainNav";
+import { TopNav } from "@/components/MainNav";
 import { StreakButton } from "@/components/StreakButton";
-import { ThemeMenu } from "@/components/ThemeMenu";
+import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
+import { useOwnPosts } from "@/hooks/use-posts";
+import type { Profile } from "@/hooks/use-profile";
 import { useScrollState } from "@/hooks/use-scroll-state";
+import { hasNews } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
-  /** The top of the home page has the day's light on it. */
-  inDaylight: boolean;
-  avatar: string;
+  /** On a phone, the home page starts with a picture that goes up behind this. */
+  overPicture: boolean;
+  /** The Bible has a bar of its own on a phone. */
+  reading: boolean;
+  profile: Profile;
   onSignIn: () => void;
+  onWrite: () => void;
 }
 
-export const Header = ({ inDaylight, avatar, onSignIn }: HeaderProps) => {
+export const Header = ({ overPicture, reading, profile, onSignIn, onWrite }: HeaderProps) => {
   const { email } = useAccount();
+  const news = hasNews(useOwnPosts());
   const { scrolled, down } = useScrollState();
   // Toasts come out below it while it's there. See index.css.
   useEffect(() => {
@@ -29,30 +36,38 @@ export const Header = ({ inDaylight, avatar, onSignIn }: HeaderProps) => {
   return (
     <header
       className={cn(
-        "pointer-events-none sticky top-0 z-40 px-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] transition-transform duration-300 ease-out motion-reduce:transition-none md:px-4",
+        "sticky top-0 z-40 h-[--header] pt-[env(safe-area-inset-top)] transition-[transform,background-color,color] duration-300 ease-out motion-reduce:transition-none",
         // Out of the way while reading on a phone. Back as soon as they turn around.
-        inDaylight && "in-daylight",
-        down && "max-md:[&:not(:focus-within)]:-translate-y-full"
+        down && "max-md:[&:not(:focus-within)]:-translate-y-full",
+        overPicture && !scrolled
+          ? "max-md:text-white max-md:[--gold:236_184_82] md:bg-background/95"
+          : "bg-background/90 backdrop-blur-xl",
+        reading && "max-md:hidden"
       )}
     >
-      <div className="pointer-events-auto relative isolate mx-auto flex h-12 max-w-[70rem] items-center justify-between gap-2 px-2.5 sm:gap-4 sm:px-3 md:h-14 md:px-4">
-        <Glass shown={scrolled} />
-        {/* One line, always: on a phone the name is sized to the screen, so it fits whatever the text size. */}
-        <Link
-          to="/"
-          className="flex min-w-0 items-center gap-2 rounded-md font-confession text-xl max-sm:text-[min(1.25rem,4.7vw)] sm:gap-2.5"
-        >
-          <Logo className="h-6 w-auto shrink-0 text-primary" />
+      <div className="mx-auto flex h-full max-w-[76rem] items-center justify-between gap-4 px-5 md:px-8">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-md text-[length:calc(min(1.125rem,5vw)*var(--fit-words,1))] font-semibold tracking-[-0.012em]">
+          <Logo className="h-[22px] w-auto shrink-0" />
           <span className="truncate whitespace-nowrap">Practical Faith</span>
         </Link>
-        <div className="flex shrink-0 items-center sm:gap-1">
-          <MainNav className="max-md:hidden" />
+        <TopNav className="max-md:hidden" />
+        <div className="flex shrink-0 items-center gap-1.5 max-md:-mr-2">
           <StreakButton />
-          <ThemeMenu />
-          {/* A phone has no room for it here. It's on the profile. */}
-          {!email && <SignInButton onSignIn={onSignIn} className="mx-2 h-9 px-4 max-md:hidden" />}
-          <Link to="/profile" aria-label="Your profile" className="rounded-full">
-            <Avatar avatar={avatar} />
+          <Button onClick={onWrite} variant="soft" className="h-10 px-4 max-md:hidden">
+            <PenLine />
+            Write
+          </Button>
+          {/* A phone has no room for these here. Both are a tap away on the profile. */}
+          {!email && <SignInButton onSignIn={onSignIn} className="h-10 px-4 max-md:hidden" />}
+          <Link
+            to="/profile"
+            aria-label={`Your profile${news ? ", new note" : ""}`}
+            className="relative ml-1.5 rounded-full max-md:hidden"
+          >
+            <Avatar avatar={profile.avatar} />
+            {news && (
+              <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-destructive ring-2 ring-background" />
+            )}
           </Link>
         </div>
       </div>

@@ -40,7 +40,7 @@ export const PictureDialog = ({
       <DialogHeader>
         <DialogTitle>Share image</DialogTitle>
       </DialogHeader>
-      <Suspense fallback={<div className="h-[34rem] max-h-[72dvh]" />}>
+      <Suspense fallback={<div className="h-[544px] max-h-[72dvh]" />}>
         <PictureEditor confession={confession} design={design} title={title} support={support} />
       </Suspense>
     </DialogContent>

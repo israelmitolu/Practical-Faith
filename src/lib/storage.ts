@@ -16,8 +16,6 @@ const SETTINGS = {
   garden: "garden",
   /** The day the garden was last watered. The flowers are thirsty again the next. */
   gardenWatered: "garden_watered",
-  /** The day the greeting on the home page last wrote itself out. */
-  greeted: "greeted",
   confessedDays: "confessed_days",
   /** Only the latest day. Replaced by confessedDays, and still read once. */
   confessedOn: "confessed_on",
@@ -36,6 +34,13 @@ const SETTINGS = {
   reading: "reading",
   /** The version of the Bible they read, such as "kjv". Kept on this device only. */
   version: "bible_version",
+  /** How a page of the Bible is set. See display.ts. Kept on this device only. */
+  page: "bible_page",
+  /** The app's letters and their size. index.html reads both. Kept on this device only. */
+  font: "font",
+  textSize: "text_size",
+  /** The build that was open last, so that a newer one can say so. */
+  build: "build",
 };
 
 type Setting = keyof typeof SETTINGS;
@@ -208,7 +213,6 @@ export const clearSaved = () => {
       SETTINGS.confessedOn,
       SETTINGS.garden,
       SETTINGS.gardenWatered,
-      SETTINGS.greeted,
       SETTINGS.posting,
       SETTINGS.notesRead,
       SETTINGS.hearted,

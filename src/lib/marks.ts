@@ -5,13 +5,13 @@ import { parsePassageId, type Reference } from "./bible";
  * can be changed on its own. A note is about the verses that were picked when it was written.
  */
 
-/** Each is one of the marker colours in index.css. */
+/** What each is called in index.css. */
 export const COLOURS = {
-  yellow: "faith",
-  green: "healing",
-  blue: "peace",
-  pink: "identity",
-  orange: "prosperity",
+  yellow: "--ink-yellow",
+  green: "--ink-green",
+  blue: "--ink-blue",
+  pink: "--ink-pink",
+  orange: "--ink-orange",
 } as const;
 
 export type Colour = keyof typeof COLOURS;
@@ -33,7 +33,7 @@ const isColour = (colour: string): colour is Colour => Object.keys(COLOURS).incl
 
 /** A newer version of the app may have colours this one doesn't. */
 export const inkOf = (colour: string) =>
-  `var(--mark-${COLOURS[isColour(colour) ? colour : "yellow"]})`;
+  `var(${COLOURS[isColour(colour) ? colour : "yellow"]})`;
 
 export const isVerseMark = (value: unknown): value is VerseMark => {
   if (typeof value !== "object" || value === null) return false;

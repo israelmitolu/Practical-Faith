@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CategoryLinks } from "@/components/CategoryLinks";
 import { ConfessionList } from "@/components/ConfessionList";
 import { Feed } from "@/components/Feed";
 import { MoodLinks } from "@/components/MoodLinks";
 import { PageHeader } from "@/components/PageHeader";
-import { BibleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/input";
 import { useBook } from "@/hooks/use-bible";
 import { useApp } from "@/hooks/use-app";
 import { usePosts } from "@/hooks/use-posts";
@@ -18,6 +17,19 @@ import { addressOf, nameOf, parseReference, readPassage, whyMissing } from "@/li
 import { searchConfessions } from "@/lib/data";
 import { exploreTitle } from "@/lib/seo";
 import { isBuiltIn } from "@/lib/types";
+
+const Browse = () => (
+  <div className="space-y-10">
+    <section>
+      <h2 className="heading mb-4">Topics</h2>
+      <CategoryLinks />
+    </section>
+    <section>
+      <h2 className="heading mb-4">How you feel</h2>
+      <MoodLinks />
+    </section>
+  </div>
+);
 
 const Explore = () => {
   useTitle(exploreTitle);
@@ -69,18 +81,12 @@ const Explore = () => {
     <>
       <PageHeader title="Explore" />
 
-      <search className="relative mb-9 block max-w-xl">
-        <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
+      <search className="mb-9 block max-w-xl">
+        <SearchField
           aria-label="Search, or type a Bible verse"
           placeholder="Try “peace” or “John 3:16”"
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
-          className="h-12 rounded-full pl-11"
         />
       </search>
 
@@ -95,7 +101,7 @@ const Explore = () => {
       {canRead && (
         <Button asChild variant="outline" className="mb-9">
           <Link to={addressOf(asked)}>
-            <BibleIcon />
+            <BookOpen />
             Read {nameOf({ book: asked.book, chapter: asked.chapter })}
           </Link>
         </Button>
@@ -107,26 +113,13 @@ const Explore = () => {
           emptyMessage={nothing}
         />
       ) : feed.state === "off" ? (
-        <div className="space-y-20">
-          <section>
-            <h2 className="heading mb-7">By how you feel</h2>
-            <MoodLinks />
-          </section>
-
-          <section>
-            <h2 className="heading mb-7">By what you're facing</h2>
-            <CategoryLinks />
-          </section>
+        <div className="max-w-2xl">
+          <Browse />
         </div>
       ) : (
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
-          <div className="min-w-0 space-y-5 lg:order-2 lg:space-y-10">
-            <section aria-label="By how you feel">
-              <MoodLinks compact />
-            </section>
-            <section aria-label="By what you're facing">
-              <CategoryLinks compact />
-            </section>
+        <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="min-w-0 lg:order-2">
+            <Browse />
           </div>
           <section className="min-w-0 max-w-2xl">
             <h2 className="heading mb-6">Latest</h2>

@@ -1,7 +1,7 @@
 /*
- * Bends what is behind a piece of glass near its edges, the way a thick lens does.
- * Only Chromium can do this to the page behind an element. Everywhere else the glass
- * is frosted, with the same light along its edge.
+ * Bends what is behind a piece of glass near its edges, the way a thick lens does. Only
+ * Chromium can do this to the page behind an element. Safari does it to a copy of the page
+ * (see mirror.ts). Everywhere else the glass is frosted, with the same light along its edge.
  */
 
 interface Lens {
@@ -58,10 +58,16 @@ export const lensImage = (lens: Lens, margin: number) => {
 };
 
 /**
- * Safari says it supports this and then draws nothing, so ask which browser it is.
- * Phones short on memory get the frosted kind too, to keep scrolling smooth.
+ * How this browser can do it: to what's `behind` the glass, to a `copy` of it, or not at all.
+ * Safari says it supports the first and then draws nothing, so this asks which engine it is,
+ * from things that stay true when a browser is pretending to be a phone. Only Chromium gives
+ * its memory, and phones short on that get the frosted kind, to keep scrolling smooth.
  */
-export const canBend = () =>
-  "userAgentData" in navigator &&
-  ((navigator as { deviceMemory?: number }).deviceMemory ?? 0) >= 4 &&
-  !matchMedia("(prefers-reduced-transparency: reduce)").matches;
+export const howToBend = (): "behind" | "copy" | null => {
+  if (matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) {
+    return null;
+  }
+  const { deviceMemory, vendor } = navigator as Navigator & { deviceMemory?: number };
+  if (deviceMemory) return deviceMemory >= 4 ? "behind" : null;
+  return vendor.startsWith("Apple") ? "copy" : null;
+};

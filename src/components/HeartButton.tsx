@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
-import { heartBurst } from "@/lib/celebrate";
+import { heartBurst, middleOf } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 
 const people = (count: number) => (count === 1 ? "1 heart" : `${count} hearts`);
@@ -35,11 +35,8 @@ export const HeartButton = ({
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (!email) return openSignIn("Sign in to give a heart.");
     setTapped(true);
-    if (!hearted) {
-      const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
-      // From the heart itself, which sits at the start of the button.
-      heartBurst({ x: left + Math.min(width / 2, 22), y: top + height / 2 });
-    }
+    const heart = e.currentTarget.querySelector("svg");
+    if (!hearted && heart) heartBurst(middleOf(heart));
     onHeart().catch(() => toast.error("Something went wrong. Please try again."));
   };
 

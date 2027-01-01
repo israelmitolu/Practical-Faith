@@ -96,7 +96,7 @@ export const ConfessionList = ({
 
   if (confessions.length === 0) {
     return (
-      <p className="max-w-prose font-hand text-xl leading-snug md:text-[1.75rem]">
+      <p className="max-w-prose text-lg text-muted-foreground">
         {emptyMessage}
       </p>
     );
@@ -104,7 +104,7 @@ export const ConfessionList = ({
 
   return (
     <>
-      <ul ref={list} className="grid gap-x-14 gap-y-10 md:grid-cols-2">
+      <ul ref={list} className="grid gap-x-14 gap-y-8 md:grid-cols-2">
         {confessions.slice(0, limit).map((confession) => (
           <li key={confession.id}>
             <ConfessionItem

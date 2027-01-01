@@ -1,211 +1,248 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { BellPlus, ChevronLeft, ChevronRight, Copy, Share2, UserPen } from "lucide-react";
-import { Daylight } from "@/components/Daylight";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { BellPlus, Copy, Share2, UserPen } from "lucide-react";
+import { Days } from "@/components/Days";
 import { DrawnTick } from "@/components/DrawnTick";
-import Picture from "@/components/Picture";
 import { PictureDialog } from "@/components/PictureDialog";
-import { TodaysCard } from "@/components/TodaysCard";
-import { Button } from "@/components/ui/button";
 import { StreakCelebration } from "@/components/StreakCelebration";
-import { Week } from "@/components/Week";
+import { Button } from "@/components/ui/button";
 import { useApp } from "@/hooks/use-app";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
 import { useCopy } from "@/hooks/use-copy";
-import { SHOWN, useDeck } from "@/hooks/use-deck";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate, middleOf } from "@/lib/celebrate";
 import { getDailyConfession } from "@/lib/data";
-import { fromDayKey } from "@/lib/date";
+import { dayKey, fromDayKey } from "@/lib/date";
+import { prefersReducedMotion } from "@/lib/motion";
 import { designOn } from "@/lib/picture/design";
+import { findPicture, pictureUrl } from "@/lib/picture/pictures";
 import { milestoneOf, streakOf } from "@/lib/streak";
 import { cn } from "@/lib/utils";
 
 const DAYS = 7;
-const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
-const linkClass =
-  "inline-flex h-11 items-center rounded-md font-medium underline underline-offset-4 decoration-input hover:decoration-foreground";
+const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+/** How long it takes for all the words to light up, and for each to follow the last. */
+const SPOKEN = 1900;
+const paceOf = (words: number) => Math.min(110, SPOKEN / words);
+
+const sizeOf = (text: string) =>
+  text.length < 90
+    ? "[--words:32px] md:[--words:44px]"
+    : text.length < 150
+      ? "[--words:27px] md:[--words:34px]"
+      : "[--words:23px] md:[--words:28px]";
+
+/** They're large already, so they only grow a little with the rest of the text. */
+const GROWN = "text-[length:calc(var(--words)*min(var(--text-size,1),1.2)*var(--fit-words,1))]";
+
+/** A day's words. Once they're said, they light up one by one. */
+const Words = ({ text, lighting }: { text: string; lighting: boolean }) => {
+  const words = text.split(" ");
+  return (
+    <p
+      className={cn(
+        "arrive text-balance font-scripture leading-[1.36] [--nth:2] tracking-[-0.008em] md:leading-[1.34]",
+        sizeOf(text),
+        GROWN,
+        lighting && "spoken"
+      )}
+      style={{ "--pace": `${paceOf(words.length)}ms` } as CSSProperties}
+    >
+      {lighting
+        ? words.map((word, i) => (
+            <span key={i} style={{ "--word": i } as CSSProperties}>
+              {word}
+              {i < words.length - 1 && " "}
+            </span>
+          ))
+        : text}
+    </p>
+  );
+};
 
 /**
- * Today's words on today's image, with the last few days' under it like a stack of
- * cards. The image lights the page around it. Once they're said, a highlighter goes over them, the way a Bible is marked.
+ * Today's words on today's picture, to read out loud, with the last week's beside them. On a
+ * phone it's the whole screen, and what can be done with it is laid over it.
  */
 export const TodaysConfession = ({
   today,
   greeting,
+  note,
 }: {
   today: string;
-  greeting: ReactNode;
+  greeting: string;
+  note?: ReactNode;
 }) => {
   const { days, setConfessed } = useConfessedDays();
   const { profile, openProfile, hasReminder, openReminder } = useApp();
   const confessed = days.includes(today);
-  const shareButton = useRef<HTMLButtonElement>(null);
   const streak = useMemo(() => streakOf(days, today), [days, today]);
-  const milestone = milestoneOf(streak);
-  const [celebrating, setCelebrating] = useState(false);
-  // A milestone gets a second handful, from a little further along. Then, once the
-  // drawings have mostly landed, what it did for the streak.
-  const handleFinished = useCallback(
-    (at: { x: number; y: number }) => {
-      celebrate(at);
-      if (milestone) setTimeout(() => celebrate({ x: at.x - 90, y: at.y + 30 }), 260);
-      setTimeout(() => setCelebrating(true), 1100);
-    },
-    [milestone]
-  );
+  const shareButton = useRef<HTMLButtonElement>(null);
   const [sharing, setSharing] = useState(false);
+  const [lighting, setLighting] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
 
+  /** Today first, and back from there. */
   const cards = useMemo(() => {
     const date = fromDayKey(today);
     return Array.from({ length: DAYS }, (_, i) => {
       const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() - i);
-      return {
-        label: ["Today", "Yesterday"][i] ?? weekday.format(day),
-        confession: getDailyConfession(day),
-        design: designOn(day),
-      };
+      return { day, key: dayKey(day), confession: getDailyConfession(day), design: designOn(day) };
     });
   }, [today]);
-  const { index, still, go, card, wasSwiped, handlers } = useDeck(DAYS);
-  const [reached, setReached] = useState(index);
-  if (index > reached) setReached(index);
+  const [index, setIndex] = useState(0);
   const shown = cards[index];
   const { copied, copy } = useCopy(shown.confession);
 
+  const row = useRef<HTMLUListElement>(null);
+  const goTo = (to: number) => {
+    const list = row.current;
+    // Earlier days are to the left, so it scrolls below zero.
+    list?.scrollTo({
+      left: -to * list.clientWidth,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  };
+
+  // What it did for the streak comes once the words have all lit up.
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const handleConfess = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
+    clearTimeout(timer.current);
+    setConfessed(today, !confessed);
+    setLighting(!confessed);
+    if (confessed) return setCelebrating(false);
+    celebrate(middleOf(currentTarget), !!milestoneOf(streakOf([...days, today].sort(), today)));
+    timer.current = window.setTimeout(
+      () => setCelebrating(true),
+      prefersReducedMotion() ? 300 : SPOKEN + 500
+    );
+  };
+
   return (
-    <section className="in-daylight relative isolate grid gap-y-5 md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:gap-y-9 lg:gap-x-20">
-      <Daylight designs={cards.slice(0, reached + 1).map((c) => c.design)} shown={index} />
+    <section className="relative -mx-5 -mt-[--header] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto_auto] md:mx-0 md:mt-4 md:grid-cols-2 md:grid-rows-[1fr_auto_auto_auto_1fr] md:gap-x-12 lg:gap-x-20">
+      <ul
+        ref={row}
+        aria-label="The last seven days"
+        onScroll={({ currentTarget: { scrollLeft, clientWidth } }) =>
+          setIndex(Math.min(DAYS - 1, Math.round(Math.abs(scrollLeft) / clientWidth)))
+        }
+        className="col-start-1 row-span-3 row-start-1 flex min-h-[max(576px,min(100svh,928px))] snap-x snap-mandatory flex-row-reverse overflow-x-auto overscroll-x-contain rounded-b-[2rem] bg-[#15201b] text-white [scrollbar-width:none] md:col-start-2 md:row-span-5 md:min-h-[min(calc(100svh-112px),736px)] md:rounded-[2rem] [&::-webkit-scrollbar]:hidden"
+      >
+        {cards.map(({ key, confession, design }, i) => (
+          <li
+            key={key}
+            aria-hidden={i !== index}
+            className="relative isolate flex w-full shrink-0 snap-center snap-always flex-col items-center justify-center overflow-hidden px-7 pb-[calc(var(--tabs)+80px)] pt-[calc(var(--header)+5.25rem)] text-center md:px-12 md:pb-24 md:pt-16"
+          >
+            <img
+              src={pictureUrl(design.background, 1080)}
+              alt=""
+              loading={i === 0 ? "eager" : "lazy"}
+              className="hero-picture absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+            <div
+              className="absolute inset-0 -z-10 bg-black"
+              style={{ opacity: (findPicture(design.background)?.shade ?? 0.45) + 0.06 }}
+            />
+            {/* A little more behind the bar at the top, and the buttons. */}
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.3),transparent_22%,transparent_68%,rgb(0_0_0/0.35))]" />
+            <Words text={confession.text} lighting={i === 0 && lighting} />
+            <p className="arrive mt-5 font-medium text-white/90 [--nth:3]">{confession.scripture}</p>
+          </li>
+        ))}
+      </ul>
 
-      <div className="space-y-4 md:col-start-1 md:row-start-2 md:space-y-8">
-        <div>{greeting}</div>
-        <Week today={today} days={days} covered={streak.covered} />
-      </div>
-
-      {/* Room on the right for the cards underneath. */}
-      <div className="relative z-10 w-[calc(min(100vw-4.25rem,24rem,max(16rem,(100svh-29.5rem)*0.8))+1.75rem)] pr-7 md:col-start-2 md:row-span-4 md:row-start-1 md:w-[calc(min(28rem,40vw,max(18rem,(100dvh-13rem)*0.8))+2.5rem)] md:pr-10">
-        <ul className="relative cursor-grab touch-pan-y select-none active:cursor-grabbing" {...handlers}>
-          {cards.slice(0, reached + SHOWN).map(({ label, confession, design }, i) => (
-            <li
-              key={label}
-              ref={card(i)}
-              aria-hidden={i !== index}
-              onClick={() => !wasSwiped() && setSharing(true)}
-              className={cn(
-                "origin-right",
-                i === 0 ? "relative" : "absolute inset-0",
-                !still && "will-change-transform"
-              )}
-              style={{ zIndex: DAYS - i }}
-            >
-              {i === 0 ? (
-                <TodaysCard
-                  confession={confession}
-                  design={design}
-                  marked={confessed}
-                  onFinished={handleFinished}
-                  still={still && index === 0}
-                />
-              ) : (
-                <Picture
-                  confession={confession}
-                  design={design}
-                  className="rounded-3xl shadow-lg"
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-2 flex items-center md:mt-3">
-          <p aria-live="polite" className="font-medium">
-            {shown.label}
-          </p>
-          <div className="ml-1 flex">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Day after"
-              disabled={index === 0}
-              onClick={() => go(index - 1)}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Day before"
-              disabled={index === DAYS - 1}
-              onClick={() => go(index + 1)}
-              className="-ml-2"
-            >
-              <ChevronRight />
-            </Button>
-          </div>
-          <div className="-mr-3 ml-auto flex">
-            <Button variant="ghost" size="icon" aria-label={copied ? "Copied" : "Copy"} onClick={copy}>
-              {copied ? <DrawnTick /> : <Copy />}
-            </Button>
-            <Button
-              ref={shareButton}
-              variant="ghost"
-              size="icon"
-              aria-label="Share"
-              onClick={() => setSharing(true)}
-            >
-              <Share2 />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="-mt-2 flex flex-col gap-3 md:col-start-1 md:mt-0 md:row-start-3 md:gap-6">
-        <p
-          role="status"
-          className="-rotate-1 text-balance font-hand text-2xl leading-[1.2] md:text-[2rem]"
-        >
-          {!confessed
-            ? "Say it out loud."
-            : milestone
-              ? `Gloryyy! ${milestone} days in a row.`
-              : streak.earnedToday
-                ? "Gloryyy! You've earned a day of grace."
-                : "Gloryyy! You've confessed God's word today."}
+      <div className="arrive z-10 col-start-1 row-start-1 px-7 pt-[calc(var(--header)+16px)] text-center max-md:pointer-events-none max-md:text-white md:row-start-2 md:p-0 md:text-left">
+        <h1 className="text-balance text-xl font-semibold leading-snug tracking-[-0.012em] md:text-5xl md:leading-[1.08] md:tracking-[-0.022em] lg:text-[3.5rem]">
+          {greeting}
+        </h1>
+        <p aria-live="polite" className="mt-0.5 max-md:text-white/90 md:mt-3 md:text-xl md:text-muted-foreground">
+          {longDate.format(shown.day)}
         </p>
+        {note && <p className="mt-2 text-balance max-md:text-sm md:text-lg md:text-muted-foreground">{note}</p>}
+      </div>
 
-        <div>
-          {index > 0 ? (
-            <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => go(0)}>
-              Back to today
-            </Button>
-          ) : (
-            <Button
-              size="lg"
-              className="h-14 px-8 text-lg"
-              aria-pressed={confessed}
-              onClick={() => setConfessed(today, !confessed)}
-            >
-              {confessed && <DrawnTick />}
-              I've confessed this
-            </Button>
+      <div className="arrive z-10 col-start-1 row-start-3 flex [--nth:4] items-center justify-center gap-3 px-5 pb-[calc(var(--tabs)+20px)] max-md:text-white md:row-start-4 md:mt-8 md:justify-start md:p-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={copied ? "Copied" : "Copy"}
+          onClick={copy}
+          className="h-14 w-14 shrink-0 max-md:bg-white/20 max-md:backdrop-blur-md max-md:hover:bg-white/30 md:order-2 md:bg-foreground/[0.07]"
+        >
+          {copied ? <DrawnTick /> : <Copy />}
+        </Button>
+        {index > 0 ? (
+          <Button
+            size="lg"
+            className="h-14 min-w-0 max-w-[16rem] flex-1 px-5 text-lg md:min-w-[208px] md:flex-none md:px-7 max-md:bg-white max-md:text-[#121815] max-md:hover:bg-white/90"
+            onClick={() => goTo(0)}
+          >
+            Back to today
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            aria-pressed={confessed}
+            onClick={handleConfess}
+            className={cn(
+              "h-14 min-w-0 max-w-[16rem] flex-1 px-5 text-lg md:min-w-[208px] md:flex-none md:px-7",
+              confessed
+                ? "max-md:bg-white/20 max-md:text-white max-md:backdrop-blur-md max-md:hover:bg-white/30 md:bg-accent md:text-foreground md:hover:bg-accent"
+                : "max-md:bg-white max-md:text-[#121815] max-md:hover:bg-white/90"
+            )}
+          >
+            {confessed && <DrawnTick />}
+            {confessed ? "Confessed" : "I’ve confessed this"}
+          </Button>
+        )}
+        <Button
+          ref={shareButton}
+          variant="ghost"
+          size="icon"
+          aria-label="Share"
+          onClick={() => setSharing(true)}
+          className="h-14 w-14 shrink-0 max-md:bg-white/20 max-md:backdrop-blur-md max-md:hover:bg-white/30 md:order-3 md:bg-foreground/[0.07]"
+        >
+          <Share2 />
+        </Button>
+      </div>
+
+      <div className="col-start-1 row-start-4 px-4 pt-6 md:row-start-3 md:-ml-3 md:mt-8 md:max-w-md md:p-0">
+        <Days
+          dates={cards.map(({ day }) => day).reverse()}
+          today={today}
+          days={days}
+          covered={streak.covered}
+          chosen={shown.key}
+          onChoose={(day) => goTo(cards.findIndex(({ key }) => key === day))}
+        />
+      </div>
+
+      {(!hasReminder || !profile.name) && (
+        <div className="col-start-1 flex flex-wrap justify-center gap-x-6 px-5 pt-3 md:row-start-5 md:self-start md:justify-start md:px-0 md:pt-6">
+          {!hasReminder && (
+            <button type="button" onClick={openReminder} className="link flex h-11 items-center gap-1.5 font-medium">
+              <BellPlus className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              Set a daily reminder
+            </button>
+          )}
+          {!profile.name && (
+            <button type="button" onClick={openProfile} className="link flex h-11 items-center gap-1.5 font-medium">
+              <UserPen className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              Add your name
+            </button>
           )}
         </div>
-
-        {(!hasReminder || !profile.name) && (
-          <div className="-mt-1 flex flex-wrap gap-x-6">
-            {!hasReminder && (
-              <button type="button" onClick={openReminder} className={linkClass}>
-                <BellPlus className="mr-1.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                Set a daily reminder
-              </button>
-            )}
-            {!profile.name && (
-              <button type="button" onClick={openProfile} className={linkClass}>
-                <UserPen className="mr-1.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                Add your name
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      )}
 
       <StreakCelebration
         open={celebrating && confessed}

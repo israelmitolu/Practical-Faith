@@ -1,6 +1,6 @@
 import { fromDayKey } from "@/lib/date";
 import { getDailyConfession } from "@/lib/data";
-import { seedFrom } from "@/lib/marker";
+import { seedFrom } from "@/lib/seed";
 import type { Category } from "@/lib/types";
 
 /** How far along each plant is, from 0 (a sprout) to 1 (in bloom). */
@@ -15,7 +15,7 @@ export interface Plot {
 }
 
 /** Distance between plants, in pixels. */
-const SPACING = 46;
+const SPACING = 38;
 
 export const roomFor = (width: number) => Math.max(3, Math.floor(width / SPACING));
 

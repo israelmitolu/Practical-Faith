@@ -24,8 +24,8 @@ export const InstallPrompt = () => {
   };
 
   return (
-    <section className="flex flex-col gap-5 rounded-[1.75rem] bg-accent p-6 sm:flex-row sm:items-center md:p-8">
-      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] bg-background shadow-[0_8px_20px_-12px_rgb(var(--foreground)/0.5)]">
+    <section className="flex flex-col gap-5 card sm:flex-row sm:items-center">
+      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] bg-background">
         <Logo className="h-8 w-auto text-primary" />
       </span>
       <div>

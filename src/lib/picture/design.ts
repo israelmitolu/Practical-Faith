@@ -25,14 +25,14 @@ export interface Font {
 }
 
 export const FONTS = {
-  gentium: { label: "Gentium", style: "", family: "Gentium Book Plus", max: 104, leading: 1.34, drop: 0.29 },
+  literata: { label: "Literata", style: "", family: "Literata Variable", max: 94, leading: 1.36, drop: 0.3 },
   playfair: { label: "Playfair", style: "700", family: "Playfair Display", max: 100, leading: 1.28, drop: 0.28 },
   cormorant: { label: "Cormorant", style: "italic 600", family: "Cormorant Garamond", max: 120, leading: 1.14, drop: 0.24 },
   anton: { label: "Anton", style: "", family: "Anton", max: 124, leading: 1.24, drop: 0.4, capitals: true },
   josefin: { label: "Josefin", style: "", family: "Josefin Sans", max: 94, leading: 1.32, drop: 0.28 },
   dancing: { label: "Dancing", style: "600", family: "Dancing Script", max: 118, leading: 1.24, drop: 0.26 },
   hand: { label: "Handwriting", style: "", family: "Mynerve", max: 96, leading: 1.36, drop: 0.28 },
-  figtree: { label: "Figtree", style: "700", family: "Figtree Variable", max: 92, leading: 1.24, drop: 0.33 },
+  hanken: { label: "Hanken", style: "650", family: "Hanken Grotesk Variable", max: 94, leading: 1.22, drop: 0.33 },
 } satisfies Record<string, Font>;
 
 export const INKS = {
@@ -49,7 +49,7 @@ export type Align = "left" | "center";
 export type Place = "top" | "middle" | "bottom";
 
 export interface Design {
-  /** A picture's id, "paper" for marker on paper, or "own" for their own photo. */
+  /** A picture's id, "paper" for none, or "own" for their own photo. */
   background: string;
   font: FontId;
   ink: InkId;
@@ -61,23 +61,13 @@ export interface Design {
 
 export const SIZE = { min: 0.5, max: 1, usual: 0.82 };
 
-const ORDER: FontId[] = [
-  "playfair",
-  "josefin",
-  "cormorant",
-  "anton",
-  "gentium",
-  "dancing",
-  "figtree",
-  "hand",
-];
+/** The ones chosen for people. Dancing and Handwriting wait to be picked. */
+const ORDER: FontId[] = ["literata", "josefin", "cormorant", "hanken", "playfair", "anton"];
 /** What stands in for a thin font on a busy picture. */
 const STURDIER: Partial<Record<FontId, FontId>> = {
-  cormorant: "playfair",
-  dancing: "playfair",
-  hand: "anton",
+  cormorant: "literata",
 };
-const LEFT: FontId[] = ["anton", "figtree", "gentium"];
+const LEFT: FontId[] = ["anton", "hanken"];
 
 /**
  * A picture with words set to suit it. The next number always has another picture and
@@ -86,7 +76,7 @@ const LEFT: FontId[] = ["anton", "figtree", "gentium"];
 export const designFor = (number: number): Design => {
   const { id, ink, place, busy } = pictures[number % pictures.length];
   const round = Math.floor(number / pictures.length);
-  const usual = ORDER[(number + round * 3) % ORDER.length];
+  const usual = ORDER[(number + round) % ORDER.length];
   const font = (busy && STURDIER[usual]) || usual;
   return {
     background: id,
