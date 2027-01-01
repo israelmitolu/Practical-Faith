@@ -5,4 +5,4 @@ allowBuilds:
 
 # Workbox still asks for a glob with known security problems. Remove this once it doesn't.
 overrides:
-  "workbox-build>glob": ^14.0.6
+  "workbox-build>glob": ^15.0.14
