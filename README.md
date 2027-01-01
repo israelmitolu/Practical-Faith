@@ -21,7 +21,7 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
   - Peace & Joy
   - Provision & Abundance
   - Protection & Safety
-- **Scripture**: Over 450 passages from the [Berean Standard Bible](https://berean.bible), by category and mood. Heart one to save it
+- **Scripture**: Over 450 passages from the [Berean Standard Bible](https://berean.bible), by category and mood. Heart one to save it. Type any reference to find that verse, wherever it is in the Bible
 - **Explore and Search**: Browse by mood or category, or search by word or scripture
 - **My Word for the Year**: Give your year a theme and scriptures to stand on, and share it
 - **Your Own Confessions**: Write, edit and keep your own

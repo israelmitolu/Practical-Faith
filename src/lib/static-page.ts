@@ -1,3 +1,4 @@
+import { sourceOf } from "./types";
 import { links, url, type Page } from "./seo";
 
 /*
@@ -46,7 +47,7 @@ const content = (page: Page) => {
   const passages = (page.passages ?? [])
     .map(
       (p) =>
-        `<li><blockquote><p>${escape(p.text)}</p><cite>${escape(p.scripture)}</cite></blockquote></li>`
+        `<li><blockquote><p>${escape(p.text)}</p><cite>${escape(sourceOf(p))}</cite></blockquote></li>`
     )
     .join("");
   const others = links

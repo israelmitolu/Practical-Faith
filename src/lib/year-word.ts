@@ -5,7 +5,8 @@ import type { BuiltInConfession, Confession, UserConfession } from "./types";
 /*
  * What someone is holding on to for a whole year: a theme in their own words, a few scriptures
  * or confessions to stand on, or both. It's saved as the year, their ids and the theme, such as
- * "2027 isaiah-43-1-2,joshua-1-9 The Becoming", with "-" for none. Only ids are kept, so an
+ * "2027 isaiah-43-1-2,john-3:16 The Becoming", with "-" for none. An id with a
+ * colon is a passage from the whole Bible, in bible.ts. Only ids are kept, so an
  * edit to their own words shows here too.
  */
 

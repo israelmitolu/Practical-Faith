@@ -29,6 +29,7 @@ src/
 │   ├── garden/      # plants.ts decides what grows where, draw.ts draws it, scene.ts runs it
 │   ├── data.ts      # Built-in confessions, moods, categories and filtering
 │   ├── verses.ts    # Bible passages, fetched after the page. verses.json is generated
+│   ├── bible.ts     # The whole Bible, by reference. public/bsb/ has a generated file for each book
 │   ├── verse-hearts.ts # Hearts on what comes with the app, and the saved list
 │   ├── remote.ts    # Asking the database for things
 │   ├── share.ts     # Text used when copying or sharing
@@ -122,7 +123,10 @@ couldn't be sent. [ACCOUNTS.md](ACCOUNTS.md) covers setting up a project.
 Someone can hold on to a theme for a year, up to three confessions or verses, or a theme with them under it. `lib/year-word.ts` says which year
 it's for and when to bring it up: on Home from 26 December to the end of January, and on Mine
 the rest of the year. In that season it's also offered in the celebration after confessing the
-day. Once chosen it stays on Home until the year is over. Only ids are saved,
+day. Once chosen it stays on Home until the year is over. The theme is on the
+picture its share image starts with, and each day another of its scriptures comes first. Someone can
+type any reference, such as "1 cor 13:4-7", and `lib/bible.ts` finds it in the Berean Standard
+Bible, fetching only that book. Only ids are saved,
 so an edit to their own words shows there too. If the account has no `word` column yet, the word
 stays on the device and everything else still syncs.
 

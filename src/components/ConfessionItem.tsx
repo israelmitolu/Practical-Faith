@@ -9,10 +9,17 @@ import { VerseHeart } from "@/components/VerseHeart";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
+import { parsePassageId } from "@/lib/bible";
 import { categoriesOf } from "@/lib/data";
 import { seedFrom } from "@/lib/marker";
 import { keepPrivate, type PostStatus } from "@/lib/posts";
-import { isBuiltIn, type Category, type Confession, type UserConfession } from "@/lib/types";
+import {
+  isBuiltIn,
+  sourceOf,
+  type Category,
+  type Confession,
+  type UserConfession,
+} from "@/lib/types";
 
 interface ConfessionItemProps {
   confession: Confession;
@@ -77,6 +84,9 @@ export const ConfessionItem = ({
 }: ConfessionItemProps) => {
   const { posts, wanted } = useOwnPosts();
   const note = wanted[confession.id] === undefined && posts[confession.id]?.note;
+  // Any verse can be looked up, but only the app's own are filed and can be hearted.
+  const isPassage = !!parsePassageId(confession.id);
+  const marks = isPassage ? [] : categoriesOf(confession).filter((c) => c.value !== within);
 
   return (
     <article className="flex h-full flex-col">
@@ -91,12 +101,12 @@ export const ConfessionItem = ({
       <div className="mt-auto flex items-end justify-between gap-4">
         <div className="min-w-0 space-y-1 py-1.5 text-sm">
           {isBuiltIn(confession) ? (
-            <p className="text-muted-foreground">{confession.scripture}</p>
+            <p className="text-muted-foreground">{sourceOf(confession)}</p>
           ) : (
             <PostState id={confession.id} />
           )}
           <ul className="-ml-1 flex flex-wrap gap-x-3 gap-y-1">
-            {categoriesOf(confession).filter((c) => c.value !== within).map(({ value, label }) => (
+            {marks.map(({ value, label }) => (
               <li key={value}>
                 <Link
                   to={`/explore/${value}`}
@@ -109,7 +119,7 @@ export const ConfessionItem = ({
           </ul>
         </div>
         <div className="-mr-2 flex shrink-0">
-          {isBuiltIn(confession) && (
+          {isBuiltIn(confession) && !isPassage && (
             <VerseHeart
               id={confession.id}
               onTakeBack={onTakeBack && (() => onTakeBack(confession.id))}
