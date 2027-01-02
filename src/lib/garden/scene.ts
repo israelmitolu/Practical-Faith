@@ -3,7 +3,8 @@ import {
   drawButterfly,
   drawFireflies,
   drawPlant,
-  grassPath,
+  drawGrass,
+  grassOf,
   perchOf,
   readPalette,
   type Palette,
@@ -49,7 +50,8 @@ interface Options {
   onBloom: (inBloom: boolean) => void;
 }
 
-const GROUND = 12;
+/** The ground goes on below, under the small print. */
+const GROUND = 5;
 const DROPS_A_SECOND = 46;
 /** How far to either side of a drop a plant can drink. */
 const REACH = 32;
@@ -82,7 +84,9 @@ export const createGarden = ({
   let edge = 0;
   let canHeight = 0;
   let palette: Palette = readPalette();
-  let grass = new Path2D();
+  let grass: ReturnType<typeof grassOf> | null = null;
+  /** Where a hand last went through the grass, and how hard. Dies away. */
+  const stir = { x: 0, force: 0 };
   let plants: Plant[] = [];
   let drops: Drop[] = [];
   let inBloom = false;
@@ -105,6 +109,7 @@ export const createGarden = ({
   const butterfly = { x: 0, y: 0, vx: 0, vy: 0, on: -1, until: 0, here: false };
 
   const ground = () => height - GROUND;
+  const dense = () => Math.min(2, devicePixelRatio || 1);
 
   /** Where the water comes out, given where the can is. Matches the drawing. */
   const spout = () => {
@@ -264,6 +269,7 @@ export const createGarden = ({
   };
 
   const movePlants = (dt: number) => {
+    stir.force *= Math.exp(-dt * 3.2);
     for (const p of plants) {
       p.speed += ((p.grown - p.shown) * 70 - p.speed * 9) * dt;
       p.shown = Math.max(0, p.shown + p.speed * dt);
@@ -315,9 +321,18 @@ export const createGarden = ({
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     const pen = { ctx, palette };
-    for (const p of plants) drawPlant(pen, p.plot, pose(p, air()));
+    const wind = air();
+    const sway = (x: number) =>
+      Math.sin(clock * 1.3 + x * 0.013) * 4.5 * wind +
+      Math.sin(clock * 2.9 + x * 0.07) * 1.1 * wind +
+      stir.force * Math.exp(-(((x - stir.x) / 42) ** 2));
+    const place = { width, ground: ground(), sway };
+    if (grass) drawGrass(pen, grass.far, place);
+    if (grass) drawGrass(pen, grass.middle, place);
+    for (const p of plants) drawPlant(pen, p.plot, pose(p, wind));
     ctx.fillStyle = palette.ground;
-    ctx.fill(grass);
+    ctx.fillRect(0, ground() - 3, width, GROUND + 4);
+    if (grass) drawGrass(pen, grass.front, place);
 
     ctx.strokeStyle = palette.water;
     ctx.lineWidth = 2;
@@ -388,7 +403,7 @@ export const createGarden = ({
   let sizedFor = "";
 
   const resize = () => {
-    const ratio = Math.min(2, devicePixelRatio || 1);
+    const ratio = dense();
     width = box.clientWidth;
     height = box.clientHeight;
     canWidth = can.offsetWidth;
@@ -401,7 +416,7 @@ export const createGarden = ({
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    grass = grassPath(width, ground());
+    grass = grassOf(palette, ratio);
     plant();
     draw();
     wake();
@@ -437,6 +452,7 @@ export const createGarden = ({
   sight.observe(box);
   const theme = new MutationObserver(() => {
     palette = readPalette();
+    grass = grassOf(palette, dense());
     draw();
   });
   theme.observe(document.documentElement, { attributeFilter: ["class"] });
@@ -493,6 +509,10 @@ export const createGarden = ({
     /** Something brushed past. */
     brush: (x: number, y: number, speed: number) => {
       if (still) return;
+      if (y > ground() - 80) {
+        stir.x = x;
+        stir.force = clamp(stir.force + clamp(speed, -30, 30) * 0.5, -22, 22);
+      }
       for (const p of plants) {
         const reach = ground() - 20 - p.shown * 90;
         if (Math.abs(p.x - x) < 22 && y > reach) {

@@ -50,11 +50,13 @@
     --ink-pink: #fbcddc;
     --ink-orange: #ffd6a8;
 
-    --garden-bed: 234 241 235;
-    --garden-ground: 176 205 184;
-    --garden-stem: 62 124 92;
-    --garden-leaf: 116 176 138;
-    --garden-leaf-deep: 78 145 106;
+    --garden-ground: 52 114 82;
+    --garden-grass: 142 190 122;
+    --garden-grass-deep: 84 146 92;
+    --garden-grass-far: 190 212 176;
+    --garden-stem: 46 112 78;
+    --garden-leaf: 104 172 124;
+    --garden-leaf-deep: 66 136 94;
     --garden-water: 84 150 204;
 
     --glass: 250 252 250;
@@ -92,11 +94,13 @@
     --ink-pink: #6d2a49;
     --ink-orange: #6c4013;
 
-    --garden-bed: 24 34 30;
-    --garden-ground: 44 70 58;
-    --garden-stem: 104 158 128;
-    --garden-leaf: 92 152 118;
-    --garden-leaf-deep: 66 120 92;
+    --garden-ground: 15 42 31;
+    --garden-grass: 70 120 84;
+    --garden-grass-deep: 36 78 56;
+    --garden-grass-far: 38 62 50;
+    --garden-stem: 104 164 128;
+    --garden-leaf: 98 164 122;
+    --garden-leaf-deep: 66 126 92;
     --garden-water: 138 190 226;
 
     --glass: 32 41 37;

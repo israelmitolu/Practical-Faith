@@ -86,7 +86,7 @@ const FlowerNote = ({ note }: { note: Note }) => {
 };
 
 /**
- * A flower for every day someone has confessed, in a small bed at the foot of the home page. They
+ * A flower for every day someone has confessed, in the grass at the foot of the home page. They
  * grow when they're watered, close up each night, and open again with the next day's water. None
  * of them ever wilts. Carry the can over them, or press it and it goes by itself. Tap one to see
  * its day.
@@ -191,61 +191,56 @@ export const Garden = () => {
     <section
       id="garden"
       aria-labelledby="garden-name"
-      className="relative mx-auto max-w-[76rem] scroll-mb-[calc(var(--tabs)+8px)] px-5 pb-10 md:px-8 md:pb-14"
+      className="relative scroll-mb-[calc(var(--tabs)+8px)]"
     >
-      <div className="relative rounded-3xl bg-[rgb(var(--garden-bed))] md:flex md:items-stretch">
-        <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-3xl">
-          <div className="absolute inset-x-0 bottom-0 h-3 bg-[rgb(var(--garden-ground))]" />
+      <div className="mx-auto max-w-[76rem] px-5 md:px-8">
+        <h2 id="garden-name" className="heading">
+          Your garden
+        </h2>
+        <div role="status" className="mt-2 min-h-[6.5rem] max-w-md">
+          {inBloom ? (
+            <div className="duration-700 animate-in fade-in-0 motion-reduce:animate-none">
+              <p className="font-scripture leading-relaxed">{bloom.words}</p>
+              <p className="mt-0.5 text-sm font-medium">{bloom.where}</p>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              {days.length === 0
+                ? "Every day you confess plants a flower here."
+                : wateredOn && wateredOn !== today
+                  ? "Your flowers closed for the night. Water them and they’ll open."
+                  : "A flower for every day you’ve confessed. Water them and they’ll grow."}
+            </p>
+          )}
         </div>
-        <div className="relative px-5 pt-5 md:w-[21rem] md:shrink-0 md:py-7 md:pl-8 md:pr-0">
-          <h2 id="garden-name" className="heading text-xl font-semibold">
-            Your garden
-          </h2>
-          <div role="status" className="mt-1.5 min-h-[6.5rem]">
-            {inBloom ? (
-              <div className="duration-700 animate-in fade-in-0 motion-reduce:animate-none">
-                <p className="font-scripture leading-relaxed">{bloom.words}</p>
-                <p className="mt-0.5 text-sm font-medium">{bloom.where}</p>
-              </div>
-            ) : (
-              <p className="text-muted-foreground">
-                {days.length === 0
-                  ? "Every day you confess plants a flower here."
-                  : wateredOn && wateredOn !== today
-                    ? "Your flowers closed for the night. Water them and they’ll open."
-                    : "A flower for every day you’ve confessed. Water them and they’ll grow."}
-              </p>
-            )}
-          </div>
-        </div>
-        <div
-          ref={box}
-          onPointerMove={handleBrush}
-          onClick={handleTap}
-          className="relative h-[136px] select-none md:h-auto md:min-h-[168px] md:min-w-0 md:flex-1"
+      </div>
+      <div
+        ref={box}
+        onPointerMove={handleBrush}
+        onClick={handleTap}
+        className="relative h-[190px] select-none md:h-[215px]"
+      >
+        <canvas
+          ref={canvas}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        />
+        {note && <FlowerNote key={note.key} note={note} />}
+        <button
+          ref={can}
+          type="button"
+          aria-label="Water the garden"
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onPointerUp={handleUp}
+          onPointerCancel={handleUp}
+          onClick={() => {
+            if (!grip.current?.carried) scene.current?.waterAll();
+          }}
+          className="absolute bottom-0.5 right-[max(16px,calc((100%-76rem)/2+32px))] w-[78px] origin-[60.5%_64%] cursor-grab touch-none rounded-2xl active:cursor-grabbing md:w-[92px]"
         >
-          <canvas
-            ref={canvas}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          />
-          {note && <FlowerNote key={note.key} note={note} />}
-          <button
-            ref={can}
-            type="button"
-            aria-label="Water the garden"
-            onPointerDown={handleDown}
-            onPointerMove={handleMove}
-            onPointerUp={handleUp}
-            onPointerCancel={handleUp}
-            onClick={() => {
-              if (!grip.current?.carried) scene.current?.waterAll();
-            }}
-            className="absolute bottom-2 right-4 w-16 origin-[60.5%_64%] cursor-grab touch-none rounded-2xl active:cursor-grabbing md:right-6 md:w-[76px]"
-          >
-            <WateringCan className="pointer-events-none block w-full overflow-visible" />
-          </button>
-        </div>
+          <WateringCan className="pointer-events-none block w-full overflow-visible" />
+        </button>
       </div>
     </section>
   );

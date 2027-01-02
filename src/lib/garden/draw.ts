@@ -21,7 +21,7 @@ export const HUES: Record<Category, Hue> = {
   identity: ["#ec8db0", "#c9587f"],
   daily: ["#f4b39a", "#db7f62"],
 };
-const WILD: Hue = ["#ffffff", "#d5e0e4"];
+const WILD: Hue = ["#eff2fb", "#a9b6d6"];
 /** Which of HEADS each topic grows. */
 const KINDS: Record<Category, number> = {
   faith: 0,
@@ -42,6 +42,10 @@ export interface Palette {
   leaf: string;
   leafDeep: string;
   ground: string;
+  /** What the grass fades to at its tips, and the grass furthest back. */
+  grass: string;
+  grassDeep: string;
+  grassFar: string;
   water: string;
   dark: boolean;
 }
@@ -54,6 +58,9 @@ export const readPalette = (): Palette => {
     leaf: read("--garden-leaf"),
     leafDeep: read("--garden-leaf-deep"),
     ground: read("--garden-ground"),
+    grass: read("--garden-grass"),
+    grassDeep: read("--garden-grass-deep"),
+    grassFar: read("--garden-grass-far"),
     water: read("--garden-water"),
     dark: document.documentElement.classList.contains("dark"),
   };
@@ -202,11 +209,13 @@ export interface Pose {
   cheer: number;
 }
 
+/** As tall as this before any water, to be seen over the grass in front. */
+const SPROUT = 24;
 const heightOf = ({ seed, colour }: Plot) =>
-  colour ? 50 + vary(seed, 1) * 32 : 24 + vary(seed, 1) * 14;
+  colour ? 78 + vary(seed, 1) * 38 : 48 + vary(seed, 1) * 18;
 
 const topOf = (plot: Plot, { x, ground, grown, lean, up }: Pose) => {
-  const height = (10 + (heightOf(plot) - 10) * Math.max(0, grown)) * up;
+  const height = (SPROUT + (heightOf(plot) - SPROUT) * Math.max(0, grown)) * up;
   const bend = (vary(plot.seed, 2) - 0.5) * 11 * clamp(grown);
   return { x: x + bend + lean, y: ground - height, height, bend };
 };
@@ -214,7 +223,7 @@ const topOf = (plot: Plot, { x, ground, grown, lean, up }: Pose) => {
 /** Where its flower is, for a butterfly to land on. */
 export const perchOf = (plot: Plot, pose: Pose) => {
   const { x, y } = topOf(plot, pose);
-  return { x, y: y - (plot.colour ? 10 : 6) };
+  return { x, y: y - (plot.colour ? 13 : 8) };
 };
 
 export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
@@ -231,14 +240,14 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   });
 
   ctx.strokeStyle = palette.stem;
-  ctx.lineWidth = colour ? 2.3 : 1.8;
+  ctx.lineWidth = colour ? 2.7 : 2.1;
   ctx.beginPath();
   ctx.moveTo(x, ground + 2);
   ctx.quadraticCurveTo(bow.x, bow.y, top.x, top.y);
   ctx.stroke();
 
   // A sprout is two leaves at the top. As it grows they stay behind on the stem.
-  const size = (colour ? 0.74 : 0.5) * (0.46 + 0.54 * stage(grown, 0, 0.6)) * up;
+  const size = (colour ? 0.92 : 0.66) * (0.46 + 0.54 * stage(grown, 0, 0.6)) * up;
   [-1, 1].forEach((side) => {
     const at = along(1 - stage(grown, 0.05, 0.5) * (side === 1 ? 0.72 : 0.56));
     ctx.save();
@@ -255,7 +264,7 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   if (bud > 0) {
     const open = stage(grown, 0.66, 1);
     const over = Math.max(0, grown - 1);
-    const scale = (colour ? 0.78 : 0.42) * bud * (0.5 + 0.5 * open + over * 1.6);
+    const scale = (colour ? 1 : 0.56) * bud * (0.5 + 0.5 * open + over * 1.6);
     const kind = colour ? KINDS[colour] : 0;
     ctx.save();
     ctx.translate(top.x, top.y);
@@ -272,7 +281,7 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
     ctx.globalAlpha = Math.sin(cheer * Math.PI);
     for (let i = 0; i < 7; i++) {
       const angle = -Math.PI / 2 + (i - 3) * 0.5 + (vary(seed, i) - 0.5) * 0.3;
-      const reach = (colour ? 15 : 9) + away * (14 + vary(seed, i + 9) * 16);
+      const reach = (colour ? 20 : 12) + away * (16 + vary(seed, i + 9) * 16);
       dot(
         pen,
         perch.x + Math.cos(angle) * reach,
@@ -285,22 +294,135 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   }
 };
 
-/** A tuft of grass here and there. Made once for each size. */
-export const grassPath = (width: number, ground: number) => {
-  const path = new Path2D();
-  for (let x = 12, i = 0; x < width; x += 26 + vary(i, 6) * 44, i++) {
-    for (let blade = 0; blade < 3; blade++) {
-      const tall = 5 + vary(i, 7 + blade) * 5;
-      const lean = (blade - 1) * 3.4;
-      const at = x + blade * 2.4;
-      path.addPath(
-        new Path2D(
-          `M${at - 1.4} ${ground + 1}Q${at} ${ground - tall * 0.5} ${at + lean} ${ground - tall}Q${at + 1.6} ${ground - tall * 0.4} ${at + 1.8} ${ground + 1}Z`
-        )
-      );
-    }
+/*
+ * The grass. Drawing every blade for every frame is too much for a wide screen, so a few tufts of
+ * each kind are drawn once, and those are what's planted and what leans.
+ */
+interface Kind {
+  /** How many blades a tuft has, and how far they're spread. */
+  blades: number;
+  spread: number;
+  /** How far it is from one tuft to the next. */
+  apart: number;
+  /** The tallest a blade can be, and how far it can bend. */
+  tallest: number;
+  reach: number;
+  grow: (i: number) => { tall: number; bend: number; wide: number; seeded?: boolean };
+}
+
+const TUFTS = 9;
+const FAR: Kind = {
+  blades: 5,
+  spread: 60,
+  apart: 30,
+  tallest: 116,
+  reach: 26,
+  grow: (i) => {
+    const seeded = vary(i, 33) > 0.68;
+    return { tall: (seeded ? 62 : 40) + vary(i, 32) * 42, bend: (vary(i, 34) - 0.4) * 34, wide: 1.6, seeded };
+  },
+};
+const MIDDLE: Kind = {
+  blades: 7,
+  spread: 34,
+  apart: 16,
+  tallest: 54,
+  reach: 16,
+  grow: (i) => ({ tall: 17 + vary(i, 41) * 34, bend: (vary(i, 42) - 0.45) * 26, wide: 2.6 + vary(i, 43) * 1.6 }),
+};
+const FRONT: Kind = {
+  blades: 7,
+  spread: 34,
+  apart: 16,
+  tallest: 28,
+  reach: 10,
+  grow: (i) => ({ tall: 7 + vary(i, 51) * 18, bend: (vary(i, 52) - 0.5) * 16, wide: 2.8 + vary(i, 53) * 1.8 }),
+};
+
+/** The tufts of one kind, side by side on a canvas. */
+interface Tufts {
+  kind: Kind;
+  canvas: HTMLCanvasElement;
+  dense: number;
+}
+
+/** How much of a blade's foot is drawn below the ground, so that none shows a gap. */
+const BURIED = 2;
+const cellOf = ({ spread, reach, tallest }: Kind) => ({ wide: spread + reach * 2, high: tallest + BURIED });
+
+const addBlade = (path: Path2D, x: number, ground: number, { tall, bend, wide, seeded }: ReturnType<Kind["grow"]>) => {
+  const top = { x: x + bend, y: ground - tall };
+  const bow = { x: x + bend * 0.12, y: ground - tall * 0.6 };
+  path.moveTo(x - wide / 2, ground + BURIED);
+  path.quadraticCurveTo(bow.x - wide / 2, bow.y, top.x, top.y);
+  path.quadraticCurveTo(bow.x + wide / 2, bow.y, x + wide / 2, ground + BURIED);
+  path.closePath();
+  if (!seeded) return;
+  // Along the top of the stalk, on alternate sides, smaller towards the tip.
+  const lean = Math.atan2(top.x - bow.x, bow.y - top.y);
+  for (let i = 0; i < 8; i++) {
+    const t = 1 - i * 0.045;
+    const side = i % 2 ? 1 : -1;
+    const size = 1.9 + i * 0.16;
+    const turn = lean + side * 0.45;
+    const cx = (1 - t) ** 2 * x + 2 * t * (1 - t) * bow.x + t * t * top.x + side * 1.7;
+    const cy = (1 - t) ** 2 * ground + 2 * t * (1 - t) * bow.y + t * t * top.y - 1.5;
+    path.moveTo(cx + Math.cos(turn) * size * 0.45, cy + Math.sin(turn) * size * 0.45);
+    path.ellipse(cx, cy, size * 0.45, size, turn, 0, Math.PI * 2);
   }
-  return path;
+};
+
+const tuftsOf = (kind: Kind, foot: string, tip: string, dense: number): Tufts => {
+  const { wide, high } = cellOf(kind);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(wide * TUFTS * dense);
+  canvas.height = Math.ceil(high * dense);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { kind, canvas, dense };
+  ctx.scale(dense, dense);
+  const colour = ctx.createLinearGradient(0, kind.tallest, 0, kind.tallest * 0.2);
+  colour.addColorStop(0, foot);
+  colour.addColorStop(1, tip);
+  ctx.fillStyle = colour;
+  const path = new Path2D();
+  for (let i = 0; i < TUFTS * kind.blades; i++) {
+    const from = Math.floor(i / kind.blades) * wide + kind.reach;
+    const along = (((i % kind.blades) + vary(i, 30)) / kind.blades) * kind.spread;
+    addBlade(path, from + along, kind.tallest, kind.grow(i));
+  }
+  ctx.fill(path);
+  return { kind, canvas, dense };
+};
+
+/** Long stalks behind, a thick middle, and short blades over the feet of the flowers. */
+export const grassOf = ({ ground, grass, grassDeep, grassFar }: Palette, dense: number) => ({
+  far: tuftsOf(FAR, grassFar, grassFar, dense),
+  middle: tuftsOf(MIDDLE, grassDeep, grass, dense),
+  front: tuftsOf(FRONT, ground, grassDeep, dense),
+});
+
+/** `sway` is how far something as tall as a flower is pushed over at a place. */
+export const drawGrass = (
+  { ctx }: Pen,
+  { kind, canvas, dense }: Tufts,
+  { width, ground, sway }: { width: number; ground: number; sway: (x: number) => number }
+) => {
+  const { wide, high } = cellOf(kind);
+  for (let i = 0; (i - 1) * kind.apart < width; i++) {
+    const x = i * kind.apart + (vary(i, 35) - 0.5) * kind.apart * 0.5;
+    const which = Math.floor(vary(i, 36) * TUFTS);
+    const size = 0.84 + vary(i, 37) * 0.16;
+    const way = vary(i, 38) > 0.5 ? size : -size;
+    ctx.save();
+    ctx.transform(1, 0, -sway(x) / 70, 1, x, ground);
+    ctx.scale(way, size);
+    ctx.drawImage(
+      canvas,
+      which * wide * dense, 0, wide * dense, high * dense,
+      -wide / 2, -kind.tallest, wide, high
+    );
+    ctx.restore();
+  }
 };
 
 const WING = new Path2D("M0 0C3-10 13-16 17-10 19-4 12 0 6 1 12 3 12 11 7 11 3 11 0 5 0 0Z");
@@ -316,7 +438,7 @@ export const drawButterfly = (
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
-  ctx.scale(0.72, 0.72);
+  ctx.scale(0.9, 0.9);
   [-1, 1].forEach((side) => {
     ctx.save();
     ctx.scale(side * (0.25 + 0.75 * flap), 1);
