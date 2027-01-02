@@ -1,7 +1,6 @@
-import { lazy, Suspense, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { lazy, Suspense, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Send } from "lucide-react";
-import { Mark } from "@/components/Mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -138,21 +137,19 @@ const WriteForm = ({
     }
   };
 
-  const [category] = categories;
 
   return (
     <form
       onSubmit={handleSubmit}
       className="space-y-5"
-      style={{ "--mark": `var(--mark-${category ?? "faith"})` } as CSSProperties}
     >
       {post?.note && (
-        <p className="-rotate-[0.5deg] border-l-[3px] border-[var(--mark)] pl-4 font-hand text-lg leading-snug">
+        <p className="rounded-2xl bg-surface p-4 leading-snug">
           {post.note}
         </p>
       )}
       <div>
-        <Suspense fallback={<div className="h-[12.5rem] rounded-xl border border-input bg-surface" />}>
+        <Suspense fallback={<div className="h-[200px] rounded-xl border border-input bg-surface" />}>
           <WordsEditor text={initial} onChange={(next) => change({ text: next })} />
         </Suspense>
         {text.length > LONGEST * 0.9 && (
@@ -167,7 +164,7 @@ const WriteForm = ({
 
       <fieldset>
         <legend className="sr-only">Categories</legend>
-        <div className="-mx-1.5 flex flex-wrap gap-x-1">
+        <div className="flex flex-wrap gap-2">
           {userCategories.map(({ value, label }) => {
             const selected = categories.includes(value);
             return (
@@ -176,15 +173,9 @@ const WriteForm = ({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggleCategory(value)}
-                className="h-11 rounded-md px-1.5 text-lg font-medium hover:underline hover:underline-offset-4"
+                className="h-10 rounded-full bg-foreground/[0.07] px-4 font-medium transition-colors hover:bg-foreground/[0.12] aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
-                {selected ? (
-                  <Mark category={value} drawn>
-                    {label}
-                  </Mark>
-                ) : (
-                  <span className="px-[0.22em]">{label}</span>
-                )}
+                {label}
               </button>
             );
           })}

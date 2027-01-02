@@ -1,67 +1,72 @@
 import { buzz } from "./buzz";
 import { prefersReducedMotion } from "./motion";
 
-const COLOURS = ["#ffdd57", "#a9dbf7", "#a8e3a1", "#ffafa0", "#ddbdf5", "#ffc278"];
+/*
+ * Confetti, out of the same garden that confessing plants: petals, leaves and a few hearts.
+ * Each piece goes up, then flutters down, turning over as it falls.
+ */
 
-/** Little things people draw in margins, on a 24 by 24 grid. */
-const DOODLES = [
-  // Star, in one line
-  { d: "M4.5 20.5 11.8 2.6 18.9 20.8 2.2 9.4 21.6 8.8Z", filled: true },
-  // Heart
-  {
-    d: "M12.2 20.6C6 16.4 2.4 12 3.4 7.6 4.6 3.2 10 3.4 11.9 8.2 14 3 20 3.4 20.8 7.8 21.4 12.2 17.4 16.6 12.2 20.6Z",
-    filled: true,
-  },
-  // Squiggle
-  { d: "M2 14C4 7 7 7 8.4 12S12.6 18 14.4 12 19 6 22 11", filled: false },
-  // Spark
-  { d: "M12 2.4V8M12.2 16V21.8M2.6 12.2H8M16 11.8H21.6", filled: false },
-  // Loop
-  { d: "M3 17C9 17 16 13 14.6 8 13.4 4 8 6 9.4 11 10.8 16 17 17 21.4 14", filled: false },
-];
+const PETALS = ["#ffc93d", "#6fb4ea", "#ff9d4d", "#bd8ae8", "#f4655a", "#f887b4", "#ffb7a5"];
+const LEAVES = ["#3f9b6f", "#7cc49d"];
 
-const HEART = DOODLES[1];
-const HEART_COLOURS = ["#ff80a0", "#ffb3d4", "#ce2654", "#ffafa0"];
+/** On a 24 by 24 grid. */
+const PETAL = "M12 22C3 17 2 7 8.5 3 10.5 1.8 11.5 2.8 12 3.8 12.5 2.8 13.5 1.8 15.5 3 22 7 21 17 12 22Z";
+const LEAF = "M3 21C2 10 9 3 21 3 21 15 14 22 3 21Z";
+const PAPER = "M8 2h8v20H8z";
+const DOT = "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z";
+const HEART = "M12 21C5.5 16.5 2 12.7 2 8.4 2 5.2 4.4 3 7.2 3 9.2 3 11 4.1 12 5.9 13 4.1 14.8 3 16.8 3 19.6 3 22 5.2 22 8.4 22 12.7 18.5 16.5 12 21Z";
+const HEARTS = ["#ff6f93", "#ffa3bd", "#ce2654"];
 
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 interface Throw {
   count: number;
-  pick: (i: number) => { d: string; filled: boolean; colour: string };
+  pick: (i: number) => { d: string; colour: string };
   size: [number, number];
   /** How far sideways and how high, in pixels a second. */
   across: number;
   up: [number, number];
   seconds: [number, number];
+  /** How hard it's pulled down, and how far it sways on the way. */
+  gravity: number;
+  sway: number;
 }
 
-/** Throws drawings up from a point in the window, and lets them fall. */
-const toss = ({ x, y }: { x: number; y: number }, how: Throw) => {
+const STEPS = 18;
+
+/** Throws pieces up from a point in the window, and lets them fall. */
+const toss = ({ x, y }: Point, how: Throw) => {
   if (prefersReducedMotion()) return;
   const layer = document.createElement("div");
   layer.setAttribute("aria-hidden", "true");
-  layer.style.cssText =
-    "position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60";
+  layer.style.cssText = "position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60";
 
   const flights = Array.from({ length: how.count }, (_, i) => {
-    const { d, filled, colour } = how.pick(i);
+    const { d, colour } = how.pick(i);
     const size = between(...how.size);
     const piece = document.createElement("div");
-    piece.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
-    piece.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%" overflow="visible" fill="${filled ? colour : "none"}" stroke="${filled ? "#16241f" : colour}" stroke-width="${filled ? 1.6 : 4}" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+    piece.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;will-change:transform`;
+    piece.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="${colour}"><path d="${d}"/></svg>`;
     layer.append(piece);
 
-    // Up and outwards, then gravity.
     const vx = between(-1, 1) * how.across;
     const vy = -between(...how.up);
-    const spin = between(-260, 260);
+    const [spin, flip, beat] = [between(-220, 220), between(-420, 420), between(2, 4)];
     const seconds = between(...how.seconds);
-    const path = Array.from({ length: 14 }, (_, step) => {
-      const t = (step / 13) * seconds;
-      const scale = Math.min(1, 0.3 + t * 6);
+    const path = Array.from({ length: STEPS }, (_, step) => {
+      const part = step / (STEPS - 1);
+      const t = part * seconds;
+      // The air slows it sideways, and it sways more the longer it falls.
+      const across = (vx * (1 - Math.exp(-1.6 * t))) / 1.6 + Math.sin(t * beat * 1.6) * how.sway * part;
+      const drop = vy * t + how.gravity * t * t;
       return {
-        transform: `translate(${vx * t * (1 - t * 0.18)}px, ${vy * t + 560 * t * t}px) rotate(${spin * t}deg) scale(${scale})`,
-        opacity: step > 10 ? (13 - step) / 3 : 1,
+        transform: `translate(${across}px, ${drop}px) scale(${Math.min(1, 0.3 + t * 6)}) rotate(${spin * t}deg) rotateX(${how.sway ? flip * t : 0}deg)`,
+        opacity: part > 0.8 ? (1 - part) / 0.2 : 1,
       };
     });
     return piece.animate(path, { duration: seconds * 1000, fill: "forwards" }).finished;
@@ -71,28 +76,59 @@ const toss = ({ x, y }: { x: number; y: number }, how: Throw) => {
   void Promise.allSettled(flights).then(() => layer.remove());
 };
 
-/** A handful of margin drawings, for confessing. */
-export const celebrate = (at: { x: number; y: number }) => {
+/** The middle of something on the page. */
+export const middleOf = (element: Element): Point => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
+};
+
+/** Petals for confessing, and twice as many for a day worth more than most. */
+export const celebrate = (at: Point, much = false) => {
   buzz([14, 60, 22]);
   toss(at, {
-    count: 26,
-    pick: (i) => ({ ...DOODLES[i % DOODLES.length], colour: COLOURS[i % COLOURS.length] }),
-    size: [16, 34],
-    across: Math.min(460, innerWidth * 0.75),
-    up: [360, 780],
-    seconds: [1.3, 1.9],
+    count: much ? 64 : 36,
+    pick: (i) =>
+      i % 9 === 4
+        ? { d: HEART, colour: HEARTS[0] }
+        : i % 4 === 3
+          ? { d: LEAF, colour: LEAVES[i % 2] }
+          : { d: PETAL, colour: PETALS[i % PETALS.length] },
+    size: [11, 24],
+    across: Math.min(620, innerWidth * 1.15),
+    up: [420, 980],
+    seconds: [1.9, 3],
+    gravity: 330,
+    sway: 26,
   });
 };
 
+/** Paper from a party popper, for the new year. */
+export const party = (at: Point) =>
+  toss(at, {
+    count: 46,
+    pick: (i) => ({
+      d: i % 5 === 2 ? DOT : i % 5 === 4 ? PETAL : PAPER,
+      colour: [...PETALS, LEAVES[1]][i % (PETALS.length + 1)],
+    }),
+    size: [8, 17],
+    across: Math.min(560, innerWidth * 1.1),
+    up: [120, 420],
+    seconds: [1.8, 2.9],
+    gravity: 210,
+    sway: 30,
+  });
+
 /** A few small hearts out of a heart button. */
-export const heartBurst = (at: { x: number; y: number }) => {
+export const heartBurst = (at: Point) => {
   buzz(10);
   toss(at, {
-    count: 7,
-    pick: (i) => ({ ...HEART, colour: HEART_COLOURS[i % HEART_COLOURS.length] }),
-    size: [10, 17],
-    across: 130,
-    up: [240, 420],
-    seconds: [0.75, 1.05],
+    count: 8,
+    pick: (i) => ({ d: HEART, colour: HEARTS[i % HEARTS.length] }),
+    size: [9, 16],
+    across: 190,
+    up: [220, 400],
+    seconds: [0.75, 1.1],
+    gravity: 480,
+    sway: 0,
   });
 };

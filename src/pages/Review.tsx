@@ -257,7 +257,7 @@ const FeedbackList = () => {
         <p className="text-muted-foreground">Run the feedback migration to switch this on.</p>
       )}
       {items?.length === 0 && (
-        <p className="font-hand text-xl leading-snug md:text-[1.75rem]">Nothing new.</p>
+        <p className="text-lg text-muted-foreground">Nothing new.</p>
       )}
       <ul className="space-y-12">
         {items?.map((item) => (
@@ -316,7 +316,7 @@ const Review = () => {
         Check each person's first post
       </label>
       {items?.length === 0 && (
-        <p className="font-hand text-xl leading-snug md:text-[1.75rem]">All caught up.</p>
+        <p className="text-lg text-muted-foreground">All caught up.</p>
       )}
       <ul className="space-y-12">
         {items?.map((item) => (

@@ -46,7 +46,14 @@ const staticPages = (): Plugin => ({
   },
 });
 
+/** Names this build, so that the app can tell when it has been updated. */
+const builtAt = new Date().toISOString();
+
 export default defineConfig({
+  define: {
+    __BUILD__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA ?? builtAt),
+    __BUILT_AT__: JSON.stringify(builtAt),
+  },
   server: { port: 8080 },
   plugins: [
     react(),
@@ -63,8 +70,8 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        background_color: "#f7f8f4",
-        theme_color: "#f7f8f4",
+        background_color: "#ffffff",
+        theme_color: "#ffffff",
         categories: ["lifestyle", "books"],
         icons: [
           { src: "/images/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -77,6 +84,7 @@ export default defineConfig({
           },
         ],
         shortcuts: [
+          { name: "Read the Bible", url: "/bible" },
           { name: "Explore", url: "/explore" },
           { name: "Your confessions", url: "/profile?show=written" },
         ],
@@ -93,7 +101,7 @@ export default defineConfig({
             sizes: "1280x800",
             type: "image/png",
             form_factor: "wide",
-            label: "Explore by mood and category",
+            label: "Today's confession, and the last week",
           },
         ],
       },
@@ -103,12 +111,14 @@ export default defineConfig({
         // The browser fetches these alphabets only if someone writes in them.
         globIgnores: [
           "**/*{cyrillic,greek}*",
-          "**/{anton,cormorant-garamond,dancing-script,josefin-sans,playfair-display}-*.woff2",
+          "**/{anton,cormorant-garamond,dancing-script,josefin-sans,playfair-display,mynerve}-*.woff2",
+          // Only for someone who chooses one in Settings.
+          "**/{atkinson-hyperlegible-next,lexend,opendyslexic}-*.woff2",
         ],
         // Pictures and the fonts on them are kept once they've been seen.
         runtimeCaching: [
           {
-            urlPattern: /\/(bsb|kjv|web)\/.+\.json$/,
+            urlPattern: /\/(bsb|kjv|web|study)\/.+\.json$/,
             handler: "StaleWhileRevalidate",
             options: { cacheName: "bible" },
           },

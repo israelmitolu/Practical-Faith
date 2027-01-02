@@ -11,7 +11,7 @@ import { useVerses } from "@/hooks/use-verses";
 import { useYearWord } from "@/hooks/use-year-word";
 import { parsePassageId, placeOf } from "@/lib/bible";
 import { fromDayKey } from "@/lib/date";
-import { seedFrom } from "@/lib/marker";
+import { seedFrom } from "@/lib/seed";
 import { dayNumber, designFor } from "@/lib/picture/design";
 import { pictureUrl } from "@/lib/picture/pictures";
 import { plain } from "@/lib/rich-text";
@@ -67,11 +67,11 @@ const Scriptures = ({ scriptures, today }: { scriptures: Confession[]; today: st
       )}
       <div id={id} key={scripture.id} className={cn(picked !== null && "duration-300 animate-in fade-in")}>
         {several && index === turn && (
-          <p className="mb-1.5 -rotate-1 font-hand text-xl">Say this one today.</p>
+          <p className="mb-1.5 font-semibold text-gold">Say this one today</p>
         )}
         <RichText
           confession={scripture}
-          className="line-clamp-[16] text-pretty break-words font-confession text-xl leading-snug md:text-2xl md:leading-snug"
+          className="line-clamp-[9] text-pretty md:line-clamp-[16] break-words font-scripture text-xl leading-relaxed md:text-2xl md:leading-relaxed"
         />
         {isBuiltIn(scripture) && (
           <p className="mt-3 text-muted-foreground">
@@ -92,8 +92,8 @@ const Scriptures = ({ scriptures, today }: { scriptures: Confession[]; today: st
 /** Big, unless there's a lot of it or a word too long for a phone. */
 const sizeOf = (theme: string) => {
   const longest = Math.max(...theme.split(/\s+/).map((word) => word.length));
-  if (theme.length > 32 || longest > 12) return "text-[min(2.25rem,9.5vw)] md:text-5xl";
-  return "text-[min(3.25rem,13.5vw)] md:text-6xl lg:text-7xl";
+  if (theme.length > 32 || longest > 12) return "text-[calc(min(2.25rem,9.5vw)*var(--fit,1))] md:text-[calc(3rem*var(--fit,1))]";
+  return "text-[calc(min(3.25rem,13.5vw)*var(--fit,1))] md:text-[calc(3.75rem*var(--fit,1))] lg:text-[calc(4.5rem*var(--fit,1))]";
 };
 
 /**
@@ -135,8 +135,8 @@ export const YearWord = ({ on }: { on: "home" | "profile" }) => {
     >
       {main && picture ? (
         <>
-          <div className="overflow-hidden rounded-[2rem] bg-surface shadow-lg ring-1 ring-foreground/5 md:grid md:min-h-[28rem] md:grid-cols-2">
-            <div className="relative isolate flex min-h-[17rem] flex-col justify-end overflow-hidden bg-[#16241f] text-white">
+          <div className="overflow-hidden rounded-[2rem] bg-surface md:grid md:min-h-[448px] md:grid-cols-2">
+            <div className="relative isolate flex min-h-[272px] flex-col justify-end overflow-hidden bg-[#15201b] text-white">
               <img
                 src={pictureUrl(picture, 1080)}
                 alt=""
@@ -146,13 +146,13 @@ export const YearWord = ({ on }: { on: "home" | "profile" }) => {
               {/* The shade starts where the words do, so they can be read on any picture, even a
                   white one, and the rest of it stays clear. */}
               <div className="bg-[linear-gradient(to_top,rgb(0_0_0/0.72),rgb(0_0_0/0.56)_calc(100%-6rem),rgb(0_0_0/0.22)_calc(100%-2.75rem),transparent)] px-6 pb-6 pt-24 md:px-10 md:pb-10">
-                <h2 className={cn("text-lg md:text-xl", !headline && "font-confession text-4xl md:text-6xl")}>
+                <h2 className={cn("text-lg md:text-xl", !headline && "title")}>
                   {title}
                 </h2>
                 {headline && (
                   <p
                     className={cn(
-                      "mt-1 text-balance break-words font-confession md:mt-2",
+                      "mt-1 text-balance break-words font-semibold tracking-[-0.025em] md:mt-2",
                       sizeOf(headline),
                       // After the sizes, which would undo it.
                       "leading-[1.08] md:leading-[1.08] lg:leading-[1.08]"

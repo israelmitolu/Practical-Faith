@@ -1,6 +1,6 @@
 import { fromDayKey } from "@/lib/date";
 import { getDailyConfession } from "@/lib/data";
-import { seedFrom } from "@/lib/marker";
+import { seedFrom } from "@/lib/seed";
 import type { Category } from "@/lib/types";
 
 /** How far along each plant is, from 0 (a sprout) to 1 (in bloom). */
@@ -15,7 +15,7 @@ export interface Plot {
 }
 
 /** Distance between plants, in pixels. */
-const SPACING = 46;
+const SPACING = 36;
 
 export const roomFor = (width: number) => Math.max(3, Math.floor(width / SPACING));
 
@@ -74,3 +74,18 @@ export const thirsty = (growth: Growth, wateredOn: string, today: string): Growt
     : Object.fromEntries(
         Object.entries(growth).map(([key, value]) => [key, Math.min(value, THIRSTY)])
       );
+
+/** How many days it's been since the garden had water. One that never had any isn't counted. */
+export const daysWithout = (wateredOn: string, today: string) =>
+  wateredOn
+    ? Math.max(0, Math.round((fromDayKey(today).getTime() - fromDayKey(wateredOn).getTime()) / 86_400_000))
+    : 0;
+
+/**
+ * How dried out it is, from 0 to 1. Yesterday's water still does. After that it dries a little
+ * more each day, but nothing dies: the next water brings all of it back.
+ */
+export const drynessOf = (days: number) => Math.min(1, Math.max(0, (days - 1) / 4));
+/** How many days without water it takes for these to turn up. */
+export const SNAIL = 3;
+export const TUMBLEWEED = 4;

@@ -9,6 +9,8 @@ import {
   type Book,
   type Reference,
 } from "@/lib/bible";
+import type { Mark } from "@/lib/layout";
+import { useLayout } from "@/lib/study";
 import type { Version, VersionId } from "@/lib/versions";
 import { borrowChapter, type Borrowed } from "@/lib/youversion";
 
@@ -22,6 +24,8 @@ export const useBook = (book: Book | undefined, version: VersionId = "bsb") => {
   return slug ? shelf.get(onShelf(slug, version)) : undefined;
 };
 
+const PLAIN: Mark[] = [];
+
 /**
  * A chapter of any version: undefined until it's here, and null if it couldn't be fetched.
  * `credit` is what a publisher asks to have shown with it.
@@ -29,7 +33,9 @@ export const useBook = (book: Book | undefined, version: VersionId = "bsb") => {
 export const useChapter = (reference: Reference, version: Version) => {
   const { book, chapter } = reference;
   const isLent = version.youversion !== undefined;
-  const own = useBook(isLent ? undefined : book, version.id as VersionId);
+  const ownId = isLent ? undefined : (version.id as VersionId);
+  const own = useBook(isLent ? undefined : book, ownId);
+  const layout = useLayout(book.slug, ownId);
 
   const [attempt, setAttempt] = useState(0);
   const [borrowed, setBorrowed] = useState<{ version: Version; answer: Borrowed | null }>();
@@ -48,11 +54,12 @@ export const useChapter = (reference: Reference, version: Version) => {
     setBorrowed(undefined);
     setAttempt((n) => n + 1);
   };
+  // The words can be read without knowing how they're set, if that couldn't be fetched.
   const answer: Borrowed | null | undefined = isLent
     ? borrowed?.version === version
       ? borrowed.answer
       : undefined
-    : own && { chapters: own, credit: "" };
+    : own && (layout === undefined ? undefined : { chapters: own, marks: layout?.[chapter - 1] ?? PLAIN, credit: "" });
   return { answer, retry };
 };
 

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/input";
 import { useTitle } from "@/hooks/use-title";
 import NotFound from "@/pages/NotFound";
 import {
@@ -24,51 +24,49 @@ const TESTAMENTS = [
   { title: "New Testament", books: allBooks.slice(FIRST_OF_NEW) },
 ];
 
-/** Goes straight to a verse or chapter. */
+/** Goes straight to a verse or chapter, or looks for some words in all of them. */
 const GoTo = () => {
   const navigate = useNavigate();
   const [typed, setTyped] = useState("");
   const reference = useMemo(() => parseReference(typed), [typed]);
   const exists = reference && reference.chapter >= 1 && reference.chapter <= reference.book.chapters;
+  const words = typed.trim();
+  const to = reference
+    ? exists
+      ? addressOf(reference)
+      : undefined
+    : words && `/bible/search?q=${encodeURIComponent(words)}`;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (reference && exists) navigate(addressOf(reference));
+    if (to) navigate(to);
   };
 
   return (
     <form role="search" onSubmit={handleSubmit} className="max-w-xl">
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          enterKeyHint="go"
-          autoComplete="off"
-          aria-label="Go to a chapter or verse"
-          placeholder="Go to “Psalm 23” or “John 3:16”"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          className="h-12 rounded-full pl-11"
-        />
-      </div>
-      <div role="status" className={cn(reference && "mt-3")}>
-        {reference &&
-          (exists ? (
-            <Button asChild>
-              <Link to={addressOf(reference)}>
-                Read {nameOf(reference)}
-                <ArrowRight />
-              </Link>
-            </Button>
-          ) : (
+      <SearchField
+        enterKeyHint="go"
+        aria-label="Go to a chapter or verse, or search for words"
+        placeholder="John 3:16, or any words"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+      />
+      <div role="status" className={cn(words && "mt-3")}>
+        {to ? (
+          <Button asChild>
+            <Link to={to}>
+              {reference ? `Read ${nameOf(reference)}` : `Search for “${words}”`}
+              <ArrowRight />
+            </Link>
+          </Button>
+        ) : (
+          reference && (
             <p className="text-muted-foreground">
               {reference.book.name} has {reference.book.chapters}{" "}
               {reference.book.chapters === 1 ? "chapter" : "chapters"}.
             </p>
-          ))}
+          )
+        )}
       </div>
     </form>
   );
@@ -100,7 +98,7 @@ const BookItem = ({
   }, [open, wasOpen]);
   const id = `chapters-${book.slug}`;
   const nameClass =
-    "flex h-12 w-full items-center rounded-xl px-3 text-left font-confession text-xl transition-colors hover:bg-foreground/5";
+    "flex h-12 w-full items-center justify-between rounded-xl px-3 text-left text-lg font-medium transition-colors hover:bg-accent/70";
 
   // Nothing to choose when there's only one.
   if (book.chapters === 1) {
@@ -120,15 +118,22 @@ const BookItem = ({
           aria-expanded={open}
           aria-controls={id}
           onClick={onToggle}
-          className={cn(nameClass, open && "bg-foreground text-background hover:bg-foreground")}
+          className={cn(nameClass, open && "bg-accent hover:bg-accent")}
         >
           {book.name}
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+              open && "rotate-180"
+            )}
+            aria-hidden="true"
+          />
         </button>
       </li>
       {open && (
         <li
           id={id}
-          className="col-span-full my-1 rounded-3xl bg-surface p-3 shadow-sm ring-1 ring-foreground/5 duration-200 animate-in fade-in md:p-5"
+          className="col-span-full my-1 rounded-2xl bg-surface p-3 duration-200 animate-in fade-in md:p-4"
         >
           <ul
             aria-label={`Chapters of ${book.name}`}
@@ -139,7 +144,7 @@ const BookItem = ({
                 <Link
                   to={addressOf({ book, chapter: i + 1 })}
                   aria-label={`${book.name} ${i + 1}`}
-                  className="flex h-11 items-center justify-center rounded-xl text-lg tabular-nums hover:bg-foreground/5"
+                  className="flex h-11 items-center justify-center rounded-xl text-lg font-medium tabular-nums hover:bg-accent"
                 >
                   {i + 1}
                 </Link>
@@ -162,23 +167,20 @@ const Bible = () => {
   return (
     <>
       <PageHeader title="Bible" />
-      <div className="-mt-3 mb-12 space-y-5 md:mb-16">
+      <div className="mb-12 space-y-4 md:mb-16">
         <GoTo />
         {last && (
           <Link
             to={addressOf(last)}
-            className="group flex max-w-xl items-center justify-between gap-4 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-foreground/5 md:p-6"
+            className="card flex max-w-xl items-center justify-between gap-4 transition-colors hover:bg-accent"
           >
             <span>
-              <span className="block -rotate-1 font-hand text-xl">Carry on reading</span>
-              <span className="mt-0.5 block font-confession text-3xl leading-tight">
+              <span className="block text-muted-foreground">Continue reading</span>
+              <span className="mt-0.5 block text-2xl font-semibold tracking-[-0.015em]">
                 {nameOf(last)}
               </span>
             </span>
-            <ArrowRight
-              className="h-6 w-6 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+            <ArrowRight className="h-6 w-6 shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -188,7 +190,7 @@ const Bible = () => {
           <section key={title}>
             <h2 className="heading mb-4 md:mb-6">{title}</h2>
             {/* Dense, so that a row with an open book in it is still filled. */}
-            <ul className="-mx-3 grid grid-flow-dense grid-cols-2 gap-x-2 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="-mx-3 grid grid-flow-dense grid-cols-[repeat(auto-fill,minmax(min(calc(10rem/var(--fit,1)),100%),1fr))] gap-x-2 lg:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
               {books.map((book) => (
                 <BookItem
                   key={book.slug}

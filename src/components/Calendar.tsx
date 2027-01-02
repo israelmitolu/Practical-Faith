@@ -1,7 +1,6 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { DayMark } from "@/components/DayMark";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/hooks/use-app";
 import { useMarks } from "@/hooks/use-marks";
@@ -12,7 +11,7 @@ import { dayKey, fromDayKey, monthOf } from "@/lib/date";
 import { highlightsIn, inkOf, notesIn, type Passage } from "@/lib/marks";
 import { plain } from "@/lib/rich-text";
 import { sourceOf } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, dayClass } from "@/lib/utils";
 
 const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
@@ -37,7 +36,7 @@ const Passages = ({ title, passages }: { title: string; passages: Passage[] }) =
               passage.colour && !passage.note && "marked no-underline"
             )}
             style={
-              passage.colour ? ({ "--mark": inkOf(passage.colour) } as CSSProperties) : undefined
+              passage.colour ? ({ "--ink": inkOf(passage.colour) } as CSSProperties) : undefined
             }
           >
             {nameOf(passage.reference)}
@@ -82,11 +81,11 @@ export const Calendar = () => {
   return (
     <section
       aria-label="Calendar"
-      className="rounded-[2rem] bg-surface p-5 shadow-sm ring-1 ring-foreground/5 md:p-7"
+      className="card"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 aria-live="polite" className="font-confession text-2xl leading-tight md:text-3xl">
+          <h2 aria-live="polite" className="heading">
             {month.format(start)}
           </h2>
           <p className="text-muted-foreground">
@@ -146,26 +145,20 @@ export const Calendar = () => {
                       }`}
                       onClick={() => setChosen(key)}
                       className={cn(
-                        "mx-auto flex h-11 w-11 max-w-full items-center justify-center rounded-full tabular-nums",
-                        key === day && "bg-foreground/[0.08]",
+                        "mx-auto flex h-11 w-11 max-w-full items-center justify-center",
                         key > today
                           ? "text-muted-foreground/60"
                           : !done && !graced && key !== today && "text-muted-foreground"
                       )}
-                      style={
-                        {
-                          "--mark": `var(--mark-${getDailyConfession(date).category})`,
-                        } as CSSProperties
-                      }
                     >
-                      <span className="relative isolate flex h-9 w-9 shrink-0 items-center justify-center">
-                        <DayMark
-                          done={done}
-                          graced={graced}
-                          today={key === today}
-                          seed={column}
-                          drawn={false}
-                        />
+                      <span
+                        className={cn(
+                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-medium tabular-nums",
+                          dayClass(done, graced),
+                          key === today && !done && "bg-foreground/[0.08]",
+                          key === day && "outline outline-2 outline-offset-2 outline-foreground"
+                        )}
+                      >
                         {date.getDate()}
                       </span>
                     </button>
@@ -178,7 +171,7 @@ export const Calendar = () => {
       </table>
 
       {day && confession && (
-        <div aria-live="polite" className="mt-5 space-y-2 border-t border-foreground/10 pt-5">
+        <div aria-live="polite" className="mt-5 space-y-2 border-t pt-5">
           <p className="font-medium">
             {day === today ? "Today" : long.format(fromDayKey(day))}
             <span className="font-normal text-muted-foreground">
@@ -191,7 +184,7 @@ export const Calendar = () => {
                     : ", not confessed"}
             </span>
           </p>
-          <p className="text-pretty font-confession text-xl leading-snug">
+          <p className="text-pretty font-scripture text-lg leading-relaxed">
             {plain(confession.text)}
           </p>
           <p className="text-sm text-muted-foreground">{sourceOf(confession)}</p>

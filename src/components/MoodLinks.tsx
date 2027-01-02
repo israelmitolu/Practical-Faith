@@ -1,49 +1,32 @@
 import { Link, useViewTransitionState } from "react-router-dom";
 import { MoodFace } from "@/components/MoodFace";
-import { useEdgeFade } from "@/hooks/use-edge-fade";
 import { moodOptions } from "@/lib/data";
 import type { MoodOption } from "@/lib/types";
 
-const MoodLink = ({ value, label, compact }: MoodOption & { compact: boolean }) => {
+const MoodLink = ({ value, label }: MoodOption) => {
   const href = `/explore/feeling/${value}`;
   const opening = useViewTransitionState(href);
-
   return (
     <Link
       to={href}
       viewTransition
-      className="group flex flex-col items-center gap-2 rounded-2xl py-2 font-medium max-[359px]:text-sm"
+      className="hand group flex flex-col items-center gap-2 rounded-2xl px-1 py-3 text-[length:min(1rem,calc(4vw*var(--fit-words,1)))] font-medium transition-colors hover:bg-accent/70"
     >
       <span style={opening ? { viewTransitionName: "page-mark" } : undefined}>
-        <MoodFace mood={value} className={compact ? "w-14" : "w-[4.75rem] md:w-[5.25rem]"} />
+        <MoodFace mood={value} className="w-[60px] md:w-16" />
       </span>
-      <span className="decoration-2 underline-offset-4 group-hover:underline">
-        {label}
-      </span>
+      {label}
     </Link>
   );
 };
 
-/**
- * Every mood, each linking to the confessions that speak to it. Compact is for beside the
- * feed, and on phones it's a row that scrolls sideways.
- */
-export const MoodLinks = ({ compact = false }: { compact?: boolean }) => {
-  const fade = useEdgeFade<HTMLUListElement>();
-  return (
-    <ul
-      ref={compact ? fade : undefined}
-      className={
-        compact
-          ? "strip edge-fade gap-x-4 lg:grid lg:grid-cols-3 lg:gap-x-0 lg:gap-y-3"
-          : "grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 sm:gap-y-6 lg:flex lg:justify-between"
-      }
-    >
-      {moodOptions.map((mood) => (
-        <li key={mood.value}>
-          <MoodLink {...mood} compact={compact} />
-        </li>
-      ))}
-    </ul>
-  );
-};
+/** Every feeling, each leading to the confessions that speak to it. */
+export const MoodLinks = () => (
+  <ul className="-mx-2 grid grid-cols-3 gap-y-1">
+    {moodOptions.map((mood) => (
+      <li key={mood.value}>
+        <MoodLink {...mood} />
+      </li>
+    ))}
+  </ul>
+);

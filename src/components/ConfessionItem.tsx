@@ -1,9 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HeartCount } from "@/components/HeartButton";
-import { Mark } from "@/components/Mark";
 import { RichText } from "@/components/RichText";
-import { Rule } from "@/components/Rule";
 import { ShareActions } from "@/components/ShareActions";
 import { VerseHeart } from "@/components/VerseHeart";
 import { Button } from "@/components/ui/button";
@@ -11,7 +9,6 @@ import { useAccount } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { parsePassageId, placeOf } from "@/lib/bible";
 import { categoriesOf } from "@/lib/data";
-import { seedFrom } from "@/lib/marker";
 import { keepPrivate, type PostStatus } from "@/lib/posts";
 import {
   isBuiltIn,
@@ -42,7 +39,7 @@ const STATUS: Record<PostStatus, string> = {
 const ReturnedNote = ({ id, note, onEdit }: { id: string; note: string; onEdit: () => void }) => (
   <div className="mb-3 rounded-2xl bg-accent p-5">
     <p className="font-medium">This needs a change before it's public</p>
-    <p className="mt-1.5 whitespace-pre-line break-words font-hand text-lg leading-snug">{note}</p>
+    <p className="mt-1.5 whitespace-pre-line break-words text-lg leading-snug">{note}</p>
     <div className="mt-4 flex flex-wrap gap-2">
       <Button onClick={onEdit}>Edit and post again</Button>
       <Button variant="ghost" onClick={() => keepPrivate(id)}>
@@ -90,16 +87,15 @@ export const ConfessionItem = ({
   const marks = isPassage ? [] : categoriesOf(confession).filter((c) => c.value !== within);
 
   return (
-    <article className="flex h-full flex-col">
-      <Rule seed={seedFrom(confession.id)} />
+    <article className="flex h-full flex-col border-t pt-6">
       <RichText
         confession={confession}
-        className="mb-4 mt-6 text-pretty break-words font-confession text-xl leading-snug md:text-2xl md:leading-snug"
+        className="mb-4 text-pretty break-words font-scripture text-xl leading-relaxed md:text-[1.375rem] md:leading-relaxed"
       />
       {!isBuiltIn(confession) && note && (
         <ReturnedNote id={confession.id} note={note} onEdit={() => onEdit(confession)} />
       )}
-      <div className="mt-auto flex items-end justify-between gap-4">
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4">
         <div className="min-w-0 space-y-1 py-1.5 text-sm">
           {isBuiltIn(confession) ? (
             <p className="text-muted-foreground">
@@ -117,20 +113,20 @@ export const ConfessionItem = ({
           ) : (
             <PostState id={confession.id} />
           )}
-          <ul className="-ml-1 flex flex-wrap gap-x-3 gap-y-1">
+          <ul className="flex flex-wrap gap-x-3">
             {marks.map(({ value, label }) => (
               <li key={value}>
                 <Link
                   to={`/explore/${value}`}
-                  className="group inline-block rounded-sm py-1"
+                  className="inline-block rounded-sm py-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
-                  <Mark category={value}>{label}</Mark>
+                  {label}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-        <div className="-mr-2 flex shrink-0">
+        <div className="-mr-2 ml-auto flex shrink-0">
           {isBuiltIn(confession) && !isPassage && (
             <VerseHeart
               id={confession.id}

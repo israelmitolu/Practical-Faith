@@ -1,5 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
-import { categoriesOf } from "@/lib/data";
+import type { ReactNode } from "react";
 import { parse, type Span } from "@/lib/rich-text";
 import type { Confession } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -11,7 +10,7 @@ const Styled = ({ text, bold, italic, marked }: Span) => {
   return marked ? <mark className="marked">{words}</mark> : <>{words}</>;
 };
 
-/** A confession as it was written, highlighted in its category's colour. */
+/** A confession as it was written. */
 export const RichText = ({
   confession,
   className,
@@ -19,12 +18,8 @@ export const RichText = ({
   confession: Confession;
   className?: string;
 }) => {
-  const [category] = categoriesOf(confession);
   return (
-    <div
-      className={cn("rich-text", className)}
-      style={{ "--mark": `var(--mark-${category?.value ?? "faith"})` } as CSSProperties}
-    >
+    <div className={cn("rich-text", className)}>
       {parse(confession.text).map(({ heading, spans }, i) => {
         const words = spans.map((span, j) => <Styled key={j} {...span} />);
         if (heading) return <h3 key={i}>{words}</h3>;

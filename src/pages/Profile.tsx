@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
-import { UserPen } from "lucide-react";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Flower2, PenLine, Settings as SettingsIcon } from "lucide-react";
 import { SignInButton } from "@/components/AccountSection";
 import { Avatar } from "@/components/Avatar";
 import { Calendar } from "@/components/Calendar";
@@ -8,9 +8,7 @@ import { ConfessionList } from "@/components/ConfessionList";
 import { Filters } from "@/components/Filters";
 import { Flame } from "@/components/Flame";
 import { PassageList } from "@/components/PassageList";
-import { Settings } from "@/components/Settings";
 import { YearWord } from "@/components/YearWord";
-import { AddIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { useApp } from "@/hooks/use-app";
@@ -32,33 +30,41 @@ const About = () => {
   const canSignIn = !!useSignInOptions() && !email;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-      <Avatar avatar={profile.avatar} className="h-20 w-20 md:h-24 md:w-24" />
-      <div className="min-w-0 flex-[1_1_11rem]">
-        <h1 className="break-words font-confession text-4xl leading-tight md:text-5xl md:leading-tight">
-          {profile.name || "Your profile"}
-        </h1>
-        <p title={email ?? undefined} className="truncate text-muted-foreground">
-          {email ?? "On this device only"}
-        </p>
-        {email && sync === "waiting" && (
-          <p className="text-sm text-muted-foreground">Not synced yet</p>
-        )}
-      </div>
-      <div className="w-full">
-        {canSignIn && (
-          <p className="mb-3 max-w-prose text-muted-foreground">
-            Sign in to keep this on all your devices, give hearts and post.
+    <div>
+      <div className="flex items-center gap-4 md:gap-5">
+        <Avatar
+          avatar={profile.avatar}
+          className="h-[72px] w-[72px] md:h-24 md:w-24"
+        />
+        <div className="min-w-0 flex-1">
+          <h1 className="hand break-words text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] md:text-4xl">
+            {profile.name || "Your profile"}
+          </h1>
+          <p title={email ?? undefined} className="truncate text-muted-foreground">
+            {email ?? "On this device only"}
           </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={openProfile}>
-            <UserPen />
-            Edit profile
-          </Button>
-          {!email && <SignInButton onSignIn={openSignIn} />}
+          {email && sync === "waiting" && (
+            <p className="text-sm text-muted-foreground">Not synced yet</p>
+          )}
         </div>
       </div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {!email && <SignInButton onSignIn={openSignIn} className="border-transparent bg-primary text-primary-foreground hover:bg-primary/90" />}
+        <Button variant="soft" onClick={openProfile}>
+          Edit profile
+        </Button>
+        <Button asChild variant="soft">
+          <Link to="/settings">
+            <SettingsIcon />
+            Settings
+          </Link>
+        </Button>
+      </div>
+      {canSignIn && (
+        <p className="mt-3 max-w-prose text-muted-foreground">
+          Sign in to keep this on all your devices, give hearts and post.
+        </p>
+      )}
     </div>
   );
 };
@@ -71,31 +77,37 @@ const Streak = () => {
   return (
     <section
       aria-label="Streak"
-      className="rounded-[2rem] bg-surface p-5 shadow-sm ring-1 ring-foreground/5 md:p-7"
+      className="card"
     >
       <div className="flex items-center gap-4">
-        <Flame lit={done} alive className="h-14 w-14 shrink-0" />
+        <Flame lit={done} className="h-12 w-12 shrink-0" />
         <div className="min-w-0">
-          <p className="font-confession text-3xl leading-none">
+          <p className="text-3xl font-semibold leading-none tracking-[-0.025em]">
             {current > 0 ? count(current) : best > 0 ? "Welcome back" : "No streak yet"}
           </p>
-          <p className="mt-1.5 text-muted-foreground">
+          <p className="text-balance mt-1.5 text-muted-foreground">
             {streakNote(streak, today, new Date().getHours())}
           </p>
         </div>
       </div>
       {best > 0 && (
-        <dl className="mt-5 flex gap-10 border-t border-foreground/10 pt-4">
+        <dl className="mt-5 flex gap-10 border-t pt-4">
           {[
             ["Best streak", best],
             ["Days confessed", days.length],
           ].map(([label, n]) => (
             <div key={label} className="flex flex-col-reverse">
               <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="font-confession text-2xl leading-tight tabular-nums">{n}</dd>
+              <dd className="text-2xl font-semibold leading-tight tracking-[-0.02em] tabular-nums">{n}</dd>
             </div>
           ))}
         </dl>
+      )}
+      {days.length > 0 && (
+        <Link to="/#garden" className="link mt-4 inline-flex h-11 items-center gap-2 font-medium">
+          <Flower2 className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+          Visit your garden
+        </Link>
       )}
     </section>
   );
@@ -146,7 +158,7 @@ const Saved = () => {
       aria-labelledby="saved"
       className="mt-14 scroll-mt-20 md:mt-20"
     >
-      <h2 id="saved" className="heading mb-9">
+      <h2 id="saved" className="heading mb-4">
         Saved
       </h2>
       <Filters
@@ -186,11 +198,11 @@ const Saved = () => {
         <>
           <ConfessionList
             confessions={own.confessions}
-            emptyMessage="What has God said about you?"
+            emptyMessage="What you write is kept here. What has God said about you?"
           />
           {own.confessions.length === 0 && (
             <Button size="lg" className="mt-6" onClick={() => openWrite()}>
-              <AddIcon />
+              <PenLine />
               Write a confession
             </Button>
           )}
@@ -204,7 +216,7 @@ const Profile = () => {
   useTitle("Profile");
   return (
     <>
-      <div className="grid items-start gap-8 md:grid-cols-2 lg:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 lg:gap-12">
         <div className="space-y-8 md:space-y-10">
           <About />
           <Streak />
@@ -213,7 +225,6 @@ const Profile = () => {
       </div>
       <YearWord on="profile" />
       <Saved />
-      <Settings />
     </>
   );
 };

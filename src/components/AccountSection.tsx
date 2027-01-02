@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAccount, useSignInOptions } from "@/hooks/use-account";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { deleteAccount, explain, signOut } from "@/lib/account";
 
-const linkClass =
-  "rounded-sm underline underline-offset-4 decoration-input hover:decoration-foreground disabled:opacity-50";
-
-const SignedIn = () => {
+const SignedIn = ({ email }: { email: string }) => {
   const { moderator } = useOwnPosts();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -47,52 +43,60 @@ const SignedIn = () => {
     }
   };
 
-  if (confirming) {
-    return (
-      <div>
-        <p className="font-medium">Delete your account?</p>
-        <p className="mt-1 text-muted-foreground">
-          Everything in it will be permanently deleted.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            disabled={busy}
-            onClick={handleDelete}
-            className="bg-destructive text-background hover:bg-destructive/90"
-          >
-            Delete account
-          </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
-            Cancel
+  return (
+    <section>
+      <h2 className="mb-2 text-lg font-semibold">Account</h2>
+      <div className="divide-y rounded-3xl bg-surface px-5">
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+          <div className="min-w-0">
+            <p className="font-medium">Signed in</p>
+            <p title={email} className="truncate text-sm text-muted-foreground">
+              {email}
+            </p>
+          </div>
+          <Button variant="soft" disabled={busy} onClick={handleSignOut}>
+            Sign out
           </Button>
         </div>
+        {moderator && (
+          <div className="flex min-h-16 items-center justify-between gap-4 py-3">
+            <p className="font-medium">Posts and feedback</p>
+            <Button asChild variant="soft">
+              <Link to="/review">Review</Link>
+            </Button>
+          </div>
+        )}
+        {confirming ? (
+          <div className="py-4">
+            <p className="font-medium">Delete your account?</p>
+            <p className="mt-1 text-muted-foreground">Everything in it will be permanently deleted.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                disabled={busy}
+                onClick={handleDelete}
+                className="bg-destructive text-background hover:bg-destructive/90"
+              >
+                Delete account
+              </Button>
+              <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-h-16 items-center py-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirming(true)}
+              className="min-h-11 rounded-md font-medium text-destructive hover:underline hover:underline-offset-4"
+            >
+              Delete account
+            </button>
+          </div>
+        )}
       </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <Button variant="outline" disabled={busy} onClick={handleSignOut}>
-        <LogOut />
-        Sign out
-      </Button>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => setConfirming(true)}
-        className={linkClass}
-      >
-        Delete account
-      </button>
-      <Link to="/privacy" className={linkClass}>
-        Privacy
-      </Link>
-      {moderator && (
-        <Link to="/review" className={linkClass}>
-          Review posts and feedback
-        </Link>
-      )}
-    </div>
+    </section>
   );
 };
 
@@ -110,8 +114,8 @@ export const SignInButton = ({
     </Button>
   );
 
-/** The account, at the foot of the profile. Signing in is at the top of it. */
+/** The account, in Settings. Signing in is at the top of the profile. */
 export const AccountSection = () => {
   const { email } = useAccount();
-  return email ? <SignedIn /> : null;
+  return email ? <SignedIn email={email} /> : null;
 };

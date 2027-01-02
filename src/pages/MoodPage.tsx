@@ -21,7 +21,7 @@ const MoodPage = () => {
     <>
       <PageHeader
         title={title}
-        picture={<MoodFace mood={match.value} acting className="w-24 md:w-28" />}
+        mark={<MoodFace mood={match.value} acting className="w-16 md:w-20" />}
         backTo={{ href: "/explore", label: "Explore" }}
       />
       <ConfessionList confessions={getByMood(match.value, verses)} />

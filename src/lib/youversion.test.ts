@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readPassage, parseReference } from "./bible";
 import { sourceOf } from "./types";
 import { LICENSED } from "./versions";
-import { readVerses } from "./youversion";
+import { readLentChapter } from "./youversion";
+
+const readVerses = (html: string) => readLentChapter(html).verses;
 
 const mark = (verse: number | string) =>
   `<span class="yv-v" v="${verse}"></span><span class="yv-vlbl">${verse}</span>`;
@@ -35,6 +37,30 @@ describe("a chapter from YouVersion", () => {
       "",
       "Five.",
       "The LORD’s & mine—yes.",
+    ]);
+  });
+});
+
+describe("how a borrowed chapter is set", () => {
+  it("knows its headings, paragraphs and footnotes", () => {
+    const html = `<div><div class="s1 yv-h">The Vine</div><div class="r yv-h">(Matthew 1:1)</div><div class="p">${mark(1)} <span class="wj">“I am the vine.</span> ${mark(2)}<span class="wj">He cuts off every branch</span><span class="yv-n f"><span class="fr">15:2 </span><span class="ft">Greek for </span><span class="fq">he prunes</span></span> <span class="wj">that bears nothing.</span></div><div class="p">${mark(3)}You are clean.</div></div>`;
+    const { verses, marks } = readLentChapter(html);
+    expect(verses[1]).toBe("He cuts off every branch that bears nothing.");
+    expect(marks).toEqual([
+      [1, 0, "s", "The Vine"],
+      [1, 0, "p"],
+      [2, 24, "f", "Greek for he prunes"],
+      [3, 0, "p"],
+    ]);
+  });
+
+  it("knows the lines of a poem, and the gaps in it", () => {
+    const html = `<div><div class="q1">${mark(1)}The <span class="nd">Lord</span> is my shepherd;</div><div class="q2">I shall not want.</div><div class="b"></div><div class="q1">${mark(2)} He leads me.</div></div>`;
+    expect(readLentChapter(html).marks).toEqual([
+      [1, 0, "1"],
+      [1, 25, "2"],
+      [2, 0, "b"],
+      [2, 0, "1"],
     ]);
   });
 });

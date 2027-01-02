@@ -1,9 +1,7 @@
 import "./fonts.css";
 import { LOGO } from "@/components/Logo";
 import { HOME } from "@/lib/address";
-import { categoriesOf } from "@/lib/data";
 import { fitText, fitTogether } from "@/lib/fit-text";
-import { seedFrom, strokePath } from "@/lib/marker";
 import { plain } from "@/lib/rich-text";
 import type { Around } from "@/lib/share";
 import { isBuiltIn, type Confession } from "@/lib/types";
@@ -13,7 +11,6 @@ import {
   INKS,
   SHAPES,
   SIZE,
-  type Align,
   type Design,
   type Font,
   type Shape,
@@ -21,11 +18,11 @@ import {
 import { pictureUrl } from "./pictures";
 
 /*
- * Draws a confession on a picture. The cards on the home page, the preview and the file
+ * Draws a confession on a picture. The preview and the file
  * that's shared all come from here, so they're always the same.
  */
 
-const SMALL = '"Figtree Variable"';
+const SMALL = '"Hanken Grotesk Variable"';
 /** The app's address at the bottom: there to be read, but not to pull at the eye. */
 const ADDRESS = 25;
 const FOOT = 36;
@@ -60,21 +57,6 @@ interface Options extends Around {
   photo?: ImageBitmap | null;
   /** How wide to draw it, in pixels. */
   width?: number;
-  /** Leave the words out, for a page that lays its own over the picture. */
-  wordless?: boolean;
-}
-
-/** Where the words go, in the units of SHAPES. */
-export interface Words {
-  lines: string[];
-  font: Font;
-  size: number;
-  top: number;
-  margin: number;
-  align: Align;
-  colour: string;
-  /** What they're on. Undefined when that's plain paper. */
-  on?: "dark" | "light";
 }
 
 const css = (rgb: Rgb, alpha = 1) => `rgb(${rgb.join(" ")} / ${alpha})`;
@@ -132,8 +114,7 @@ export const drawPicture = async ({
   title,
   support = [],
   width: outputWidth = SHAPES[shape].width,
-  wordless = false,
-}: Options): Promise<{ canvas: HTMLCanvasElement; words: Words }> => {
+}: Options): Promise<HTMLCanvasElement> => {
   const { width, height, margin, top } = SHAPES[shape];
   const font: Font = FONTS[design.font];
   const fontAt = (size: number) => `${font.style} ${size}px "${font.family}"`.trim();
@@ -258,23 +239,8 @@ export const drawPicture = async ({
   } else {
     const style = getComputedStyle(document.documentElement);
     const colour = (name: string) => `rgb(${style.getPropertyValue(`--${name}`).trim()})`;
-    const [category] = categoriesOf(confession);
-    const seed = seedFrom(confession.text);
     ctx.fillStyle = colour("background");
     ctx.fillRect(0, 0, width, height);
-    ctx.font = fontAt(size);
-    if (!wordless) lines.forEach((line, i) => {
-      const y = start + (i + 0.5) * step;
-      const long = ctx.measureText(line).width;
-      const left = centred ? (width - long) / 2 : margin;
-      const stroke = {
-        from: left - size * 0.14,
-        to: left + long + size * 0.14,
-        seed: seed + i,
-      };
-      ctx.fillStyle = style.getPropertyValue(`--mark-${category?.value ?? "faith"}`);
-      ctx.fill(new Path2D(strokePath({ ...stroke, y, height: Math.min(size * 0.98, step * 0.94) })));
-    });
     ink = colour("foreground");
     quiet = colour("muted-foreground");
     logo = colour("primary");
@@ -287,7 +253,7 @@ export const drawPicture = async ({
     ctx.shadowColor = "rgb(0 0 0 / 0.35)";
     ctx.shadowBlur = size * 0.35 * scale;
   }
-  if (!wordless) lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
+  lines.forEach((line, i) => ctx.fillText(line, x, baseline(i)));
 
   if (title) {
     ctx.font = `600 42px ${SMALL}`;
@@ -325,17 +291,7 @@ export const drawPicture = async ({
   ctx.fill(new Path2D(LOGO));
   ctx.restore();
 
-  const words: Words = {
-    lines,
-    font,
-    size,
-    top: start,
-    margin,
-    align: design.align,
-    colour: ink,
-    on: background ? INKS[design.ink].on : undefined,
-  };
-  return { canvas, words };
+  return canvas;
 };
 
 /** The canvas as a file. Photographs are far smaller as JPEG. */

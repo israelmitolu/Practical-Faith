@@ -6,12 +6,12 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
-      content="#f7f8f4"
+      content="#ffffff"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#12211d"
+      content="#0d1210"
       media="(prefers-color-scheme: dark)"
     />
     <script>
@@ -22,6 +22,12 @@
         if (theme === "dark" || (theme !== "light" && systemDark)) {
           document.documentElement.classList.add("dark");
         }
+        // The same for the letters someone chose. See src/lib/display.ts.
+        const font = localStorage.getItem("font");
+        if (font) document.documentElement.dataset.font = font;
+        if (localStorage.getItem("doodles")) document.documentElement.dataset.doodles = "on";
+        const size = Number(localStorage.getItem("text_size"));
+        if (size) document.documentElement.style.setProperty("--text-size", String(size));
       } catch {}
     </script>
     <title>Practical Faith: daily biblical confessions</title>
@@ -41,7 +47,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="I walk by faith, not by sight, marked with a yellow highlighter"
+      content="I walk by faith, not by sight, over mountains at dusk"
     />
     <meta name="twitter:card" content="summary_large_image" />
   </head>

@@ -22,8 +22,10 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
   - Provision & Abundance
   - Protection & Safety
 - **Scripture**: Over 450 passages from the [Berean Standard Bible](https://berean.bible), by category and mood. Heart one to save it. Type any reference to find that verse, wherever it is in the Bible
-- **Bible**: Read all 66 books in the King James Version, Berean Standard Bible or World English Bible, and carry on where you stopped. Highlight verses in five colours, write notes, and copy or share them
+- **Bible**: Read all 66 books in the King James Version, Berean Standard Bible or World English Bible, and carry on where you stopped. Publishers' versions such as the NIV come through YouVersion. Highlight verses in five colours, write notes, and copy or share them
+- **Bible Study**: Related passages, footnotes, the Hebrew and Greek behind each word, versions side by side, and a search of the whole Bible
 - **Profile**: Your streak, a calendar of the days you've confessed, and everything you've written, hearted, highlighted and noted
+- **Made to Be Read**: Choose the text size and font for the whole app, including ones for low vision and dyslexia
 - **Explore and Search**: Browse by mood or category, or search by word or scripture
 - **My Word for the Year**: Give your year a theme and scriptures to stand on, and share it
 - **Your Own Confessions**: Write, edit and keep your own
@@ -37,7 +39,7 @@ Daily Biblical Confessions is a beautiful web application designed to strengthen
 
 ## 🎨 Design
 
-The app is designed like a marked-up Bible: quiet paper and ink, with a highlighter colour for each category. Confessions are set in [Gentium](https://software.sil.org/gentium/) and everything else in Figtree. Colours for light and dark mode are in [`src/index.css`](src/index.css).
+Scripture and confessions are set in [Literata](https://fonts.google.com/specimen/Literata), and the app in [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk). Colour comes from public domain photographs and paintings. Colours for light and dark mode are in [`src/index.css`](src/index.css).
 
 ## 🚀 Getting Started
 

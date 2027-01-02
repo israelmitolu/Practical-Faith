@@ -86,7 +86,7 @@ const Tool = ({
     onMouseDown={(e) => e.preventDefault()}
     onClick={onPress}
     className={cn(
-      "flex h-11 w-11 items-center justify-center rounded-lg font-confession text-xl",
+      "flex h-11 w-11 items-center justify-center rounded-lg font-scripture text-xl",
       on ? "bg-foreground/10" : "hover:bg-foreground/5"
     )}
   >
@@ -111,7 +111,7 @@ const WordsEditor = ({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": "Your words",
-        class: "rich-text lined-paper min-h-[9rem] outline-none",
+        class: "rich-text writing min-h-[160px] outline-none",
       },
     },
     onUpdate: ({ editor }) => onChange(toText(editor.getJSON())),

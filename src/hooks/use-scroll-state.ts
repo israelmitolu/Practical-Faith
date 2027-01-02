@@ -19,7 +19,9 @@ export const useScrollState = () => {
       if (moved) last = y;
       setState((now) => {
         const next = { scrolled, down: scrolled && (down ?? now.down) };
-        return next.scrolled === now.scrolled && next.down === now.down ? now : next;
+        return next.scrolled === now.scrolled && next.down === now.down
+          ? now
+          : next;
       });
     };
     update();

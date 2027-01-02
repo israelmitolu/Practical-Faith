@@ -34,6 +34,7 @@ VITE_YOUVERSION_KEY=... # Optional, for versions such as the NIV. It ends up in 
 | `pnpm test`           | Run the tests once                       |
 | `pnpm verses bsb.txt` | Write the verses in the app from `scripts/verses.txt` |
 | `pnpm bible bsb.txt` | Write the whole Bible to `public/bsb/`, a file for each book |
+| `pnpm bible:study …` | Write the paragraphs, footnotes, cross-references and dictionary to `public/study/`. The top of the script lists what to download |
 | `pnpm test:watch` | Run the tests on every change            |
 
 ## Workflow
@@ -55,7 +56,8 @@ One that comes with the app must be in the public domain:
 
 1. Download its verse-per-line text and USFM from [eBible.org](https://ebible.org), then run
    `pnpm bible:version`. The top of `scripts/build-version.mjs` shows how.
-2. Add it to `src/lib/versions.ts`, and its folder to the `bible` cache in `vite.config.ts`.
+2. Add its USFM to `scripts/build-study.mjs`, so that it's set in paragraphs.
+3. Add it to `src/lib/versions.ts`, and its folder to the `bible` cache in `vite.config.ts`.
 
 ## Adding a verse
 
