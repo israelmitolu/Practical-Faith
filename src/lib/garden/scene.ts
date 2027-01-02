@@ -3,7 +3,7 @@ import {
   drawButterfly,
   drawFireflies,
   drawPlant,
-  groundPath,
+  grassPath,
   perchOf,
   readPalette,
   type Palette,
@@ -49,7 +49,7 @@ interface Options {
   onBloom: (inBloom: boolean) => void;
 }
 
-const GROUND = 14;
+const GROUND = 12;
 const DROPS_A_SECOND = 46;
 /** How far to either side of a drop a plant can drink. */
 const REACH = 32;
@@ -82,7 +82,7 @@ export const createGarden = ({
   let edge = 0;
   let canHeight = 0;
   let palette: Palette = readPalette();
-  let earth = new Path2D();
+  let grass = new Path2D();
   let plants: Plant[] = [];
   let drops: Drop[] = [];
   let inBloom = false;
@@ -317,24 +317,30 @@ export const createGarden = ({
     const pen = { ctx, palette };
     for (const p of plants) drawPlant(pen, p.plot, pose(p, air()));
     ctx.fillStyle = palette.ground;
-    ctx.fill(earth);
+    ctx.fill(grass);
 
     ctx.strokeStyle = palette.water;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     for (const { x, y, vx, vy, landed } of drops) {
-      if (landed === null) {
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - vx * 0.016, y - vy * 0.016);
-      } else {
-        const out = 3 + landed * 34;
-        ctx.moveTo(x - out, y - out * 0.7);
-        ctx.lineTo(x - out - 2.5, y - out * 0.7 - 2);
-        ctx.moveTo(x + out, y - out * 0.7);
-        ctx.lineTo(x + out + 2.5, y - out * 0.7 - 2);
-      }
+      if (landed !== null) continue;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - vx * 0.014, y - vy * 0.014);
     }
     ctx.stroke();
+    // Where one lands, two smaller ones jump.
+    ctx.fillStyle = palette.water;
+    ctx.beginPath();
+    for (const { x, y, landed } of drops) {
+      if (landed === null) continue;
+      const out = 2 + landed * 40;
+      const high = 3 + Math.sin(Math.min(1, landed / 0.22) * Math.PI) * 6;
+      for (const way of [-1, 1]) {
+        ctx.moveTo(x + way * out + 1.1, y - high);
+        ctx.arc(x + way * out, y - high, 1.1, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
 
     if (palette.dark && inBloom) {
       drawFireflies(pen, { width, height, time: clock, glow: still ? 0.7 : Math.max(0.45, air()) });
@@ -395,7 +401,7 @@ export const createGarden = ({
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    earth = groundPath(width, ground());
+    grass = grassPath(width, ground());
     plant();
     draw();
     wake();

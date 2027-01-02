@@ -2,7 +2,6 @@ import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { BookOpen, Compass, House, type LucideIcon } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
-import { Glass } from "@/components/Glass";
 import { useOwnPosts } from "@/hooks/use-posts";
 import { buzz } from "@/lib/buzz";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -48,7 +47,7 @@ const SLIDE = 6;
 
 /**
  * The bar at the bottom of a phone. Tap a tab, or press anywhere on it and slide: the pill
- * comes along under the finger, and lets go at the tab it's over.
+ * comes along under the finger, and lets go at the tab it's over. The glass is PhoneBar's.
  */
 export const TabBar = ({ avatar }: { avatar: string }) => {
   const { pathname } = useLocation();
@@ -110,8 +109,7 @@ export const TabBar = ({ avatar }: { avatar: string }) => {
   };
 
   return (
-    <nav aria-label="Main" className="relative isolate min-w-0 flex-1 p-1">
-      <Glass />
+    <nav aria-label="Main" className="relative isolate p-1">
       <ul
         ref={bar}
         onPointerDown={handleDown}
@@ -143,7 +141,7 @@ export const TabBar = ({ avatar }: { avatar: string }) => {
               draggable={false}
               onClick={(e) => handleClick(e, to)}
               className={cn(
-                "relative flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full text-[min(0.6875rem,calc(3.1vw*var(--fit-words,1)))] font-semibold leading-tight transition-colors",
+                "relative flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full text-[length:max(10px,min(0.6875rem,calc(3.1vw*var(--fit-words,1))))] font-semibold leading-tight transition-colors",
                 i === over ? "text-primary" : "text-foreground/80"
               )}
             >

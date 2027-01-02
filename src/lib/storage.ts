@@ -39,6 +39,8 @@ const SETTINGS = {
   /** The app's letters and their size. index.html reads both. Kept on this device only. */
   font: "font",
   textSize: "text_size",
+  /** "on" for handwriting and drawn faces. index.html reads it too. Kept on this device only. */
+  doodles: "doodles",
   /** The build that was open last, so that a newer one can say so. */
   build: "build",
 };

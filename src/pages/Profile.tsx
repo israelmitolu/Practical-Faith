@@ -37,7 +37,7 @@ const About = () => {
           className="h-[72px] w-[72px] md:h-24 md:w-24"
         />
         <div className="min-w-0 flex-1">
-          <h1 className="break-words text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] md:text-4xl">
+          <h1 className="hand break-words text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] md:text-4xl">
             {profile.name || "Your profile"}
           </h1>
           <p title={email ?? undefined} className="truncate text-muted-foreground">

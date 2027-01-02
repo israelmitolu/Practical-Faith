@@ -34,6 +34,10 @@ export default {
         heart: color("heart"),
         gold: color("gold"),
       },
+      fontSize: {
+        // The smallest text stays readable at the smallest size someone can choose.
+        sm: ["max(0.875rem, 11px)", "1.43"],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

@@ -6,8 +6,6 @@ import type { BuiltInConfession } from "./types";
  */
 
 export interface SpecialDay {
-  /** Said in place of "Good morning". */
-  greeting?: string;
   /** Said under the date. */
   note?: string;
   confession?: BuiltInConfession;
@@ -18,7 +16,6 @@ export interface SpecialDay {
 /** By month and day, such as "01-01". They come round every year. */
 const specialDays: Record<string, SpecialDay> = {
   "01-01": {
-    greeting: "Happy New Year",
     confession: {
       id: "new-year",
       text: "The Lord crowns my year with His goodness. I am a new creation; the old has passed away and the new has come.",
@@ -32,6 +29,9 @@ const specialDays: Record<string, SpecialDay> = {
     note: "The last day of the year. Thank God for how far He's brought you.",
   },
 };
+
+/** The first week, when people are still saying it. */
+export const isNewYear = (date: Date) => date.getMonth() === 0 && date.getDate() <= 7;
 
 /** What a day has of its own, in the reader's own time zone. */
 export const specialDay = (date: Date): SpecialDay | undefined => {

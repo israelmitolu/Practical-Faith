@@ -43,5 +43,7 @@ which a public repository does, so please don't add pictures from there.
    and a 216×384 one as `<id>.thumb.webp`, under about 20 KB.
 3. Add it to `src/lib/picture/pictures.ts` and to the table above. `shade` is how much
    black, from 0 to 1, makes white words readable over its brightest part (4.5 to 1).
+   `glow` is five of its colours, as OKLCH chroma and hue, with the chroma kept between 0.016
+   and 0.062.
 
 The fonts on them are open too (SIL Open Font License), from Fontsource.

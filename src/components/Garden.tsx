@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
 } from "react";
@@ -86,44 +85,11 @@ const FlowerNote = ({ note }: { note: Note }) => {
   );
 };
 
-const HILLS = [
-  {
-    d: "M0 110C140 40 290 20 430 74S720 150 880 78 1110 24 1200 62V200H0Z",
-    colour: "--garden-far",
-    height: "58%",
-    drift: "34px",
-  },
-  {
-    d: "M0 74C160 20 300 96 470 110S800 30 950 46 1130 104 1200 96V200H0Z",
-    colour: "--garden-near",
-    height: "38%",
-    drift: "16px",
-  },
-];
-
-/** The sky and the hills behind it. Morning in the light, and night in the dark. */
-const Landscape = () => (
-  <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
-    <div className="garden-sky absolute inset-0" />
-    <div className="garden-sun absolute right-10 top-10 h-14 w-14 rounded-full md:right-[18%] md:top-[16%] md:h-24 md:w-24" />
-    {HILLS.map(({ d, colour, height, drift }) => (
-      <svg
-        key={d}
-        viewBox="0 0 1200 200"
-        preserveAspectRatio="none"
-        className="garden-hill absolute -bottom-px left-[-4%] w-[108%]"
-        style={{ height, fill: `rgb(var(${colour}))`, "--drift": drift } as CSSProperties}
-      >
-        <path d={d} />
-      </svg>
-    ))}
-  </div>
-);
-
 /**
- * A flower for every day someone has confessed, at the foot of the home page. They grow when
- * they're watered, close up each night, and open again with the next day's water. None of them
- * ever wilts. Carry the can over them, or press it and it goes by itself. Tap one to see its day.
+ * A flower for every day someone has confessed, in a small bed at the foot of the home page. They
+ * grow when they're watered, close up each night, and open again with the next day's water. None
+ * of them ever wilts. Carry the can over them, or press it and it goes by itself. Tap one to see
+ * its day.
  */
 export const Garden = () => {
   const { days } = useConfessedDays();
@@ -225,24 +191,24 @@ export const Garden = () => {
     <section
       id="garden"
       aria-labelledby="garden-name"
-      className="relative isolate scroll-mb-[calc(var(--tabs)+8px)]"
+      className="relative mx-auto max-w-[76rem] scroll-mb-[calc(var(--tabs)+8px)] px-5 pb-10 md:px-8 md:pb-14"
     >
-      <Landscape />
-      <div className="mx-auto max-w-[76rem] px-5 md:px-8">
-        <div className="pt-28">
-          <h2 id="garden-name" className="title">
+      <div className="relative rounded-3xl bg-[rgb(var(--garden-bed))] md:flex md:items-stretch">
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-3xl">
+          <div className="absolute inset-x-0 bottom-0 h-3 bg-[rgb(var(--garden-ground))]" />
+        </div>
+        <div className="relative px-5 pt-5 md:w-[21rem] md:shrink-0 md:py-7 md:pl-8 md:pr-0">
+          <h2 id="garden-name" className="heading text-xl font-semibold">
             Your garden
           </h2>
-          <div role="status" className="mt-2 min-h-[8.5rem] max-w-md md:mt-3 md:min-h-[6.5rem] md:text-lg">
+          <div role="status" className="mt-1.5 min-h-[6.5rem]">
             {inBloom ? (
               <div className="duration-700 animate-in fade-in-0 motion-reduce:animate-none">
-                <p className="font-scripture text-lg leading-relaxed md:text-xl md:leading-relaxed">
-                  {bloom.words}
-                </p>
-                <p className="mt-1 font-medium">{bloom.where}</p>
+                <p className="font-scripture leading-relaxed">{bloom.words}</p>
+                <p className="mt-0.5 text-sm font-medium">{bloom.where}</p>
               </div>
             ) : (
-              <p>
+              <p className="text-muted-foreground">
                 {days.length === 0
                   ? "Every day you confess plants a flower here."
                   : wateredOn && wateredOn !== today
@@ -252,34 +218,34 @@ export const Garden = () => {
             )}
           </div>
         </div>
-      </div>
-      <div
-        ref={box}
-        onPointerMove={handleBrush}
-        onClick={handleTap}
-        className="relative h-60 select-none md:h-64"
-      >
-        <canvas
-          ref={canvas}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        />
-        {note && <FlowerNote key={note.key} note={note} />}
-        <button
-          ref={can}
-          type="button"
-          aria-label="Water the garden"
-          onPointerDown={handleDown}
-          onPointerMove={handleMove}
-          onPointerUp={handleUp}
-          onPointerCancel={handleUp}
-          onClick={() => {
-            if (!grip.current?.carried) scene.current?.waterAll();
-          }}
-          className="absolute bottom-[5px] right-[max(16px,calc((100%-76rem)/2+32px))] w-[84px] origin-[60.5%_64%] cursor-grab touch-none rounded-2xl active:cursor-grabbing md:w-[104px]"
+        <div
+          ref={box}
+          onPointerMove={handleBrush}
+          onClick={handleTap}
+          className="relative h-[136px] select-none md:h-auto md:min-h-[168px] md:min-w-0 md:flex-1"
         >
-          <WateringCan className="pointer-events-none block w-full overflow-visible" />
-        </button>
+          <canvas
+            ref={canvas}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          />
+          {note && <FlowerNote key={note.key} note={note} />}
+          <button
+            ref={can}
+            type="button"
+            aria-label="Water the garden"
+            onPointerDown={handleDown}
+            onPointerMove={handleMove}
+            onPointerUp={handleUp}
+            onPointerCancel={handleUp}
+            onClick={() => {
+              if (!grip.current?.carried) scene.current?.waterAll();
+            }}
+            className="absolute bottom-2 right-4 w-16 origin-[60.5%_64%] cursor-grab touch-none rounded-2xl active:cursor-grabbing md:right-6 md:w-[76px]"
+          >
+            <WateringCan className="pointer-events-none block w-full overflow-visible" />
+          </button>
+        </div>
       </div>
     </section>
   );

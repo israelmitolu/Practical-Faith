@@ -7,6 +7,7 @@ import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast, Toaster } from "@/components/ui/sonner";
 import { startAccount } from "@/lib/account";
+import { setBarTheme } from "@/lib/bar-colour";
 import { startPosts } from "@/lib/posts";
 import { startVerseHearts } from "@/lib/verse-hearts";
 import Bible, { BookAddress } from "./pages/Bible";
@@ -50,10 +51,7 @@ const router = createBrowserRouter([
 const ThemeColour = () => {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
-    const colour = resolvedTheme === "dark" ? "#0d1210" : "#ffffff";
-    document
-      .querySelectorAll('meta[name="theme-color"]')
-      .forEach((meta) => meta.setAttribute("content", colour));
+    setBarTheme(resolvedTheme === "dark");
   }, [resolvedTheme]);
   return null;
 };

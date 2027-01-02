@@ -227,7 +227,9 @@ the words and shades it just enough to read them on any picture, including someo
 photo, which never leaves their device. [PICTURES.md](PICTURES.md) has the credits.
 
 On Home the picture is an ordinary image with real text over it, and the last seven days are
-beside it in a strip that scrolls. Each picture has a `shade` in `pictures.ts`: how much black it
+beside it in a strip that scrolls. Behind them are the picture's own colours (`glow` in
+`pictures.ts`), which turn into the next day's as it's swiped: `--at` in `index.css` is how far it
+has gone. How light they are belongs to the theme, so words are always readable on them. Each picture has a `shade` in `pictures.ts`: how much black it
 needs for white words to be readable on it. [PICTURES.md](PICTURES.md) says how to find it.
 
 Sharing hands the image to the device's share sheet. Browsers that can't
@@ -252,8 +254,24 @@ Sizes of text are in `rem`, so they grow with the text size in Settings. Spacing
 (see `tailwind.config.ts`), so larger words get more of the screen rather than less. Check a new
 page at the largest size on a narrow phone.
 
+On the home page the day's picture, what to do with it and the week all fit on one screen of most
+phones. Someone goes back a day by swiping the picture, or tapping the week. At rest it's the same
+distance from both edges, and nothing of its neighbours shows. For the first week of January the greeting says happy new
+year first (`Greeting`). Feelings are the one place with faces (`MoodFace`), since there they say
+something. They're flat and lit from the top left.
+
+Doodles are a choice in Settings, and off to begin with (`lib/doodle.ts`): headings in handwriting,
+faces drawn with a pen (`DoodleFace`) and days scribbled over. Anything with the class `hand`,
+`heading` or `title` is handwritten, except in the two fonts chosen for being easier to read.
+
+Highlighting a verse must never move the words. Safari breaks lines elsewhere in text that has
+`box-decoration-break: clone`, so `.scripture` doesn't use it.
+
 On a phone the bar at the bottom can be tapped, or pressed and slid along: `TabBar` moves the pill
-with the finger and opens the tab it's let go on. Pressing "I've confessed this" lights the words
+with the finger and opens the tab it's let go on. The button for writing a post isn't always there.
+It comes out of the bar like a drop of water, on the pages someone might want it, once they've
+scrolled a little, and goes back in at the top (`PhoneBar`, `OFFERED`). The bar and the button are
+drawn as one shape of water while they part (`lib/drop.ts`), and are glass again once still. Pressing "I've confessed this" lights the words
 up one by one.
 
 Motion says where something came from or what was just done. The next tab, and the next chapter,
@@ -261,10 +279,11 @@ slide in from their own side (`useEntrance`, `lib/turn.ts`), each tab's icon act
 new highlight is drawn on, and confessing throws petals (`lib/celebrate.ts`). Nothing moves by
 itself apart from the streak's fire. All of it stops when the device asks for reduced motion.
 
-The garden is at the foot of the home page: a flower for every day confessed, in a colour for what
-that day was about. It's morning there in the light and night in the dark. Flowers grow when
-they're watered and close overnight, and none of them ever wilts. `lib/garden/scene.ts` only draws
-while something is moving and the garden is on screen.
+The garden is a small bed at the foot of the home page: a flower for every day confessed, its kind
+and colour chosen by what that day was about. It's drawn as simply as the faces are, and kept small:
+it's there to make someone smile, not to fill the page. Flowers grow when they're watered, close
+overnight, and none of them ever wilts. `lib/garden/scene.ts` only draws while something is moving
+and the garden is on screen.
 
 A streak counts the days confessed in a row, from `confessed_days` alone, so it's the same
 on every synced device. It's there to encourage: today can't break it while it's still
@@ -277,8 +296,19 @@ some is saved, or when it covers a day.
 Whatever floats is glass: the bars, menus and dialogs. The page itself never is,
 because people read aloud from it. `Glass` bends what's behind it at its edges. Only Chromium can
 do that to the page itself. Safari can only bend what's inside an element, so there the bar holds a
-copy of `#page`, kept over the real one as it scrolls (`lib/mirror.ts`). In Firefox, and on phones
-with little memory, it's frosted. Test changes to it in both engines. It turns solid when the device asks for less transparency. Text on glass
+copy of what's near it in `#page`, kept over the real one as it scrolls (`lib/mirror.ts`). In
+Firefox, and on phones with very little memory, it's frosted. It turns solid when the device asks
+for less transparency.
+
+Safari has rules of its own, and breaking any of them only shows on a real iPhone or at three
+pixels to the point, where the copy is left unbent or not drawn at all:
+
+- Nothing in the copy may have a graphics layer: no `will-change`, 3D, animation, sticky or fixed.
+- Nothing in it may reach far from the bar, seen or not, since Safari filters all of it.
+- The lens is drawn beside the copy, and not given to the filter as a picture.
+- It's bent at a third of the size and drawn large, or scrolling stutters.
+
+Test changes to it in both engines, at `deviceScaleFactor: 3`, on a long psalm. Text on glass
 uses the full ink colour, so that it stays readable over anything.
 
 Toasts aren't glass. Like the island on an iPhone, each is a pill of solid ink that opens

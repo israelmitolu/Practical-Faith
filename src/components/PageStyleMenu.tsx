@@ -1,7 +1,7 @@
-import { Segments, Stepper, Switch } from "@/components/ui/choice";
+import { Segments, SizeSlider, Switch } from "@/components/ui/choice";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { LEADINGS, PAGE_SIZES, type PageStyle } from "@/lib/display";
+import { LEADINGS, PAGE_RANGE, type PageStyle } from "@/lib/display";
 
 /** How the page of the Bible is set, for reading it comfortably. */
 export const PageStyleMenu = ({
@@ -22,14 +22,12 @@ export const PageStyleMenu = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <span>Text size</span>
-          <Stepper
-            label="Text size"
-            sizes={PAGE_SIZES}
-            value={style.size}
-            onChange={(size) => set({ size })}
-          />
+        <div>
+          <p className="flex justify-between gap-4">
+            Text size
+            <span className="tabular-nums text-muted-foreground">{Math.round(style.size * 100)}%</span>
+          </p>
+          <SizeSlider label="Text size" range={PAGE_RANGE} value={style.size} onChange={(size) => set({ size })} />
         </div>
         <Segments
           label="Letters"

@@ -22,7 +22,10 @@
  * what someone highlights themselves.
  */
 @layer base {
-  :root {
+  /* The bar at the bottom can be dark over a page that's light, and the copy of the page that
+     Safari shows in it is still light. */
+  :root,
+  html:not(.dark) [data-copy] {
     color-scheme: light;
 
     --background: 255 255 255;
@@ -38,6 +41,7 @@
     --destructive: 176 38 30;
     --heart: 206 38 84;
     --gold: 163 101 16;
+    --glow: 0.86;
     --radius: 0.75rem;
 
     --ink-yellow: #ffe68f;
@@ -46,16 +50,12 @@
     --ink-pink: #fbcddc;
     --ink-orange: #ffd6a8;
 
-    /* The garden, in the morning. */
-    --garden-sky: 205 232 236;
-    --garden-sun: 255 214 110;
-    --garden-far: 190 222 201;
-    --garden-near: 150 201 171;
-    --garden-ground: 27 94 69;
-    --garden-stem: 41 115 82;
-    --garden-leaf: 84 168 119;
-    --garden-leaf-deep: 52 134 92;
-    --garden-water: 52 140 210;
+    --garden-bed: 234 241 235;
+    --garden-ground: 176 205 184;
+    --garden-stem: 62 124 92;
+    --garden-leaf: 116 176 138;
+    --garden-leaf-deep: 78 145 106;
+    --garden-water: 84 150 204;
 
     --glass: 250 252 250;
     --glass-light: 255 255 255;
@@ -84,6 +84,7 @@
     --destructive: 255 160 147;
     --heart: 255 128 160;
     --gold: 236 184 82;
+    --glow: 0.31;
 
     --ink-yellow: #5c4a0c;
     --ink-green: #1f5233;
@@ -91,16 +92,12 @@
     --ink-pink: #6d2a49;
     --ink-orange: #6c4013;
 
-    /* And at night. */
-    --garden-sky: 22 48 58;
-    --garden-sun: 246 236 205;
-    --garden-far: 23 56 50;
-    --garden-near: 30 73 60;
-    --garden-ground: 9 34 26;
-    --garden-stem: 92 160 124;
-    --garden-leaf: 84 160 119;
-    --garden-leaf-deep: 56 122 90;
-    --garden-water: 138 204 244;
+    --garden-bed: 24 34 30;
+    --garden-ground: 44 70 58;
+    --garden-stem: 104 158 128;
+    --garden-leaf: 92 152 118;
+    --garden-leaf-deep: 66 120 92;
+    --garden-water: 138 190 226;
 
     --glass: 32 41 37;
     --glass-light: 226 240 232;
@@ -198,6 +195,24 @@
     @apply rounded-sm underline decoration-input underline-offset-4 hover:decoration-foreground;
   }
 
+  /* Doodles, if they've been chosen in Settings: headings in handwriting, which only comes in one
+     weight. A font chosen because it's easier to read still wins. */
+  [data-doodles]:not([data-font="clear"], [data-font="dyslexic"]) :is(.hand, .heading, .title) {
+    font-family: "Mynerve", var(--font-app), cursive;
+    font-weight: 400;
+    letter-spacing: 0;
+    /* As thick as the pen that draws the faces. */
+    -webkit-text-stroke: 0.022em currentColor;
+  }
+
+  .doodle {
+    --mark: var(--on-light);
+  }
+
+  .dark .doodle {
+    --mark: var(--on-dark);
+  }
+
   /*
    * Glass, for what floats over the page and never for the page itself: bars, menus,
    * dialogs and toasts. Light catches its rim at the top left and bottom right.
@@ -248,8 +263,9 @@
       linear-gradient(#000 0 0);
   }
 
-  /* Safari's copy of the page, which is only there to be seen through the glass. Nothing in it
-     gets a layer of its own, which the lens would miss. */
+  /* Safari's copy of the page, which is only there to be seen through the glass. Safari skips
+     anything in it that has a graphics layer of its own, so nothing here may have one: no
+     will-change, animation, sticky or 3D. See mirror.ts for canvases. */
   [data-copy] :is([class*="overflow-x-auto"], .strip) {
     overflow: hidden !important;
   }
@@ -261,10 +277,21 @@
     animation: none !important;
     transition: none !important;
     view-transition-name: none !important;
+    transform-style: flat !important;
+    backface-visibility: visible !important;
+  }
+
+  [data-copy] .letter {
+    transform: none !important;
+  }
+
+  [data-copy] .sticky {
+    position: relative !important;
+    inset: auto !important;
   }
 
   [data-copy] .fixed {
-    display: none;
+    display: none !important;
   }
 
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -273,6 +300,39 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+
+  /* While the drop is coming away from the bar, or going back, it's water and not yet glass. */
+  .phone-water {
+    visibility: hidden;
+  }
+
+  [data-moving="true"] > .phone-water {
+    visibility: visible;
+  }
+
+  /* Not faded, since glass that's partly see-through can't see what's behind it. */
+  [data-moving="true"] .phone-glass {
+    visibility: hidden;
+  }
+
+  .phone-water-rim {
+    fill: none;
+    stroke: rgb(var(--glass-edge) / 0.2);
+  }
+
+  .dark .phone-water-rim {
+    stroke: rgb(var(--glass-light) / 0.24);
+  }
+
+  .phone-water-shade {
+    fill: rgb(var(--glass-edge) / 0.16);
+  }
+
+  .phone-pen {
+    opacity: var(--pen, 0);
+    scale: calc(0.5 + 0.5 * var(--pen, 0));
+    rotate: calc((1 - var(--pen, 0)) * -40deg);
   }
 
   /* Put away while there's something to do with the verses that are picked. */
@@ -391,19 +451,175 @@
         settle 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
         sink linear both;
       animation-timeline: auto, scroll(root);
-      animation-range: normal, 0 100vh;
-    }
-
-    .garden-hill {
-      animation: drift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 60%;
+      animation-range: normal, 0 90vh;
     }
 
     .read-so-far {
       display: block;
       animation: read linear both;
       animation-timeline: scroll(root);
+    }
+  }
+
+  /* A feeling acts itself out when it's pressed or pointed at, and once as its page opens. */
+  .face :is(.face-head, .face-extra, .face-spin) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .face-head {
+    animation: var(--acting, none);
+  }
+
+  [data-mood="joyful"] {
+    --act: face-bounce 520ms ease-in-out 2;
+    --act-extra: none;
+  }
+  [data-mood="peaceful"] {
+    --act: face-breathe 2400ms ease-in-out;
+  }
+  [data-mood="anxious"] {
+    --act: face-jitter 140ms linear 6;
+    --act-extra: face-fall 1100ms ease-in;
+  }
+  [data-mood="fearful"] {
+    --act: face-shrink-back 900ms ease-out;
+  }
+  [data-mood="sad"] {
+    --act: face-droop 1200ms ease-in-out;
+    --act-extra: face-fall 1100ms ease-in;
+  }
+  [data-mood="hopeful"] {
+    --act: face-look-up 1100ms ease-in-out;
+    --act-extra: face-pop 700ms ease-out;
+  }
+  [data-mood="grateful"] {
+    --act: face-sway 1000ms ease-in-out;
+    --act-extra: face-pop 700ms ease-out;
+  }
+  [data-mood="discouraged"] {
+    --act: face-sigh 1500ms ease-in-out;
+  }
+  [data-mood="overwhelmed"] {
+    --act: face-wobble 1100ms ease-in-out;
+  }
+
+  :is([data-mood="joyful"], [data-mood="discouraged"]) .face-head {
+    transform-origin: bottom;
+  }
+
+  .face-acting,
+  .group:is(:hover, :focus-visible, :active) .face {
+    --acting: var(--act);
+  }
+
+  .face-acting .face-extra,
+  .group:is(:hover, :focus-visible, :active) .face-extra {
+    animation: var(--act-extra, none);
+  }
+
+  .face-acting .face-spin,
+  .group:is(:hover, :focus-visible, :active) .face-spin {
+    animation: spin 1100ms ease-in-out;
+  }
+
+  /* The greeting at the new year. Each letter turns over into the one that takes its place. */
+  .turning {
+    perspective: 400px;
+  }
+
+  .turning .letter {
+    display: inline-block;
+    transform-origin: 50% 50% -0.5em;
+    transition:
+      transform 520ms calc(var(--nth) * 22ms) cubic-bezier(0.3, 1.25, 0.45, 1),
+      opacity 200ms calc(var(--nth) * 22ms) ease-out;
+  }
+
+  .turning[data-shown="false"] {
+    pointer-events: none;
+  }
+
+  .turning[data-shown="false"] .letter {
+    transform: translateY(0.55em) rotateX(-92deg);
+    opacity: 0;
+  }
+
+  .wishing .turning[data-shown="true"] .letter {
+    animation: letter-in 620ms calc(150ms + var(--nth) * 26ms) cubic-bezier(0.3, 1.4, 0.45, 1) backwards;
+  }
+
+  .popper {
+    display: inline-block;
+    font-size: 0.9em;
+  }
+
+  .wishing [data-shown="true"] .popper {
+    animation: popper 900ms 640ms ease-out;
+    transform-origin: 20% 90%;
+  }
+
+  /*
+   * The day's colours, from the top of the screen to the foot of the week. --at is how far back
+   * it's been swiped, in days, and --day is which day something belongs to.
+   */
+  .hero {
+    --at: 0;
+    --muted-foreground: 62 73 67;
+  }
+
+  .dark .hero {
+    --muted-foreground: 198 207 202;
+  }
+
+  .hero-glow {
+    position: absolute;
+    z-index: -10;
+    top: calc(-1 * var(--header));
+    bottom: -1.5rem;
+    left: 50%;
+    width: 100vw;
+    margin-left: -50vw;
+  }
+
+  .hero-glow > * {
+    position: absolute;
+    inset: 0;
+    opacity: clamp(0, var(--at) - var(--day) + 1, 1);
+  }
+
+  .hero-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(var(--background) / 0) 45%, rgb(var(--background)));
+  }
+
+  /* Every card is as tall as the longest of the week, which has to fit a short phone too. */
+  @media (max-width: 767px) and (max-height: 720px) {
+    .hero {
+      --fit-short: 0.84;
+    }
+
+    .day-card {
+      padding-block: 1.25rem;
+    }
+  }
+
+  /* A card comes forward as it arrives, and its picture moves a little less than it does. */
+  .day-card {
+    --off: calc(var(--at) - var(--day));
+    scale: calc(1 - 0.07 * min(1, max(var(--off), -1 * var(--off))));
+  }
+
+  .day-card > .hero-picture {
+    translate: calc(clamp(-1, var(--off), 1) * -6%);
+  }
+
+  @media (min-width: 768px) {
+    .hero-glow {
+      top: calc(-1 * var(--header) - 1rem);
+      bottom: -5rem;
     }
   }
 
@@ -453,26 +669,12 @@
     animation: spark 1800ms ease-out infinite;
   }
 
-  .garden-sky {
-    background: linear-gradient(rgb(var(--background)), rgb(var(--garden-sky)) 78%);
-  }
-
-  .garden-sun {
-    background: rgb(var(--garden-sun));
-    box-shadow:
-      0 0 0 14px rgb(var(--garden-sun) / 0.22),
-      0 0 60px 20px rgb(var(--garden-sun) / 0.35);
-  }
-
-  .dark .garden-sun {
-    box-shadow: 0 0 50px 10px rgb(var(--garden-sun) / 0.2);
-  }
-
   /* Where someone writes. */
   .writing {
     @apply font-scripture;
     padding: 0.75rem 1rem;
-    font-size: 1.25rem;
+    /* An iPhone zooms in on anything smaller than this to type in. */
+    font-size: max(16px, 1.25rem);
     line-height: 1.6;
   }
 
@@ -489,11 +691,14 @@
     text-wrap: balance;
   }
 
+  /* It reaches a little past the words with a shadow, which takes up no room as padding would. */
   .marked {
     border-radius: 0.15em;
     background: var(--ink, var(--ink-yellow));
-    padding: 0.08em 0.1em;
-    margin-inline: -0.1em;
+    padding-block: 0.08em;
+    box-shadow:
+      0.1em 0 0 var(--ink, var(--ink-yellow)),
+      -0.1em 0 0 var(--ink, var(--ink-yellow));
     color: inherit;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
@@ -512,10 +717,62 @@
    */
   .scripture {
     font-family: var(--page-font, var(--font-scripture)), Georgia, serif;
-    font-size: calc(1.25rem * var(--page-size, 1));
+    font-size: max(11px, calc(1.25rem * var(--page-size, 1)));
     line-height: var(--page-leading, 1.75);
     text-wrap: pretty;
     hanging-punctuation: first;
+  }
+
+  /* A size to slide. What's been passed is green, and the knob is big enough for a thumb. */
+  .slider {
+    height: 2.75rem;
+    appearance: none;
+    cursor: pointer;
+    background: transparent;
+    border-radius: 9999px;
+    touch-action: pan-y;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(rgb(var(--primary)), rgb(var(--primary))) no-repeat 0 0 /
+      calc(13px + (100% - 26px) * var(--at)) 100% rgb(var(--foreground) / 0.14);
+  }
+
+  .slider::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(var(--foreground) / 0.14);
+  }
+
+  .slider::-moz-range-progress {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(var(--primary));
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.14),
+      0 2px 8px rgb(0 0 0 / 0.24);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.14),
+      0 2px 8px rgb(0 0 0 / 0.24);
   }
 
   /* The browser's own clears the field, in blue. */
@@ -533,15 +790,21 @@
     cursor: pointer;
   }
 
+  /* Rounding every line's ends makes Safari break the lines in other places, so the page would
+     jump whenever a verse was highlighted. Here only the first and the last are. */
+  .scripture .marked {
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
+  }
+
   .scripture .verse[data-picked="true"] {
     text-decoration: underline dotted rgb(var(--foreground) / 0.75) 2px;
     text-underline-offset: 0.28em;
   }
 
   .scripture sup {
-    position: relative;
-    top: -0.42em;
-    vertical-align: baseline;
+    position: static;
+    vertical-align: 0.42em;
     line-height: 0;
     font-family: var(--font-app), system-ui, sans-serif;
     font-size: 0.6em;
@@ -612,6 +875,7 @@
 @keyframes marking {
   from {
     background-size: 0% 100%;
+    box-shadow: none;
   }
 }
 @keyframes pop-in {
@@ -632,12 +896,7 @@
 }
 @keyframes sink {
   to {
-    transform: translateY(20%);
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateY(var(--drift));
+    transform: translateY(12%);
   }
 }
 @keyframes read {
@@ -737,6 +996,125 @@
     opacity: 1;
   }
 }
+@keyframes face-bounce {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.08, 0.9);
+  }
+  50% {
+    transform: translateY(-16%) scale(0.97, 1.04);
+  }
+}
+@keyframes face-breathe {
+  50% {
+    transform: scale(1.09);
+  }
+}
+@keyframes face-jitter {
+  25% {
+    transform: translate(-2%, 1%) rotate(-1.5deg);
+  }
+  75% {
+    transform: translate(2%, -1%) rotate(1.5deg);
+  }
+}
+@keyframes face-shrink-back {
+  18% {
+    transform: scale(0.82) rotate(-4deg);
+  }
+  26%,
+  42%,
+  58% {
+    transform: scale(0.82) translateX(-2%);
+  }
+  34%,
+  50%,
+  66% {
+    transform: scale(0.82) translateX(2%);
+  }
+}
+@keyframes face-droop {
+  50% {
+    transform: translateY(4%) rotate(-7deg);
+  }
+}
+@keyframes face-look-up {
+  45% {
+    transform: translateY(-7%) rotate(6deg);
+  }
+}
+@keyframes face-sway {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes face-sigh {
+  35% {
+    transform: scale(1, 1.06);
+  }
+  70% {
+    transform: scale(1.05, 0.88);
+  }
+}
+@keyframes face-wobble {
+  20% {
+    transform: rotate(-7deg) scale(1.03, 0.97);
+  }
+  45% {
+    transform: rotate(6deg) scale(0.97, 1.03);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes face-fall {
+  60% {
+    transform: translateY(90%);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(130%);
+    opacity: 0;
+  }
+  81% {
+    transform: translateY(-20%) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes face-pop {
+  30% {
+    transform: scale(0.4);
+  }
+  65% {
+    transform: scale(1.35) rotate(8deg);
+  }
+}
+@keyframes letter-in {
+  from {
+    transform: translateY(0.7em) rotateX(-92deg);
+    opacity: 0;
+  }
+}
+@keyframes popper {
+  12% {
+    transform: scale(0.75) rotate(14deg);
+  }
+  30% {
+    transform: scale(1.45) rotate(-16deg);
+  }
+  55% {
+    transform: scale(0.95) rotate(8deg);
+  }
+  78% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+}
 @keyframes count-roll {
   from {
     transform: translateY(55%);
@@ -785,10 +1163,10 @@
   .count-roll,
   .spoken > span,
   .marking,
+  .face *,
   .pop-in,
   .arrive,
   .hero-picture,
-  .garden-hill,
   .tabs-rise,
   .act-hop,
   .act-needle > path,
@@ -808,6 +1186,12 @@
   .tab-pill,
   .pill-run {
     transition: none;
+  }
+
+  .day-card,
+  .day-card > .hero-picture {
+    scale: none;
+    translate: none;
   }
 }
 

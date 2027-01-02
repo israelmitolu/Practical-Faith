@@ -101,7 +101,7 @@ export default defineConfig({
             sizes: "1280x800",
             type: "image/png",
             form_factor: "wide",
-            label: "Explore by mood and category",
+            label: "Today's confession, and the last week",
           },
         ],
       },

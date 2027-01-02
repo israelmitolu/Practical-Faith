@@ -15,8 +15,8 @@ import { hasNews } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
-  /** On a phone, the home page starts with a picture that goes up behind this. */
-  overPicture: boolean;
+  /** The home page starts with the day's colours, which go up behind this. */
+  overColour: boolean;
   /** The Bible has a bar of its own on a phone. */
   reading: boolean;
   profile: Profile;
@@ -24,7 +24,7 @@ interface HeaderProps {
   onWrite: () => void;
 }
 
-export const Header = ({ overPicture, reading, profile, onSignIn, onWrite }: HeaderProps) => {
+export const Header = ({ overColour, reading, profile, onSignIn, onWrite }: HeaderProps) => {
   const { email } = useAccount();
   const news = hasNews(useOwnPosts());
   const { scrolled, down } = useScrollState();
@@ -36,12 +36,10 @@ export const Header = ({ overPicture, reading, profile, onSignIn, onWrite }: Hea
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 h-[--header] pt-[env(safe-area-inset-top)] transition-[transform,background-color,color] duration-300 ease-out motion-reduce:transition-none",
+        "sticky top-0 z-40 h-[--header] pt-[env(safe-area-inset-top)] transition-[transform,background-color] duration-300 ease-out motion-reduce:transition-none",
         // Out of the way while reading on a phone. Back as soon as they turn around.
         down && "max-md:[&:not(:focus-within)]:-translate-y-full",
-        overPicture && !scrolled
-          ? "max-md:text-white max-md:[--gold:236_184_82] md:bg-background/95"
-          : "bg-background/90 backdrop-blur-xl",
+        (!overColour || scrolled) && "bg-background/90 backdrop-blur-xl",
         reading && "max-md:hidden"
       )}
     >

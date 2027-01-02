@@ -2,9 +2,9 @@ import { useSyncExternalStore } from "react";
 import { readSetting, writeSetting } from "./storage";
 
 /*
- * How the whole app looks to someone: its letters and their size. Chosen in Settings, and kept
- * on the device, since a phone and a computer want different things. index.html sets both
- * before the first paint, from the same two keys.
+ * How the whole app looks to someone: its letters, their size, and whether it's drawn on by
+ * hand. Chosen in Settings, and kept on the device, since a phone and a computer want different
+ * things. index.html sets them all before the first paint, from the same keys.
  */
 
 export const APP_FONTS = [
@@ -16,28 +16,36 @@ export const APP_FONTS = [
 ] as const;
 
 /** A share of the usual size. Everything grows with it, since sizes are in rem. */
-export const TEXT_SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.45] as const;
+export const TEXT_RANGE = [0.75, 1.5] as const;
 const USUAL = 1;
+
+/** What was saved, if it's a size at all, brought inside the range. */
+export const sizeIn = ([min, max]: readonly [number, number], saved: unknown) => {
+  const size = Number(saved);
+  return size > 0 ? Math.min(max, Math.max(min, Math.round(size * 20) / 20)) : USUAL;
+};
 
 export type AppFont = (typeof APP_FONTS)[number]["id"];
 
 export interface Display {
   font: AppFont;
   size: number;
+  /** Headings in handwriting, and faces and days drawn with a pen. */
+  doodles: boolean;
 }
 
-const read = (): Display => {
-  const size = Number(readSetting("textSize"));
-  return {
-    font: APP_FONTS.find(({ id }) => id === readSetting("font"))?.id ?? "",
-    size: (TEXT_SIZES as readonly number[]).includes(size) ? size : USUAL,
-  };
-};
+const read = (): Display => ({
+  font: APP_FONTS.find(({ id }) => id === readSetting("font"))?.id ?? "",
+  size: sizeIn(TEXT_RANGE, readSetting("textSize")),
+  doodles: readSetting("doodles") === "on",
+});
 
-const show = ({ font, size }: Display) => {
+const show = ({ font, size, doodles }: Display) => {
   const { dataset, style } = document.documentElement;
   if (font) dataset.font = font;
   else delete dataset.font;
+  if (doodles) dataset.doodles = "on";
+  else delete dataset.doodles;
   if (size === USUAL) style.removeProperty("--text-size");
   else style.setProperty("--text-size", String(size));
 };
@@ -51,6 +59,7 @@ export const setDisplay = (change: Partial<Display>) => {
   display = { ...get(), ...change };
   writeSetting("font", display.font);
   writeSetting("textSize", display.size === USUAL ? "" : String(display.size));
+  writeSetting("doodles", display.doodles ? "on" : "");
   show(display);
   listeners.forEach((listener) => listener());
 };
@@ -65,7 +74,7 @@ export const useDisplay = () =>
  * How a page of the Bible is set, chosen from the Aa button in the reader.
  */
 
-export const PAGE_SIZES = [0.85, 0.925, 1, 1.1, 1.2, 1.35, 1.5] as const;
+export const PAGE_RANGE = [0.6, 2] as const;
 export const LEADINGS = [
   { id: 1.55, label: "Tight" },
   { id: 1.75, label: "Normal" },
@@ -91,7 +100,7 @@ export const readPageStyle = (): PageStyle => {
     const flag = (key: "sans" | "listed" | "extras") =>
       typeof saved[key] === "boolean" ? saved[key] : USUAL_PAGE[key];
     return {
-      size: (PAGE_SIZES as readonly number[]).includes(saved.size ?? 0) ? saved.size! : 1,
+      size: sizeIn(PAGE_RANGE, saved.size),
       leading: LEADINGS.find(({ id }) => id === saved.leading)?.id ?? USUAL_PAGE.leading,
       sans: flag("sans"),
       listed: flag("listed"),

@@ -60,14 +60,15 @@ export const lensImage = (lens: Lens, margin: number) => {
 /**
  * How this browser can do it: to what's `behind` the glass, to a `copy` of it, or not at all.
  * Safari says it supports the first and then draws nothing, so this asks which engine it is,
- * from things that stay true when a browser is pretending to be a phone. Only Chromium gives
- * its memory, and phones short on that get the frosted kind, to keep scrolling smooth.
+ * from things that stay true when a browser is pretending to be a phone. Chromium also gives
+ * its memory, except to pages that aren't secure, and phones very short on that get the frosted
+ * kind, to keep scrolling smooth.
  */
 export const howToBend = (): "behind" | "copy" | null => {
   if (matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) {
     return null;
   }
   const { deviceMemory, vendor } = navigator as Navigator & { deviceMemory?: number };
-  if (deviceMemory) return deviceMemory >= 4 ? "behind" : null;
+  if (vendor.startsWith("Google")) return (deviceMemory ?? 8) >= 2 ? "behind" : null;
   return vendor.startsWith("Apple") ? "copy" : null;
 };

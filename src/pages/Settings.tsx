@@ -2,14 +2,15 @@ import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AccountSection } from "@/components/AccountSection";
+import { MoodFace } from "@/components/MoodFace";
 import { PageHeader } from "@/components/PageHeader";
 import { ThemeChoice } from "@/components/ThemeChoice";
 import { Button } from "@/components/ui/button";
-import { Stepper } from "@/components/ui/choice";
+import { SizeSlider, Switch } from "@/components/ui/choice";
 import { useApp } from "@/hooks/use-app";
 import { useInstall } from "@/hooks/use-install";
 import { useTitle } from "@/hooks/use-title";
-import { APP_FONTS, setDisplay, TEXT_SIZES, useDisplay } from "@/lib/display";
+import { APP_FONTS, setDisplay, TEXT_RANGE, useDisplay } from "@/lib/display";
 import { readSetting } from "@/lib/storage";
 import { checkForUpdate } from "@/lib/update";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,58 @@ const Row = ({ label, about, children }: { label: string; about?: string; childr
     {children}
   </div>
 );
+
+/**
+ * The app changes once the slider's let go, or it would move out from under the finger. Until
+ * then there's a line that shows what it'll be.
+ */
+const TextSize = () => {
+  const { size } = useDisplay();
+  const [sliding, setSliding] = useState<number | null>(null);
+  const value = sliding ?? size;
+  return (
+    <div className="py-4">
+      <p className="flex justify-between gap-4 font-medium">
+        Text size
+        <span className="font-normal tabular-nums text-muted-foreground">{Math.round(value * 100)}%</span>
+      </p>
+      <div className="flex h-16 items-center overflow-hidden">
+        <p
+          aria-hidden="true"
+          className="whitespace-nowrap font-scripture leading-none"
+          style={{ fontSize: `calc(20px * ${value} * var(--font-scale, 1))` }}
+        >
+          The Lord is my shepherd
+        </p>
+      </div>
+      <SizeSlider
+        label="Text size"
+        range={TEXT_RANGE}
+        value={value}
+        onChange={setSliding}
+        onDone={(next) => {
+          setSliding(null);
+          setDisplay({ size: next });
+        }}
+      />
+    </div>
+  );
+};
+
+const Doodles = () => {
+  const { doodles } = useDisplay();
+  return (
+    <div className="flex items-center gap-4 py-3">
+      <MoodFace mood="joyful" className="w-11 shrink-0" />
+      <Switch
+        label="Doodles"
+        about="Handwritten headings, drawn faces and scribbled days"
+        on={doodles}
+        onChange={(on) => setDisplay({ doodles: on })}
+      />
+    </div>
+  );
+};
 
 /** What each font looks like is how it's chosen. */
 const Fonts = () => {
@@ -102,7 +155,6 @@ const Settings = () => {
   useTitle("Settings");
   const { openReminder, hasReminder, openFeedback } = useApp();
   const { can, ready, offer } = useInstall();
-  const { size } = useDisplay();
   const reminder = readSetting("reminder");
 
   return (
@@ -114,14 +166,8 @@ const Settings = () => {
             <p className="font-medium">Theme</p>
             <ThemeChoice />
           </div>
-          <Row label="Text size" about="Everywhere in the app">
-            <Stepper
-              label="Text size"
-              sizes={TEXT_SIZES}
-              value={size}
-              onChange={(next) => setDisplay({ size: next })}
-            />
-          </Row>
+          <Doodles />
+          <TextSize />
           <Fonts />
         </Section>
 

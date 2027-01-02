@@ -12,6 +12,8 @@ const LEAVES = ["#3f9b6f", "#7cc49d"];
 /** On a 24 by 24 grid. */
 const PETAL = "M12 22C3 17 2 7 8.5 3 10.5 1.8 11.5 2.8 12 3.8 12.5 2.8 13.5 1.8 15.5 3 22 7 21 17 12 22Z";
 const LEAF = "M3 21C2 10 9 3 21 3 21 15 14 22 3 21Z";
+const PAPER = "M8 2h8v20H8z";
+const DOT = "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z";
 const HEART = "M12 21C5.5 16.5 2 12.7 2 8.4 2 5.2 4.4 3 7.2 3 9.2 3 11 4.1 12 5.9 13 4.1 14.8 3 16.8 3 19.6 3 22 5.2 22 8.4 22 12.7 18.5 16.5 12 21Z";
 const HEARTS = ["#ff6f93", "#ffa3bd", "#ce2654"];
 
@@ -99,6 +101,22 @@ export const celebrate = (at: Point, much = false) => {
     sway: 26,
   });
 };
+
+/** Paper from a party popper, for the new year. */
+export const party = (at: Point) =>
+  toss(at, {
+    count: 46,
+    pick: (i) => ({
+      d: i % 5 === 2 ? DOT : i % 5 === 4 ? PETAL : PAPER,
+      colour: [...PETALS, LEAVES[1]][i % (PETALS.length + 1)],
+    }),
+    size: [8, 17],
+    across: Math.min(560, innerWidth * 1.1),
+    up: [120, 420],
+    seconds: [1.8, 2.9],
+    gravity: 210,
+    sway: 30,
+  });
 
 /** A few small hearts out of a heart button. */
 export const heartBurst = (at: Point) => {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Greeting } from "@/components/Greeting";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { MoodLinks } from "@/components/MoodLinks";
 import { TodaysConfession } from "@/components/TodaysConfession";
@@ -10,10 +11,10 @@ import { useToday } from "@/hooks/use-today";
 import { useTitle } from "@/hooks/use-title";
 import { addressOf, nameOf, parseReference } from "@/lib/bible";
 import { fromDayKey } from "@/lib/date";
-import { specialDay } from "@/lib/special-days";
+import { isNewYear, specialDay } from "@/lib/special-days";
 import { readSetting } from "@/lib/storage";
 
-const greeting = () => {
+const timeOfDay = () => {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
@@ -44,15 +45,15 @@ const Home = () => {
   useTitle();
   const today = useToday();
   const { profile } = useApp();
-  const special = specialDay(fromDayKey(today));
+  const date = fromDayKey(today);
 
   return (
     <div className="space-y-14 md:space-y-24">
       <TodaysConfession
         key={today}
         today={today}
-        greeting={(special?.greeting ?? greeting()) + (profile.name && `, ${profile.name}`)}
-        note={special?.note}
+        greeting={<Greeting usual={timeOfDay()} name={profile.name} newYear={isNewYear(date)} />}
+        note={specialDay(date)?.note}
       />
 
       <YearWord on="home" />

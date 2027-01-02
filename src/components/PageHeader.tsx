@@ -6,12 +6,14 @@ interface PageHeaderProps {
   title: ReactNode;
   /** The address of a picture for the title to sit on. */
   picture?: string;
+  /** Something small to go before the title. */
+  mark?: ReactNode;
   backTo?: { href: string; label: string };
   /** Something to do, across from the title. */
   action?: ReactNode;
 }
 
-export const PageHeader = ({ title, picture, backTo, action }: PageHeaderProps) => (
+export const PageHeader = ({ title, picture, mark, backTo, action }: PageHeaderProps) => (
   <div className="mb-7 md:mb-10">
     {backTo && (
       <Link
@@ -35,7 +37,14 @@ export const PageHeader = ({ title, picture, backTo, action }: PageHeaderProps) 
       </div>
     ) : (
       <div className="flex items-center justify-between gap-4">
-        <h1 className="title text-balance">{title}</h1>
+        <div className="flex min-w-0 items-center gap-4">
+          {mark && (
+            <div className="shrink-0" style={{ viewTransitionName: "page-mark" }}>
+              {mark}
+            </div>
+          )}
+          <h1 className="title min-w-0 text-balance">{title}</h1>
+        </div>
         {action}
       </div>
     )}

@@ -15,7 +15,7 @@ export interface Plot {
 }
 
 /** Distance between plants, in pixels. */
-const SPACING = 38;
+const SPACING = 29;
 
 export const roomFor = (width: number) => Math.max(3, Math.floor(width / SPACING));
 

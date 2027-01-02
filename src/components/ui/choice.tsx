@@ -1,9 +1,8 @@
-import { useId, type ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/* Small ways of choosing: one of a few, on or off, and a step more or less. */
+/* Small ways of choosing: one of a few, on or off, and how large. */
 
 export const Segments = <Value extends string | number>({
   label,
@@ -51,10 +50,12 @@ export const Segments = <Value extends string | number>({
 
 export const Switch = ({
   label,
+  about,
   on,
   onChange,
 }: {
   label: string;
+  about?: string;
   on: boolean;
   onChange: (on: boolean) => void;
 }) => (
@@ -65,7 +66,14 @@ export const Switch = ({
     onClick={() => onChange(!on)}
     className="flex min-h-11 w-full items-center justify-between gap-4 rounded-lg text-left"
   >
-    {label}
+    {about ? (
+      <span className="min-w-0">
+        <span className="block font-medium">{label}</span>
+        <span className="block text-sm text-muted-foreground">{about}</span>
+      </span>
+    ) : (
+      label
+    )}
     <span
       aria-hidden="true"
       className={cn(
@@ -83,43 +91,81 @@ export const Switch = ({
   </button>
 );
 
-/** One step smaller or larger through a list of sizes. */
-export const Stepper = ({
+/** How far one press of a button goes, and one notch of the slider. */
+const STEP = 0.05;
+const notch = (size: number) => Math.round(size / STEP) * STEP;
+
+/**
+ * A size, from small to large, to slide or to press a step at a time. `onChange` hears every
+ * notch as it's slid, and `onDone` the one it's left at.
+ */
+export const SizeSlider = ({
   label,
-  sizes,
+  range: [min, max],
   value,
   onChange,
+  onDone,
 }: {
   label: string;
-  sizes: readonly number[];
+  range: readonly [number, number];
   value: number;
-  onChange: (value: number) => void;
+  onChange?: (value: number) => void;
+  onDone?: (value: number) => void;
 }) => {
-  const at = Math.max(0, sizes.indexOf(value));
+  const slider = useRef<HTMLInputElement>(null);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+  // React's own onChange is every notch. The browser's is when it's let go.
+  useEffect(() => {
+    const input = slider.current!;
+    const settle = () => done.current?.(notch(Number(input.value)));
+    input.addEventListener("change", settle);
+    return () => input.removeEventListener("change", settle);
+  }, []);
+  const step = (by: number) => {
+    const next = Math.min(max, Math.max(min, notch(value + by)));
+    onChange?.(next);
+    onDone?.(next);
+  };
+  const percent = `${Math.round(value * 100)}%`;
   return (
     <div role="group" aria-label={label} className="flex items-center gap-1">
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
         aria-label="Smaller"
         tip={false}
-        disabled={at === 0}
-        onClick={() => onChange(sizes[at - 1])}
+        disabled={value <= min + STEP / 2}
+        onClick={() => step(-STEP)}
+        className="-ml-2 shrink-0"
       >
-        <Minus />
+        <span aria-hidden="true" className="text-[15px] font-semibold">A</span>
       </Button>
-      <span aria-live="polite" className="w-14 text-center font-medium tabular-nums">
-        {Math.round(value * 100)}%
-      </span>
+      <input
+        ref={slider}
+        type="range"
+        aria-label={label}
+        aria-valuetext={percent}
+        min={min}
+        max={max}
+        step={STEP}
+        value={value}
+        onChange={(e) => onChange?.(notch(Number(e.target.value)))}
+        className="slider min-w-0 flex-1"
+        style={{ "--at": (value - min) / (max - min) } as CSSProperties}
+      />
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
         aria-label="Larger"
         tip={false}
-        disabled={at === sizes.length - 1}
-        onClick={() => onChange(sizes[at + 1])}
+        disabled={value >= max - STEP / 2}
+        onClick={() => step(STEP)}
+        className="-mr-2 shrink-0"
       >
-        <Plus />
+        <span aria-hidden="true" className="text-[25px] font-semibold leading-none">A</span>
       </Button>
     </div>
   );

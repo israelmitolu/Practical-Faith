@@ -2,15 +2,10 @@ import { useEffect, useState } from "react";
 
 /** Small movements, such as a resting thumb, don't count as scrolling. */
 const ENOUGH = 8;
-/** Until here, what fills the screen at the top is still behind the bar at the bottom. */
-const NEAR = 40;
 
-/** This close to the end, the bar at the bottom is over the last of the page. */
-const LAST = 84;
-
-/** Whether the page has left the top, how near it is to either end, and which way it last moved. */
+/** Whether the page has left the top, and which way it last moved. */
 export const useScrollState = () => {
-  const [state, setState] = useState({ scrolled: false, near: true, ending: false, down: false });
+  const [state, setState] = useState({ scrolled: false, down: false });
 
   useEffect(() => {
     let last = scrollY;
@@ -23,8 +18,8 @@ export const useScrollState = () => {
       const down = moved ? y > last : undefined;
       if (moved) last = y;
       setState((now) => {
-        const next = { scrolled, near: y <= NEAR, ending: y >= end - LAST, down: scrolled && (down ?? now.down) };
-        return next.scrolled === now.scrolled && next.near === now.near && next.ending === now.ending && next.down === now.down
+        const next = { scrolled, down: scrolled && (down ?? now.down) };
+        return next.scrolled === now.scrolled && next.down === now.down
           ? now
           : next;
       });

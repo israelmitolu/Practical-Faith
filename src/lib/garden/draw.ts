@@ -2,8 +2,8 @@ import type { Category } from "@/lib/types";
 import type { Plot } from "./plants";
 
 /*
- * The garden's flowers. Flat shapes with no outline: a petal is its own colour with a deeper
- * one inside it, so they hold up against the morning and the night behind them.
+ * The garden's flowers, drawn as simply as the faces are. Flat shapes with no outline: a petal
+ * is its own colour with a deeper one inside it.
  */
 
 /** A flower's own colour, and the deeper one in the middle of it. */
@@ -11,17 +11,29 @@ type Hue = readonly [petal: string, heart: string];
 
 /** For each topic, so a day's flower says what it was about. */
 export const HUES: Record<Category, Hue> = {
-  faith: ["#ffc93d", "#ee9a1b"],
-  peace: ["#6fb4ea", "#3d85c9"],
-  healing: ["#fff3dc", "#f2c976"],
-  protection: ["#8b93ee", "#5b62cf"],
-  prosperity: ["#ff9d4d", "#e86f22"],
-  wisdom: ["#bd8ae8", "#8f56c4"],
-  strength: ["#f4655a", "#c93a38"],
-  identity: ["#f887b4", "#dc4f89"],
-  daily: ["#ffb7a5", "#ee7f6b"],
+  faith: ["#f6c343", "#dd9420"],
+  peace: ["#82b4e0", "#4f86bd"],
+  healing: ["#f3a7b8", "#d8708a"],
+  protection: ["#8f97dc", "#636bbd"],
+  prosperity: ["#f2a25c", "#d97a30"],
+  wisdom: ["#b394d6", "#8765b2"],
+  strength: ["#e57468", "#bf4742"],
+  identity: ["#ec8db0", "#c9587f"],
+  daily: ["#f4b39a", "#db7f62"],
 };
-const WILD: Hue = ["#ffffff", "#e3e9f5"];
+const WILD: Hue = ["#ffffff", "#d5e0e4"];
+/** Which of HEADS each topic grows. */
+const KINDS: Record<Category, number> = {
+  faith: 0,
+  peace: 5,
+  healing: 2,
+  protection: 3,
+  prosperity: 4,
+  wisdom: 1,
+  strength: 4,
+  identity: 1,
+  daily: 0,
+};
 const GOLD = "#ffcf4a";
 const GOLD_DEEP = "#dd8f1e";
 
@@ -191,18 +203,18 @@ export interface Pose {
 }
 
 const heightOf = ({ seed, colour }: Plot) =>
-  colour ? 74 + vary(seed, 1) * 62 : 32 + vary(seed, 1) * 26;
+  colour ? 50 + vary(seed, 1) * 32 : 24 + vary(seed, 1) * 14;
 
 const topOf = (plot: Plot, { x, ground, grown, lean, up }: Pose) => {
-  const height = (13 + (heightOf(plot) - 13) * Math.max(0, grown)) * up;
-  const bend = (vary(plot.seed, 2) - 0.5) * 16 * clamp(grown);
+  const height = (10 + (heightOf(plot) - 10) * Math.max(0, grown)) * up;
+  const bend = (vary(plot.seed, 2) - 0.5) * 11 * clamp(grown);
   return { x: x + bend + lean, y: ground - height, height, bend };
 };
 
 /** Where its flower is, for a butterfly to land on. */
 export const perchOf = (plot: Plot, pose: Pose) => {
   const { x, y } = topOf(plot, pose);
-  return { x, y: y - (plot.colour ? 13 : 8) };
+  return { x, y: y - (plot.colour ? 10 : 6) };
 };
 
 export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
@@ -219,14 +231,14 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   });
 
   ctx.strokeStyle = palette.stem;
-  ctx.lineWidth = colour ? 3 : 2.2;
+  ctx.lineWidth = colour ? 2.3 : 1.8;
   ctx.beginPath();
   ctx.moveTo(x, ground + 2);
   ctx.quadraticCurveTo(bow.x, bow.y, top.x, top.y);
   ctx.stroke();
 
   // A sprout is two leaves at the top. As it grows they stay behind on the stem.
-  const size = (colour ? 1 : 0.66) * (0.46 + 0.54 * stage(grown, 0, 0.6)) * up;
+  const size = (colour ? 0.74 : 0.5) * (0.46 + 0.54 * stage(grown, 0, 0.6)) * up;
   [-1, 1].forEach((side) => {
     const at = along(1 - stage(grown, 0.05, 0.5) * (side === 1 ? 0.72 : 0.56));
     ctx.save();
@@ -243,8 +255,8 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   if (bud > 0) {
     const open = stage(grown, 0.66, 1);
     const over = Math.max(0, grown - 1);
-    const scale = (colour ? 1.08 : 0.5) * bud * (0.5 + 0.5 * open + over * 1.6);
-    const kind = colour ? Math.floor(vary(seed, 3) * HEADS.length) : 0;
+    const scale = (colour ? 0.78 : 0.42) * bud * (0.5 + 0.5 * open + over * 1.6);
+    const kind = colour ? KINDS[colour] : 0;
     ctx.save();
     ctx.translate(top.x, top.y);
     ctx.rotate((top.bend + lean) * 0.02);
@@ -260,7 +272,7 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
     ctx.globalAlpha = Math.sin(cheer * Math.PI);
     for (let i = 0; i < 7; i++) {
       const angle = -Math.PI / 2 + (i - 3) * 0.5 + (vary(seed, i) - 0.5) * 0.3;
-      const reach = (colour ? 20 : 13) + away * (18 + vary(seed, i + 9) * 16);
+      const reach = (colour ? 15 : 9) + away * (14 + vary(seed, i + 9) * 16);
       dot(
         pen,
         perch.x + Math.cos(angle) * reach,
@@ -273,18 +285,17 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   }
 };
 
-/** Grass along the top of the ground, in front of the stems. Made once for each size. */
-export const groundPath = (width: number, ground: number) => {
+/** A tuft of grass here and there. Made once for each size. */
+export const grassPath = (width: number, ground: number) => {
   const path = new Path2D();
-  path.rect(0, ground, width, 200);
-  for (let x = 4, i = 0; x < width; x += 9 + vary(i, 6) * 22, i++) {
+  for (let x = 12, i = 0; x < width; x += 26 + vary(i, 6) * 44, i++) {
     for (let blade = 0; blade < 3; blade++) {
-      const tall = 7 + vary(i, 7 + blade) * 12;
-      const lean = (blade - 1) * 5 + (vary(i, 12 + blade) - 0.5) * 4;
-      const at = x + blade * 3;
+      const tall = 5 + vary(i, 7 + blade) * 5;
+      const lean = (blade - 1) * 3.4;
+      const at = x + blade * 2.4;
       path.addPath(
         new Path2D(
-          `M${at - 1.8} ${ground + 1}Q${at} ${ground - tall * 0.5} ${at + lean} ${ground - tall}Q${at + 2} ${ground - tall * 0.4} ${at + 2.2} ${ground + 1}Z`
+          `M${at - 1.4} ${ground + 1}Q${at} ${ground - tall * 0.5} ${at + lean} ${ground - tall}Q${at + 1.6} ${ground - tall * 0.4} ${at + 1.8} ${ground + 1}Z`
         )
       );
     }
@@ -305,6 +316,7 @@ export const drawButterfly = (
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
+  ctx.scale(0.72, 0.72);
   [-1, 1].forEach((side) => {
     ctx.save();
     ctx.scale(side * (0.25 + 0.75 * flap), 1);
