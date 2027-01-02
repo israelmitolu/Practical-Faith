@@ -1,5 +1,6 @@
 import type { Category } from "@/lib/types";
 import type { Plot } from "./plants";
+import type { Sky } from "./sky";
 
 /*
  * The garden's flowers, drawn as simply as the faces are. Flat shapes with no outline: a petal
@@ -46,6 +47,11 @@ export interface Palette {
   grass: string;
   grassDeep: string;
   grassFar: string;
+  /** The same, when it's had no water. */
+  dry: string;
+  dryDeep: string;
+  dryFar: string;
+  dryGround: string;
   water: string;
   dark: boolean;
 }
@@ -61,6 +67,10 @@ export const readPalette = (): Palette => {
     grass: read("--garden-grass"),
     grassDeep: read("--garden-grass-deep"),
     grassFar: read("--garden-grass-far"),
+    dry: read("--garden-dry"),
+    dryDeep: read("--garden-dry-deep"),
+    dryFar: read("--garden-dry-far"),
+    dryGround: read("--garden-dry-ground"),
     water: read("--garden-water"),
     dark: document.documentElement.classList.contains("dark"),
   };
@@ -73,6 +83,21 @@ const vary = (seed: number, n: number) => {
 };
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+/** The red, green and blue of a colour written as "#f6c343" or "rgb(1 2 3)". */
+const partsOf = (colour: string) =>
+  colour[0] === "#"
+    ? [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16))
+    : (colour.match(/\d+/g) ?? []).map(Number);
+
+/** A colour some of the way from one to another. */
+export const mix = (from: string, to: string, amount: number) => {
+  if (amount <= 0) return from;
+  const other = partsOf(to);
+  return `rgb(${partsOf(from)
+    .map((part, i) => Math.round(part + (other[i] - part) * amount))
+    .join(" ")})`;
+};
 /** How far `n` is through the stretch from `a` to `b`. */
 const stage = (n: number, a: number, b: number) => clamp((n - a) / (b - a));
 
@@ -207,6 +232,9 @@ export interface Pose {
   up: number;
   /** From 1 to 0 just after it blooms. */
   cheer: number;
+  /** How dried out it is, and how far its head has dropped, from 0 to 1. */
+  dry: number;
+  nod: number;
 }
 
 /** As tall as this before any water, to be seen over the grass in front. */
@@ -214,10 +242,13 @@ const SPROUT = 24;
 const heightOf = ({ seed, colour }: Plot) =>
   colour ? 78 + vary(seed, 1) * 38 : 48 + vary(seed, 1) * 18;
 
-const topOf = (plot: Plot, { x, ground, grown, lean, up }: Pose) => {
-  const height = (SPROUT + (heightOf(plot) - SPROUT) * Math.max(0, grown)) * up;
+const topOf = (plot: Plot, { x, ground, grown, lean, up, dry, nod }: Pose) => {
+  const height = (SPROUT + (heightOf(plot) - SPROUT) * Math.max(0, grown)) * up * (1 - dry * 0.12);
   const bend = (vary(plot.seed, 2) - 0.5) * 11 * clamp(grown);
-  return { x: x + bend + lean, y: ground - height, height, bend };
+  // A head that drops goes over to the side its stem already leans to.
+  const side = bend < 0 ? -1 : 1;
+  const over = side * nod * height * 0.24;
+  return { x: x + bend + lean + over, y: ground - height * (1 - nod * 0.2), height, bend, side };
 };
 
 /** Where its flower is, for a butterfly to land on. */
@@ -226,14 +257,26 @@ export const perchOf = (plot: Plot, pose: Pose) => {
   return { x, y: y - (plot.colour ? 13 : 8) };
 };
 
-export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
-  const { ctx, palette } = pen;
-  const { x, ground, grown, lean, up, cheer } = pose;
+const WITHERED = "#a98a5b";
+const WITHERED_HEART = "#7d6140";
+
+export const drawPlant = ({ ctx, palette: fresh }: Pen, plot: Plot, pose: Pose) => {
+  const { x, ground, grown, lean, up, cheer, dry, nod } = pose;
   const { seed, colour } = plot;
   if (up <= 0.02) return;
-  const hue = colour ? HUES[colour] : WILD;
+  const palette = dry
+    ? {
+        ...fresh,
+        stem: mix(fresh.stem, fresh.dryDeep, dry * 0.85),
+        leaf: mix(fresh.leaf, fresh.dry, dry * 0.85),
+        leafDeep: mix(fresh.leafDeep, fresh.dryDeep, dry * 0.85),
+      }
+    : fresh;
+  const pen = { ctx, palette };
+  const [petal, heart] = colour ? HUES[colour] : WILD;
+  const hue: Hue = [mix(petal, WITHERED, dry * 0.6), mix(heart, WITHERED_HEART, dry * 0.6)];
   const top = topOf(plot, pose);
-  const bow = { x: x - top.bend * 0.7 + lean * 0.15, y: ground - top.height * 0.55 };
+  const bow = { x: x - top.bend * 0.7 + lean * 0.15, y: ground - top.height * (0.55 + nod * 0.58) };
   const along = (t: number) => ({
     x: (1 - t) ** 2 * x + 2 * t * (1 - t) * bow.x + t * t * top.x,
     y: (1 - t) ** 2 * ground + 2 * t * (1 - t) * bow.y + t * t * top.y,
@@ -262,13 +305,15 @@ export const drawPlant = (pen: Pen, plot: Plot, pose: Pose) => {
   // The bud comes first, and opens near the end.
   const bud = stage(grown, 0.38, 0.7);
   if (bud > 0) {
-    const open = stage(grown, 0.66, 1);
+    // A dry one hangs half open, rather than closing up.
+    const open = Math.max(stage(grown, 0.66, 1), dry * 0.4);
     const over = Math.max(0, grown - 1);
-    const scale = (colour ? 1 : 0.56) * bud * (0.5 + 0.5 * open + over * 1.6);
+    const scale =
+      (colour ? 1 : 0.56) * Math.max(bud * (0.5 + 0.5 * open + over * 1.6), dry * 0.72);
     const kind = colour ? KINDS[colour] : 0;
     ctx.save();
     ctx.translate(top.x, top.y);
-    ctx.rotate((top.bend + lean) * 0.02);
+    ctx.rotate((top.bend + lean) * 0.02 + top.side * nod * 2.1);
     ctx.scale(scale, scale);
     HEADS[kind](pen, hue, seed, open);
     ctx.restore();
@@ -395,17 +440,36 @@ const tuftsOf = (kind: Kind, foot: string, tip: string, dense: number): Tufts =>
 };
 
 /** Long stalks behind, a thick middle, and short blades over the feet of the flowers. */
-export const grassOf = ({ ground, grass, grassDeep, grassFar }: Palette, dense: number) => ({
-  far: tuftsOf(FAR, grassFar, grassFar, dense),
-  middle: tuftsOf(MIDDLE, grassDeep, grass, dense),
-  front: tuftsOf(FRONT, ground, grassDeep, dense),
-});
+export const grassOf = (palette: Palette, dense: number, dry = false) => {
+  const { ground, grass, grassDeep, grassFar, dryGround, dryDeep, dryFar } = palette;
+  return dry
+    ? {
+        far: tuftsOf(FAR, dryFar, dryFar, dense),
+        middle: tuftsOf(MIDDLE, dryDeep, palette.dry, dense),
+        front: tuftsOf(FRONT, dryGround, dryDeep, dense),
+      }
+    : {
+        far: tuftsOf(FAR, grassFar, grassFar, dense),
+        middle: tuftsOf(MIDDLE, grassDeep, grass, dense),
+        front: tuftsOf(FRONT, ground, grassDeep, dense),
+      };
+};
 
-/** `sway` is how far something as tall as a flower is pushed over at a place. */
+interface Place {
+  width: number;
+  ground: number;
+  /** How far something as tall as a flower is pushed over at a place. */
+  sway: (x: number) => number;
+  /** How dried out it is at a place, from 0 to 1. */
+  dryAt: (x: number) => number;
+}
+
+/** `straw` is the same grass dried out, drawn over the green as far as it has dried. */
 export const drawGrass = (
   { ctx }: Pen,
   { kind, canvas, dense }: Tufts,
-  { width, ground, sway }: { width: number; ground: number; sway: (x: number) => number }
+  straw: Tufts | null,
+  { width, ground, sway, dryAt }: Place
 ) => {
   const { wide, high } = cellOf(kind);
   for (let i = 0; (i - 1) * kind.apart < width; i++) {
@@ -415,12 +479,19 @@ export const drawGrass = (
     const way = vary(i, 38) > 0.5 ? size : -size;
     ctx.save();
     ctx.transform(1, 0, -sway(x) / 70, 1, x, ground);
-    ctx.scale(way, size);
-    ctx.drawImage(
-      canvas,
-      which * wide * dense, 0, wide * dense, high * dense,
-      -wide / 2, -kind.tallest, wide, high
-    );
+    const dry = straw ? dryAt(x) : 0;
+    ctx.scale(way, size * (1 - dry * 0.16));
+    const tuft = (from: HTMLCanvasElement) =>
+      ctx.drawImage(
+        from,
+        which * wide * dense, 0, wide * dense, high * dense,
+        -wide / 2, -kind.tallest, wide, high
+      );
+    if (dry < 1) tuft(canvas);
+    if (straw && dry > 0) {
+      ctx.globalAlpha = dry;
+      tuft(straw.canvas);
+    }
     ctx.restore();
   }
 };
@@ -479,4 +550,153 @@ export const drawFireflies = (
     ctx.fillStyle = halo;
     ctx.fillRect(x - 11, y - 11, 22, 22);
   }
+};
+
+/** The sun by day, and the moon and stars at night, behind everything else. */
+export const drawSky = (
+  { ctx, palette }: Pen,
+  { phase, along, moon }: Sky,
+  { width, ground, time }: { width: number; ground: number; time: number }
+) => {
+  const x = width * (0.08 + along * 0.84);
+  const y = ground - 26 - Math.sin(along * Math.PI) * (ground - 74);
+  if (phase !== "night") {
+    const low = phase !== "day";
+    const sun = low ? "255 176 116" : "255 214 120";
+    const halo = ctx.createRadialGradient(x, y, 8, x, y, 44);
+    halo.addColorStop(0, `rgb(${sun} / ${palette.dark ? 0.3 : 0.5})`);
+    halo.addColorStop(1, `rgb(${sun} / 0)`);
+    ctx.fillStyle = halo;
+    ctx.fillRect(x - 44, y - 44, 88, 88);
+    dot({ ctx, palette }, x, y, 14, `rgb(${sun})`);
+    return;
+  }
+  for (let i = 0; i < width / 16; i++) {
+    const shine = 0.55 + Math.sin(time * (0.7 + vary(i, 61)) + i * 2.4) * 0.35;
+    ctx.globalAlpha = shine * (palette.dark ? 0.9 : 1);
+    const at = { x: vary(i, 62) * width, y: vary(i, 63) * ground * 0.72 };
+    dot({ ctx, palette }, at.x, at.y, 0.7 + vary(i, 64) * 0.8, "#ffffff");
+  }
+  ctx.globalAlpha = 1;
+  // The dark side, then as much of the light side as there is tonight.
+  const size = 13;
+  dot({ ctx, palette }, x, y, size, palette.dark ? "#2b3557" : "#b9c4e4");
+  const waxing = moon < 0.5;
+  const edge = Math.cos(moon * Math.PI * 2) * size;
+  ctx.fillStyle = palette.dark ? "#f3ecd6" : "#fffbee";
+  ctx.beginPath();
+  ctx.arc(x, y, size, -Math.PI / 2, Math.PI / 2, !waxing);
+  ctx.ellipse(x, y, Math.abs(edge), size, 0, Math.PI / 2, -Math.PI / 2, waxing === edge > 0);
+  ctx.fill();
+};
+
+/** Over a garden that has just come back. */
+export const drawRainbow = ({ ctx }: Pen, { x, ground, strength }: { x: number; ground: number; strength: number }) => {
+  ctx.lineWidth = 5;
+  ctx.lineCap = "butt";
+  ["#e9796d", "#f3ab63", "#f6d266", "#85c492", "#7fb0de", "#a48fd6"].forEach((colour, i) => {
+    ctx.globalAlpha = strength * 0.55;
+    ctx.strokeStyle = colour;
+    ctx.beginPath();
+    // It's drawn from one end to the other.
+    ctx.arc(x, ground, ground - 14 - i * 5, Math.PI, Math.PI * (1 + Math.min(1, strength * 1.4)));
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  ctx.lineCap = "round";
+};
+
+/** What flowers say in their sleep. `n` is which of them it's from. */
+export const drawSnore = ({ ctx, palette }: Pen, { x, y, time, n }: { x: number; y: number; time: number; n: number }) => {
+  ctx.fillStyle = palette.dark ? "#c9d4f2" : "#6b78a8";
+  for (let i = 0; i < 2; i++) {
+    const t = (time * 0.32 + i * 0.5 + n * 0.27) % 1;
+    ctx.globalAlpha = Math.sin(t * Math.PI) * 0.9;
+    ctx.font = `600 ${8 + t * 6}px "Hanken Grotesk Variable", sans-serif`;
+    ctx.fillText("z", x + 8 + t * 9 + Math.sin(t * 7) * 2, y - 8 - t * 24);
+  }
+  ctx.globalAlpha = 1;
+};
+
+const SHELL = "#c98a5a";
+const SHELL_DEEP = "#9a6038";
+const SNAIL_SKIN = "#d9c58f";
+
+/** It moves in once it's dry. Shades by day, and eyes shut at night. `way` is 1 facing right. */
+export const drawSnail = (
+  { ctx }: Pen,
+  { x, y, way, time, night }: { x: number; y: number; way: number; time: number; night: boolean }
+) => {
+  const stretch = 1 + Math.sin(time * 3) * 0.05;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(way * 1.15, 1.15);
+  // The foot, and up into the neck and head.
+  ctx.fillStyle = SNAIL_SKIN;
+  ctx.fill(new Path2D(`M${-16 * stretch} 0C-10-4 4-5 9-6 10-10 11-15 15-15 20-15 21-9 18-5 16-1 13 0 8 0Z`));
+  ctx.strokeStyle = SNAIL_SKIN;
+  ctx.lineWidth = 1.7;
+  const wave = Math.sin(time * 2.2) * 0.8;
+  ctx.stroke(new Path2D(`M14-13Q13-18 ${12 + wave}-21M17.500-13Q18-18 ${19.5 + wave}-21`));
+  const eye = (at: number) => {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(at + wave, -21.5, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  eye(12);
+  eye(19.5);
+  ctx.fillStyle = ctx.strokeStyle = "#2b2a26";
+  if (night) {
+    ctx.lineWidth = 1.1;
+    for (const at of [12, 19.5]) {
+      ctx.beginPath();
+      ctx.arc(at + wave, -22, 1.5, 0.3, Math.PI - 0.3);
+      ctx.stroke();
+    }
+  } else {
+    // Sunglasses.
+    ctx.lineWidth = 1.1;
+    ctx.fill(new Path2D(`M${9.2 + wave}-23.400h5.600q.3 4.200-2.800 4.200t-2.800-4.200ZM${16.7 + wave}-23.400h5.600q.3 4.200-2.800 4.200t-2.800-4.200Z`));
+    ctx.stroke(new Path2D(`M${14 + wave}-22.800h3.500`));
+  }
+  ctx.lineWidth = 0.9;
+  ctx.stroke(new Path2D("M16-7.500Q18-6.500 19.300-8.400"));
+  ctx.fillStyle = SHELL;
+  ctx.beginPath();
+  ctx.arc(-3, -11, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = SHELL_DEEP;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const turn = i * 0.28;
+    const far = 0.6 + i * 0.19;
+    ctx.lineTo(-3 + Math.cos(turn) * far, -11 + Math.sin(turn) * far);
+  }
+  ctx.stroke();
+  ctx.restore();
+};
+
+/** A ball of scribble. */
+export const drawTumbleweed = (
+  { ctx, palette }: Pen,
+  { x, y, turn }: { x: number; y: number; turn: number }
+) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(turn);
+  ctx.scale(1.3, 1.3);
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 11; i++) {
+    ctx.strokeStyle = i % 2 ? palette.dryDeep : mix(palette.dryDeep, "#5f4526", 0.5);
+    ctx.beginPath();
+    ctx.ellipse(
+      (vary(i, 71) - 0.5) * 6, (vary(i, 72) - 0.5) * 6,
+      9 + vary(i, 73) * 6, 5 + vary(i, 74) * 9,
+      vary(i, 75) * Math.PI, 0, Math.PI * (1.3 + vary(i, 76) * 0.7)
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
 };

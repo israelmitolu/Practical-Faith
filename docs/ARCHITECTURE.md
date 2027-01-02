@@ -283,7 +283,13 @@ The garden is at the foot of the home page: a flower for every day confessed, it
 chosen by what that day was about. The flowers are drawn as simply as the faces are. The grass is
 what makes it feel real: long stalks behind, a thick middle, and short blades over the flowers'
 feet, all moving in the breeze and bending when a hand goes through (`grassOf`, `drawGrass`).
-Flowers grow when they're watered, close overnight, and none of them ever wilts.
+Flowers grow when they're watered and close overnight. After two days without water it all starts to
+dry out (`drynessOf`), a snail moves in on the third, and a tumbleweed comes by from the fourth.
+Nothing dies, the words always say how to bring it back, and one watering does: a garden that had
+gone three days gets a rainbow. It's meant to be funny, and never a telling-off.
+
+The sky goes by the clock where someone is (`lib/garden/sky.ts`): a sun that crosses by day, and at
+night the real phase of the moon, fireflies, and flowers that are asleep.
 `lib/garden/scene.ts` only draws while something is moving and the garden is on screen.
 
 A streak counts the days confessed in a row, from `confessed_days` alone, so it's the same

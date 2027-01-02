@@ -58,6 +58,14 @@
     --garden-leaf: 104 172 124;
     --garden-leaf-deep: 66 136 94;
     --garden-water: 84 150 204;
+    --garden-dry: 226 200 136;
+    --garden-dry-deep: 186 152 92;
+    --garden-dry-far: 228 212 170;
+    --garden-dry-ground: 130 97 64;
+    --sky-dawn: 253 234 219;
+    --sky-day: 228 242 250;
+    --sky-dusk: 250 219 207;
+    --sky-night: 203 212 238;
 
     --glass: 250 252 250;
     --glass-light: 255 255 255;
@@ -102,6 +110,14 @@
     --garden-leaf: 98 164 122;
     --garden-leaf-deep: 66 126 92;
     --garden-water: 138 190 226;
+    --garden-dry: 134 114 74;
+    --garden-dry-deep: 92 76 50;
+    --garden-dry-far: 74 64 48;
+    --garden-dry-ground: 44 35 26;
+    --sky-dawn: 58 40 42;
+    --sky-day: 20 42 52;
+    --sky-dusk: 62 34 44;
+    --sky-night: 18 27 54;
 
     --glass: 32 41 37;
     --glass-light: 226 240 232;
@@ -307,6 +323,27 @@
   }
 
   /* While the drop is coming away from the bar, or going back, it's water and not yet glass. */
+/* The sky over the garden. It comes out of the page, and goes by the time of day. */
+  .garden-sky {
+    background: linear-gradient(transparent 12%, rgb(var(--sky)) 88%);
+  }
+
+  .garden-sky[data-sky="dawn"] {
+    --sky: var(--sky-dawn);
+  }
+
+  .garden-sky[data-sky="day"] {
+    --sky: var(--sky-day);
+  }
+
+  .garden-sky[data-sky="dusk"] {
+    --sky: var(--sky-dusk);
+  }
+
+  .garden-sky[data-sky="night"] {
+    --sky: var(--sky-night);
+  }
+
   .phone-water {
     visibility: hidden;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDailyConfession } from "@/lib/data";
 import { dayKey } from "@/lib/date";
-import { arrange, parseGrowth, roomFor, THIRSTY, thirsty } from "./plants";
+import { arrange, daysWithout, drynessOf, parseGrowth, roomFor, THIRSTY, thirsty } from "./plants";
 
 const daysFrom = (count: number) =>
   Array.from({ length: count }, (_, i) => dayKey(new Date(2026, 0, 1 + i)));
@@ -62,5 +62,20 @@ describe("thirsty", () => {
         c: THIRSTY,
       });
     }
+  });
+});
+
+describe("a garden nobody has watered", () => {
+  it("counts the days since the last water, across a month and a new year", () => {
+    expect(daysWithout("2026-12-30", "2027-01-02")).toBe(3);
+    expect(daysWithout("2027-01-02", "2027-01-02")).toBe(0);
+    // A clock that was put back, and a garden that's new.
+    expect(daysWithout("2027-01-05", "2027-01-02")).toBe(0);
+    expect(daysWithout("", "2027-01-02")).toBe(0);
+  });
+
+  it("is fine the next day, then dries a little more each day", () => {
+    const week = [0, 1, 2, 3, 4, 5, 6, 400].map(drynessOf);
+    expect(week).toEqual([0, 0, 0.25, 0.5, 0.75, 1, 1, 1]);
   });
 });

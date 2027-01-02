@@ -8,7 +8,7 @@ const linkClass =
 export const Footer = ({ onFeedback }: { onFeedback: () => void }) => (
   <footer className="mt-12 md:mt-20">
     <Garden />
-    <div className="relative -mt-px bg-[rgb(var(--garden-ground))] pb-[calc(var(--tabs)+20px)] pt-3 text-white/90 md:pb-8">
+    <div className="relative -mt-px bg-[rgb(var(--garden-earth,var(--garden-ground)))] transition-colors duration-1000 pb-[calc(var(--tabs)+20px)] pt-3 text-white/90 md:pb-8">
       <div className="mx-auto flex max-w-[76rem] flex-wrap justify-center gap-x-6 px-5 md:justify-start md:px-8">
         <Link to="/privacy" className={linkClass}>
           Privacy

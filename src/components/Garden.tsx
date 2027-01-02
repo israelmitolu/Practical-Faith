@@ -7,19 +7,21 @@ import {
 } from "react";
 import { WateringCan } from "@/components/WateringCan";
 import { useConfessedDays } from "@/hooks/use-confessed-days";
-import { useToday } from "@/hooks/use-today";
+import { usePhase, useToday } from "@/hooks/use-today";
 import { buzz } from "@/lib/buzz";
 import { getDailyConfession } from "@/lib/data";
 import { fromDayKey } from "@/lib/date";
 import { HUES } from "@/lib/garden/draw";
 import { createGarden, type GardenScene } from "@/lib/garden/scene";
-import { parseGrowth, thirsty } from "@/lib/garden/plants";
+import { daysWithout, parseGrowth, SNAIL, thirsty, TUMBLEWEED } from "@/lib/garden/plants";
 import { dayNumber } from "@/lib/picture/design";
 import { readSetting, writeSetting } from "@/lib/storage";
 
 /** What has grown, less what has closed up overnight. */
 const readGrowth = (today: string) =>
   thirsty(parseGrowth(readSetting("garden")), readSetting("gardenWatered"), today);
+
+const daysDry = (today: string) => daysWithout(readSetting("gardenWatered"), today);
 
 /** A finger hides what is under it, so the can is held a little above. */
 const ABOVE_FINGER = 44;
@@ -45,6 +47,26 @@ const IN_BLOOM = [
   },
 ];
 
+/** For a garden that had gone without: streams in the desert. */
+const CAME_BACK = IN_BLOOM[3];
+
+/** What's become of it, when it's been a few days. Always with the way back. */
+const neglected = (days: number) => {
+  const many = ["Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][days - 4] ?? days;
+  if (days >= 7) return `${many} days without water. Even the tumbleweed is worried about you. One watering brings it all back.`;
+  if (days >= TUMBLEWEED) return `${many} days without water, and now there’s a tumbleweed. One watering brings it all back.`;
+  if (days >= SNAIL) return "Three days without water. A snail has moved in, and it isn’t paying rent. Water them to bring them back.";
+  return "Two days without water. Your flowers are being very brave about it.";
+};
+
+/** What the snail has to say, one each time it's tapped. */
+const SNAIL_SAYS = [
+  "“No rush. I’m the last one who’d rush you.”",
+  "“I came for the shade. There isn’t any.”",
+  "“Lovely place. Could use some rain.”",
+  "“I’ve told the daisies you’re coming.”",
+];
+
 const longDate = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",
@@ -56,11 +78,13 @@ interface Note {
   wild: boolean;
   left: number;
   bottom: number;
+  /** For the snail. */
+  says?: string;
 }
 
 /** Which day a flower grew from, said over it when it's tapped. */
 const FlowerNote = ({ note }: { note: Note }) => {
-  const confession = note.wild ? null : getDailyConfession(fromDayKey(note.key));
+  const confession = note.wild || note.says ? null : getDailyConfession(fromDayKey(note.key));
   return (
     <div
       aria-live="polite"
@@ -79,7 +103,9 @@ const FlowerNote = ({ note }: { note: Note }) => {
           <p className="mt-1.5 line-clamp-3 font-scripture leading-snug">{confession.text}</p>
         </>
       ) : (
-        <p className="leading-snug">A wild flower. Every day you confess plants one of your own.</p>
+        <p className="leading-snug">
+          {note.says ?? "A wild flower. Every day you confess plants one of your own."}
+        </p>
       )}
     </div>
   );
@@ -87,13 +113,16 @@ const FlowerNote = ({ note }: { note: Note }) => {
 
 /**
  * A flower for every day someone has confessed, in the grass at the foot of the home page. They
- * grow when they're watered, close up each night, and open again with the next day's water. None
- * of them ever wilts. Carry the can over them, or press it and it goes by itself. Tap one to see
+ * grow when they're watered, close up each night, and open again with the next day's water. Left for
+ * days it all dries out and a snail moves in, but nothing dies: one watering brings it back. The
+ * sky goes by the time of day. Carry the can over them, or press it and it goes by itself. Tap one to see
  * its day.
  */
 export const Garden = () => {
   const { days } = useConfessedDays();
   const today = useToday();
+  const phase = usePhase();
+  const section = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const can = useRef<HTMLButtonElement>(null);
@@ -103,8 +132,11 @@ export const Garden = () => {
   const firstDays = useRef(days);
   const todayNow = useRef(today);
   const justWatered = useRef(false);
+  const snailSaid = useRef(0);
+  const wasDry = useRef(daysDry(today));
   const [wateredOn, setWateredOn] = useState(() => readSetting("gardenWatered"));
   const [inBloom, setInBloom] = useState(false);
+  const [cameBack, setCameBack] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
 
   useEffect(() => {
@@ -115,6 +147,7 @@ export const Garden = () => {
       can: can.current,
       growth: readGrowth(todayNow.current),
       days: firstDays.current,
+      without: wasDry.current,
       onWatered: (growth) => {
         justWatered.current = true;
         writeSetting("garden", JSON.stringify(growth));
@@ -124,7 +157,13 @@ export const Garden = () => {
       onBloom: (now) => {
         // Felt only when watering did it, not when the page opens on a garden in bloom.
         if (now && justWatered.current) buzz([10, 50, 10, 50, 16]);
+        if (now) setCameBack(justWatered.current && wasDry.current >= SNAIL);
         setInBloom(now);
+      },
+      onEarth: (colour) => {
+        const footer = section.current?.closest("footer");
+        if (colour) footer?.style.setProperty("--garden-earth", colour.replace(/^rgb\(|\)$/g, ""));
+        else footer?.style.removeProperty("--garden-earth");
       },
     });
     return () => scene.current?.destroy();
@@ -134,8 +173,11 @@ export const Garden = () => {
   useEffect(() => {
     firstDays.current = days;
     todayNow.current = today;
-    scene.current?.setDays(days, readGrowth(today));
+    wasDry.current = daysDry(today);
+    scene.current?.setDays(days, readGrowth(today), wasDry.current);
   }, [days, today]);
+
+  useEffect(() => scene.current?.look(), [phase]);
 
   useEffect(() => {
     if (!note) return;
@@ -180,18 +222,22 @@ export const Garden = () => {
     setNote({
       key: hit.key,
       wild: hit.wild,
+      says: hit.key === "snail" ? SNAIL_SAYS[snailSaid.current++ % SNAIL_SAYS.length] : undefined,
       left: Math.min(Math.max(12, hit.x - NOTE_WIDTH / 2), width - NOTE_WIDTH - 12),
       bottom: height - hit.y + 14,
     });
   };
 
-  const bloom = IN_BLOOM[dayNumber(fromDayKey(today)) % IN_BLOOM.length];
+  const bloom = cameBack ? CAME_BACK : IN_BLOOM[dayNumber(fromDayKey(today)) % IN_BLOOM.length];
+  const without = daysWithout(wateredOn, today);
 
   return (
     <section
+      ref={section}
       id="garden"
       aria-labelledby="garden-name"
-      className="relative scroll-mb-[calc(var(--tabs)+8px)]"
+      data-sky={phase}
+      className="garden-sky relative scroll-mb-[calc(var(--tabs)+8px)]"
     >
       <div className="mx-auto max-w-[76rem] px-5 md:px-8">
         <h2 id="garden-name" className="heading">
@@ -207,7 +253,9 @@ export const Garden = () => {
             <p className="text-muted-foreground">
               {days.length === 0
                 ? "Every day you confess plants a flower here."
-                : wateredOn && wateredOn !== today
+                : without >= 2
+                  ? neglected(without)
+                  : without === 1
                   ? "Your flowers closed for the night. Water them and they’ll open."
                   : "A flower for every day you’ve confessed. Water them and they’ll grow."}
             </p>
@@ -239,7 +287,7 @@ export const Garden = () => {
           }}
           className="absolute bottom-0.5 right-[max(16px,calc((100%-76rem)/2+32px))] w-[78px] origin-[60.5%_64%] cursor-grab touch-none rounded-2xl active:cursor-grabbing md:w-[92px]"
         >
-          <WateringCan className="pointer-events-none block w-full overflow-visible" />
+          <WateringCan web={without >= SNAIL} className="pointer-events-none block w-full overflow-visible" />
         </button>
       </div>
     </section>
